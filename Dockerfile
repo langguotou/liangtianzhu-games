@@ -7,6 +7,7 @@ RUN npm ci --omit=dev
 
 COPY src ./src
 COPY index.html ./index.html
+COPY admin.html ./admin.html
 
 RUN mkdir -p data
 

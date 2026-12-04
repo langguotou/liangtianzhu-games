@@ -16,6 +16,8 @@ db.exec(`
     avatar TEXT DEFAULT '',
     total_score INTEGER DEFAULT 0,
     games_played INTEGER DEFAULT 0,
+    is_guest INTEGER DEFAULT 0,
+    guest_no INTEGER,
     last_login_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   );
@@ -48,5 +50,15 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_scores_game_key ON scores(game_key);
   CREATE INDEX IF NOT EXISTS idx_scores_user ON scores(user_id);
 `);
+
+// 旧库补字段：之前没有游客概念，这里做一次性迁移
+const userColumns = db.prepare('PRAGMA table_info(users)').all().map((c) => c.name);
+if (!userColumns.includes('is_guest')) {
+  db.exec('ALTER TABLE users ADD COLUMN is_guest INTEGER DEFAULT 0');
+}
+if (!userColumns.includes('guest_no')) {
+  db.exec('ALTER TABLE users ADD COLUMN guest_no INTEGER');
+}
+db.exec('CREATE INDEX IF NOT EXISTS idx_users_guest ON users(is_guest, guest_no)');
 
 module.exports = db;

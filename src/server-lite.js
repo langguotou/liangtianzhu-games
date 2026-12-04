@@ -5,6 +5,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const cors = require('cors');
 const helmet = require('helmet');
+const crypto = require('crypto');
 const db = require('./db');
 
 const app = express();
@@ -46,7 +47,9 @@ function publicUser(u) {
     displayName: u.display_name || u.username,
     avatar: u.avatar || '',
     totalScore: u.total_score,
-    gamesPlayed: u.games_played
+    gamesPlayed: u.games_played,
+    isGuest: !!u.is_guest,
+    guestNo: u.guest_no || null
   };
 }
 
@@ -57,6 +60,9 @@ app.post('/api/auth/register', async (req, res, next) => {
     const { username, password } = req.body || {};
     if (!username || username.length < 3 || username.length > 20) {
       return res.status(400).json({ error: '用户名需为 3-20 个字符' });
+    }
+    if (/^guest_/i.test(username)) {
+      return res.status(400).json({ error: '该用户名前缀已被系统保留，请换一个' });
     }
     if (!password || password.length < 6) {
       return res.status(400).json({ error: '密码至少 6 位' });
@@ -92,6 +98,61 @@ app.post('/api/auth/login', async (req, res, next) => {
 
 app.get('/api/auth/me', requireAuth, (req, res) => {
   res.json({ user: publicUser(req.user) });
+});
+
+// ---------- guest ----------
+
+// 同一 IP 每小时最多新建 12 个游客，防止脚本刷出成千上万个号
+const guestCreates = new Map();
+function allowGuestCreate(ip) {
+  const now = Date.now();
+  const WINDOW = 60 * 60 * 1000;
+  const MAX = 12;
+  const rec = guestCreates.get(ip);
+  if (!rec || now > rec.resetAt) {
+    guestCreates.set(ip, { count: 1, resetAt: now + WINDOW });
+    return true;
+  }
+  rec.count += 1;
+  return rec.count <= MAX;
+}
+
+app.post('/api/auth/guest', async (req, res, next) => {
+  try {
+    // 带着有效令牌来的：游客复用原号，正式账号原样返回
+    const header = req.headers.authorization || '';
+    if (header.startsWith('Bearer ')) {
+      try {
+        const payload = jwt.verify(header.slice(7), JWT_SECRET);
+        const known = db.prepare('SELECT * FROM users WHERE id = ?').get(payload.id);
+        if (known) {
+          db.prepare('UPDATE users SET last_login_at = CURRENT_TIMESTAMP WHERE id = ?').run(known.id);
+          return res.json({ token: signToken(known), user: publicUser(known) });
+        }
+      } catch (e) {
+        // 令牌过期或伪造，按新访客处理
+      }
+    }
+
+    if (!allowGuestCreate(req.ip)) {
+      return res.status(429).json({ error: '游客创建过于频繁，请稍后再试' });
+    }
+
+    const no = db
+      .prepare('SELECT COALESCE(MAX(guest_no), 0) + 1 AS n FROM users WHERE is_guest = 1')
+      .get().n;
+    const uname = 'guest_' + crypto.randomBytes(5).toString('hex');
+    const hash = await bcrypt.hash(crypto.randomBytes(24).toString('hex'), 10);
+    const info = db
+      .prepare(
+        'INSERT INTO users (username, password_hash, display_name, is_guest, guest_no) VALUES (?, ?, ?, 1, ?)'
+      )
+      .run(uname, hash, '游客' + no, no);
+    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(info.lastInsertRowid);
+    res.status(201).json({ token: signToken(user), user: publicUser(user) });
+  } catch (err) {
+    next(err);
+  }
 });
 
 // ---------- scores ----------
@@ -281,10 +342,379 @@ app.put('/api/progress/:gameKey', requireAuth, (req, res, next) => {
   }
 });
 
+// ---------- admin ----------
+
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';const ADMIN_TOKEN_TTL = '12h';
+
+const loginAttempts = new Map();
+function allowAdminAttempt(ip) {
+  const now = Date.now();
+  const rec = loginAttempts.get(ip);
+  if (!rec || now > rec.resetAt) {
+    loginAttempts.set(ip, { count: 1, resetAt: now + 5 * 60 * 1000 });
+    return true;
+  }
+  rec.count += 1;
+  return rec.count <= 5;
+}
+
+function safeEqual(a, b) {
+  const ha = crypto.createHash('sha256').update(String(a)).digest();
+  const hb = crypto.createHash('sha256').update(String(b)).digest();
+  return crypto.timingSafeEqual(ha, hb);
+}
+
+function requireAdmin(req, res, next) {
+  const header = req.headers.authorization || '';
+  if (!header.startsWith('Bearer ')) {
+    return res.status(401).json({ error: '需要管理员登录' });
+  }
+  try {
+    const payload = jwt.verify(header.slice(7), JWT_SECRET);
+    if (!payload || payload.role !== 'admin') {
+      return res.status(403).json({ error: '权限不足' });
+    }
+    req.admin = payload;
+    next();
+  } catch (e) {
+    res.status(401).json({ error: '管理登录已过期，请重新登录' });
+  }
+}
+
+function adminUserRow(u) {
+  return {
+    id: u.id,
+    username: u.username,
+    displayName: u.display_name || u.username,
+    avatar: u.avatar || '',
+    totalScore: u.total_score,
+    gamesPlayed: u.games_played,
+    lastLoginAt: u.last_login_at,
+    createdAt: u.created_at,
+    isGuest: !!u.is_guest,
+    guestNo: u.guest_no || null,
+    scoreCount: u.score_count !== undefined ? u.score_count : undefined,
+    bestScore: u.best_score !== undefined ? u.best_score : undefined
+  };
+}
+
+// 改过分数记录后，把用户的汇总字段按明细重算，避免统计漂移
+function recalcUser(userId) {
+  db.prepare(
+    `UPDATE users SET
+       total_score = (SELECT COALESCE(SUM(score), 0) FROM scores WHERE user_id = ?),
+       games_played = (SELECT COUNT(*) FROM scores WHERE user_id = ?)
+     WHERE id = ?`
+  ).run(userId, userId, userId);
+}
+
+app.post('/api/admin/login', (req, res) => {
+  if (!ADMIN_PASSWORD) {
+    return res.status(503).json({ error: '服务端未配置 ADMIN_PASSWORD，管理后台已禁用' });
+  }
+  if (!allowAdminAttempt(req.ip)) {
+    return res.status(429).json({ error: '尝试过于频繁，请 5 分钟后再试' });
+  }
+  const { password } = req.body || {};
+  if (!password || !safeEqual(password, ADMIN_PASSWORD)) {
+    return res.status(401).json({ error: '管理密码错误' });
+  }
+  loginAttempts.delete(req.ip);
+  res.json({ token: jwt.sign({ role: 'admin' }, JWT_SECRET, { expiresIn: ADMIN_TOKEN_TTL }) });
+});
+
+app.get('/api/admin/overview', requireAdmin, (req, res, next) => {
+  try {
+    const users = db.prepare('SELECT COUNT(*) AS n FROM users').get().n;
+    const guests = db.prepare('SELECT COUNT(*) AS n FROM users WHERE is_guest = 1').get().n;
+    const scores = db.prepare('SELECT COUNT(*) AS n FROM scores').get().n;
+    const totalScore = db.prepare('SELECT COALESCE(SUM(score), 0) AS n FROM scores').get().n;
+    const usersToday = db
+      .prepare("SELECT COUNT(*) AS n FROM users WHERE date(created_at) = date('now')")
+      .get().n;
+    const playersToday = db
+      .prepare("SELECT COUNT(DISTINCT user_id) AS n FROM scores WHERE date(created_at) = date('now')")
+      .get().n;
+    const games = db
+      .prepare(
+        `SELECT game_key AS gameKey, COUNT(*) AS plays, COUNT(DISTINCT user_id) AS players,
+                COALESCE(MAX(score), 0) AS best
+         FROM scores GROUP BY game_key ORDER BY plays DESC`
+      )
+      .all();
+    res.json({ users, guests, scores, totalScore, usersToday, playersToday, games });
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.get('/api/admin/users', requireAdmin, (req, res, next) => {
+  try {
+    const q = String(req.query.q || '').trim();
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(200, Math.max(1, parseInt(req.query.limit, 10) || 50));
+    const offset = (page - 1) * limit;
+    const orders = {
+      new: 'u.id DESC',
+      old: 'u.id ASC',
+      score: 'u.total_score DESC',
+      active: 'u.last_login_at DESC'
+    };
+    const order = orders[req.query.sort] || orders.new;
+
+    let where = '';
+    const params = [];
+    if (q) {
+      where = 'WHERE u.username LIKE ? OR COALESCE(u.display_name, \'\') LIKE ?';
+      params.push('%' + q + '%', '%' + q + '%');
+    }
+
+    const total = db.prepare(`SELECT COUNT(*) AS n FROM users u ${where}`).get(...params).n;
+    const rows = db
+      .prepare(
+        `SELECT u.*,
+                (SELECT COUNT(*) FROM scores s WHERE s.user_id = u.id) AS score_count,
+                (SELECT COALESCE(MAX(score), 0) FROM scores s WHERE s.user_id = u.id) AS best_score
+         FROM users u ${where} ORDER BY ${order} LIMIT ? OFFSET ?`
+      )
+      .all(...params, limit, offset);
+
+    res.json({ total, page, limit, users: rows.map(adminUserRow) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.get('/api/admin/users/:id', requireAdmin, (req, res, next) => {
+  try {
+    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(Number(req.params.id));
+    if (!user) return res.status(404).json({ error: '用户不存在' });
+    const scores = db
+      .prepare('SELECT * FROM scores WHERE user_id = ? ORDER BY id DESC LIMIT 200')
+      .all(user.id);
+    const progress = db
+      .prepare('SELECT * FROM progress WHERE user_id = ? ORDER BY updated_at DESC')
+      .all(user.id);
+    res.json({ user: adminUserRow(user), scores, progress });
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.patch('/api/admin/users/:id', requireAdmin, async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+    if (!user) return res.status(404).json({ error: '用户不存在' });
+
+    const { displayName, avatar, password } = req.body || {};
+
+    if (displayName !== undefined) {
+      const name = String(displayName).trim();
+      if (!name || name.length > 20) {
+        return res.status(400).json({ error: '显示名需为 1-20 个字符' });
+      }
+      db.prepare('UPDATE users SET display_name = ? WHERE id = ?').run(name, id);
+    }
+
+    if (avatar !== undefined) {
+      db.prepare('UPDATE users SET avatar = ? WHERE id = ?').run(String(avatar).slice(0, 300), id);
+    }
+
+    if (password !== undefined && password !== '') {
+      if (String(password).length < 6) {
+        return res.status(400).json({ error: '新密码至少 6 位' });
+      }
+      const hash = await bcrypt.hash(String(password), 10);
+      db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, id);
+    }
+
+    const fresh = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+    res.json({ user: adminUserRow(fresh) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.delete('/api/admin/users/:id', requireAdmin, (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+    if (!user) return res.status(404).json({ error: '用户不存在' });
+    db.prepare('DELETE FROM scores WHERE user_id = ?').run(id);
+    db.prepare('DELETE FROM progress WHERE user_id = ?').run(id);
+    db.prepare('DELETE FROM users WHERE id = ?').run(id);
+    res.json({ ok: true, deleted: adminUserRow(user) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.get('/api/admin/scores', requireAdmin, (req, res, next) => {
+  try {
+    const filters = [];
+    const params = [];
+    if (req.query.userId) {
+      filters.push('s.user_id = ?');
+      params.push(Number(req.query.userId));
+    }
+    if (req.query.gameKey) {
+      filters.push('s.game_key = ?');
+      params.push(String(req.query.gameKey));
+    }
+    if (req.query.q) {
+      filters.push('u.username LIKE ?');
+      params.push('%' + String(req.query.q).trim() + '%');
+    }
+    const where = filters.length ? 'WHERE ' + filters.join(' AND ') : '';
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(200, Math.max(1, parseInt(req.query.limit, 10) || 50));
+    const offset = (page - 1) * limit;
+
+    const total = db
+      .prepare(`SELECT COUNT(*) AS n FROM scores s JOIN users u ON u.id = s.user_id ${where}`)
+      .get(...params).n;
+    const rows = db
+      .prepare(
+        `SELECT s.*, u.username FROM scores s JOIN users u ON u.id = s.user_id
+         ${where} ORDER BY s.id DESC LIMIT ? OFFSET ?`
+      )
+      .all(...params, limit, offset);
+
+    res.json({ total, page, limit, scores: rows });
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.post('/api/admin/scores', requireAdmin, (req, res, next) => {
+  try {
+    const { userId, gameKey, score, level, durationMs } = req.body || {};
+    const user = db.prepare('SELECT id FROM users WHERE id = ?').get(Number(userId));
+    if (!user) return res.status(404).json({ error: '用户不存在' });
+    if (!gameKey) return res.status(400).json({ error: '缺少 gameKey' });
+    const value = Number(score);
+    if (!Number.isFinite(value) || value < 0) {
+      return res.status(400).json({ error: 'score 必须是非负数字' });
+    }
+    const info = db
+      .prepare(
+        'INSERT INTO scores (user_id, game_key, score, level, duration_ms, metadata) VALUES (?, ?, ?, ?, ?, ?)'
+      )
+      .run(user.id, String(gameKey), Math.round(value), Number(level) || 1, Number(durationMs) || 0, '{}');
+    recalcUser(user.id);
+    res.status(201).json({ score: db.prepare('SELECT * FROM scores WHERE id = ?').get(info.lastInsertRowid) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.patch('/api/admin/scores/:id', requireAdmin, (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const row = db.prepare('SELECT * FROM scores WHERE id = ?').get(id);
+    if (!row) return res.status(404).json({ error: '记录不存在' });
+    const { score, level, gameKey } = req.body || {};
+    if (score !== undefined) {
+      const value = Number(score);
+      if (!Number.isFinite(value) || value < 0) {
+        return res.status(400).json({ error: 'score 必须是非负数字' });
+      }
+      db.prepare('UPDATE scores SET score = ? WHERE id = ?').run(Math.round(value), id);
+    }
+    if (level !== undefined) {
+      db.prepare('UPDATE scores SET level = ? WHERE id = ?').run(Number(level) || 1, id);
+    }
+    if (gameKey !== undefined && gameKey !== '') {
+      db.prepare('UPDATE scores SET game_key = ? WHERE id = ?').run(String(gameKey), id);
+    }
+    recalcUser(row.user_id);
+    db.prepare(
+      `UPDATE progress SET best_score = (SELECT COALESCE(MAX(score), 0) FROM scores WHERE user_id = ? AND game_key = ?)
+       WHERE user_id = ? AND game_key = ?`
+    ).run(row.user_id, row.game_key, row.user_id, row.game_key);
+    res.json({ score: db.prepare('SELECT * FROM scores WHERE id = ?').get(id) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.delete('/api/admin/scores/:id', requireAdmin, (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const row = db.prepare('SELECT * FROM scores WHERE id = ?').get(id);
+    if (!row) return res.status(404).json({ error: '记录不存在' });
+    db.prepare('DELETE FROM scores WHERE id = ?').run(id);
+    recalcUser(row.user_id);
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.delete('/api/admin/scores', requireAdmin, (req, res, next) => {
+  try {
+    const userId = Number(req.query.userId);
+    if (!userId) return res.status(400).json({ error: '缺少 userId' });
+    const info = db.prepare('DELETE FROM scores WHERE user_id = ?').run(userId);
+    recalcUser(userId);
+    res.json({ ok: true, removed: info.changes });
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.put('/api/admin/progress/:userId/:gameKey', requireAdmin, (req, res, next) => {
+  try {
+    const userId = Number(req.params.userId);
+    const gameKey = String(req.params.gameKey);
+    const user = db.prepare('SELECT id FROM users WHERE id = ?').get(userId);
+    if (!user) return res.status(404).json({ error: '用户不存在' });
+    const { unlockedLevel, highestLevel, bestScore, playCount } = req.body || {};
+    db.prepare(
+      `INSERT INTO progress (user_id, game_key, unlocked_level, highest_level, best_score, play_count, state)
+       VALUES (?, ?, ?, ?, ?, ?, '{}')
+       ON CONFLICT(user_id, game_key) DO UPDATE SET
+         unlocked_level = excluded.unlocked_level,
+         highest_level = excluded.highest_level,
+         best_score = excluded.best_score,
+         play_count = excluded.play_count,
+         updated_at = CURRENT_TIMESTAMP`
+    ).run(
+      userId,
+      gameKey,
+      Number(unlockedLevel) || 1,
+      Number(highestLevel) || 1,
+      Number(bestScore) || 0,
+      Number(playCount) || 0
+    );
+    res.json({ progress: db.prepare('SELECT * FROM progress WHERE user_id = ? AND game_key = ?').get(userId, gameKey) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.delete('/api/admin/progress/:userId/:gameKey', requireAdmin, (req, res, next) => {
+  try {
+    db.prepare('DELETE FROM progress WHERE user_id = ? AND game_key = ?').run(
+      Number(req.params.userId),
+      String(req.params.gameKey)
+    );
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // ---------- health ----------
 
 app.get('/health', (req, res) => {
   res.json({ ok: true, db: 'sqlite', time: new Date().toISOString() });
+});
+
+// 管理后台页面
+app.get(['/admin', '/admin/'], (req, res) => {
+  res.sendFile(require('path').join(__dirname, '..', 'admin.html'));
 });
 
 // SPA fallback

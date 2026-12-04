@@ -1,0 +1,2959 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta id="viewport" name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<script>
+var requirejs,require,define;(function(ca){function G(e){return"[object Function]"===M.call(e)}function H(e){return"[object Array]"===M.call(e)}function v(e,t){if(e){var n;for(n=0;n<e.length&&(!e[n]||!t(e[n],n,e));n+=1);}}function U(e,t){if(e){var n;for(n=e.length-1;-1<n&&(!e[n]||!t(e[n],n,e));n-=1);}}function s(e,t){return ga.call(e,t)}function j(e,t){return s(e,t)&&e[t]}function B(e,t){for(var n in e)if(s(e,n)&&t(e[n],n))break}function V(e,t,n,r){return t&&B(t,function(t,i){if(n||!s(e,i))r&&"object"==typeof t&&t&&!H(t)&&!G(t)&&!(t instanceof RegExp)?(e[i]||(e[i]={}),V(e[i],t,n,r)):e[i]=t}),e}function t(e,t){return function(){return t.apply(e,arguments)}}function da(e){throw e}function ea(e){if(!e)return e;var t=ca;return v(e.split("."),function(e){t=t[e]}),t}function C(e,t,n,r){return t=Error(t+"\nhttp://requirejs.org/docs/errors.html#"+e),t.requireType=e,t.requireModules=r,n&&(t.originalError=n),t}function ha(e){function n(e,t,n){var r,i,s,o,u,a,f,l=t&&t.split("/");i=l;var c=k.map,h=c&&c["*"];if(e&&"."===e.charAt(0))if(t){i=l.slice(0,l.length-1),e=e.split("/"),t=e.length-1,k.nodeIdCompat&&R.test(e[t])&&(e[t]=e[t].replace(R,"")),i=e=i.concat(e),o=i.length;for(t=0;t<o;t++)if(s=i[t],"."===s)i.splice(t,1),t-=1;else if(".."===s){if(1===t&&(".."===i[2]||".."===i[0]))break;0<t&&(i.splice(t-1,2),t-=2)}e=e.join("/")}else 0===e.indexOf("./")&&(e=e.substring(2));if(n&&c&&(l||h)){i=e.split("/"),t=i.length;e:for(;0<t;t-=1){o=i.slice(0,t).join("/");if(l)for(s=l.length;0<s;s-=1)if(n=j(c,l.slice(0,s).join("/")))if(n=j(n,o)){r=n,u=t;break e}!a&&h&&j(h,o)&&(a=j(h,o),f=t)}!r&&a&&(r=a,u=f),r&&(i.splice(0,u,r),e=i.join("/"))}return(r=j(k.pkgs,e))?r:e}function r(e){z&&v(document.getElementsByTagName("script"),function(t){if(t.getAttribute("data-requiremodule")===e&&t.getAttribute("data-requirecontext")===x.contextName)return t.parentNode.removeChild(t),!0})}function i(e){var t=j(k.paths,e);if(t&&H(t)&&1<t.length)return t.shift(),x.require.undef(e),x.require([e]),!0}function o(e){var t,n=e?e.indexOf("!"):-1;return-1<n&&(t=e.substring(0,n),e=e.substring(n+1,e.length)),[t,e]}function u(e,t,r,i){var s,u,a=null,f=t?t.name:null,l=e,c=!0,h="";return e||(c=!1,e="_@r"+(q+=1)),e=o(e),a=e[0],e=e[1],a&&(a=n(a,f,i),u=j(D,a)),e&&(a?h=u&&u.normalize?u.normalize(e,function(e){return n(e,f,i)}):n(e,f,i):(h=n(e,f,i),e=o(h),a=e[0],h=e[1],r=!0,s=x.nameToUrl(h))),r=a&&!u&&!r?"_unnormalized"+(W+=1):"",{prefix:a,name:h,parentMap:t,unnormalized:!!r,url:s,originalName:l,isDefine:c,id:(a?a+"!"+h:h)+r}}function a(e){var t=e.id,n=j(L,t);return n||(n=L[t]=new x.Module(e)),n}function f(e,t,n){var r=e.id,i=j(L,r);s(D,r)&&(!i||i.defineEmitComplete)?"defined"===t&&n(D[r]):(i=a(e),i.error&&"error"===t)?n(i.error):i.on(t,n)}function l(e,t){var n=e.requireModules,r=!1;t?t(e):(v(n,function(t){if(t=j(L,t))t.error=e,t.events.error&&(r=!0,t.emit("error",e))}),!r)&&h.onError(e)}function c(){S.length&&(ia.apply(_,[_.length,0].concat(S)),S=[])}function p(e){delete L[e],delete A[e]}function d(e,t,n){var r=e.map.id;e.error?e.emit("error",e.error):(t[r]=!0,v(e.depMaps,function(r,i){var s=r.id,o=j(L,s);o&&!e.depMatched[i]&&!n[s]&&(j(t,s)?(e.defineDep(i,D[s]),e.check()):d(o,t,n))}),n[r]=!0)}function m(){var e,t,n=(e=1e3*k.waitSeconds)&&x.startTime+e<(new Date).getTime(),s=[],o=[],u=!1,a=!0;if(!w){w=!0,B(A,function(e){var f=e.map,l=f.id;if(e.enabled&&(f.isDefine||o.push(e),!e.error))if(!e.inited&&n)i(l)?u=t=!0:(s.push(l),r(l));else if(!e.inited&&e.fetched&&f.isDefine&&(u=!0,!f.prefix))return a=!1});if(n&&s.length)return e=C("timeout","Load timeout for modules: "+s,null,s),e.contextName=x.contextName,l(e);a&&v(o,function(e){d(e,{},{})}),(!n||t)&&u&&(z||fa)&&!N&&(N=setTimeout(function(){N=0,m()},50)),w=!1}}function g(e){s(D,e[0])||a(u(e[0],null,!0)).init(e[1],e[2])}function y(e){var e=e.currentTarget||e.srcElement,t=x.onScriptLoad;return e.detachEvent&&!Z?e.detachEvent("onreadystatechange",t):e.removeEventListener("load",t,!1),t=x.onScriptError,(!e.detachEvent||Z)&&e.removeEventListener("error",t,!1),{node:e,id:e&&e.getAttribute("data-requiremodule")}}function b(){var e;for(c();_.length;){e=_.shift();if(null===e[0])return l(C("mismatch","Mismatched anonymous define() module: "+e[e.length-1]));g(e)}}var w,E,x,T,N,k={waitSeconds:7,baseUrl:"./",paths:{},bundles:{},pkgs:{},shim:{},config:{}},L={},A={},M={},_=[],D={},F={},I={},q=1,W=1;return T={require:function(e){return e.require?e.require:e.require=x.makeRequire(e.map)},exports:function(e){e.usingExports=!0;if(e.map.isDefine)return e.exports?D[e.map.id]=e.exports:e.exports=D[e.map.id]={}},module:function(e){return e.module?e.module:e.module={id:e.map.id,uri:e.map.url,config:function(){return j(k.config,e.map.id)||{}},exports:e.exports||(e.exports={})}}},E=function(e){this.events=j(M,e.id)||{},this.map=e,this.shim=j(k.shim,e.id),this.depExports=[],this.depMaps=[],this.depMatched=[],this.pluginMaps={},this.depCount=0},E.prototype={init:function(e,n,r,i){i=i||{},this.inited||(this.factory=n,r?this.on("error",r):this.events.error&&(r=t(this,function(e){this.emit("error",e)})),this.depMaps=e&&e.slice(0),this.errback=r,this.inited=!0,this.ignore=i.ignore,i.enabled||this.enabled?this.enable():this.check())},defineDep:function(e,t){this.depMatched[e]||(this.depMatched[e]=!0,this.depCount-=1,this.depExports[e]=t)},fetch:function(){if(!this.fetched){this.fetched=!0,x.startTime=(new Date).getTime();var e=this.map;if(!this.shim)return e.prefix?this.callPlugin():this.load();x.makeRequire(this.map,{enableBuildCallback:!0})(this.shim.deps||[],t(this,function(){return e.prefix?this.callPlugin():this.load()}))}},load:function(){var e=this.map.url;F[e]||(F[e]=!0,x.load(this.map.id,e))},check:function(){if(this.enabled&&!this.enabling){var e,t,n=this.map.id;t=this.depExports;var r=this.exports,i=this.factory;if(this.inited){if(this.error)this.emit("error",this.error);else if(!this.defining){this.defining=!0;if(1>this.depCount&&!this.defined){if(G(i)){if(this.events.error&&this.map.isDefine||h.onError!==da)try{r=x.execCb(n,i,t,r)}catch(s){e=s}else r=x.execCb(n,i,t,r);this.map.isDefine&&void 0===r&&((t=this.module)?r=t.exports:this.usingExports&&(r=this.exports));if(e)return e.requireMap=this.map,e.requireModules=this.map.isDefine?[this.map.id]:null,e.requireType=this.map.isDefine?"define":"require",l(this.error=e)}else r=i;this.exports=r,this.map.isDefine&&!this.ignore&&(D[n]=r,h.onResourceLoad)&&h.onResourceLoad(x,this.map,this.depMaps),p(n),this.defined=!0}this.defining=!1,this.defined&&!this.defineEmitted&&(this.defineEmitted=!0,this.emit("defined",this.exports),this.defineEmitComplete=!0)}}else this.fetch()}},callPlugin:function(){var e=this.map,r=e.id,i=u(e.prefix);this.depMaps.push(i),f(i,"defined",t(this,function(i){var o,c;c=j(I,this.map.id);var d=this.map.name,v=this.map.parentMap?this.map.parentMap.name:null,m=x.makeRequire(e.parentMap,{enableBuildCallback:!0});if(this.map.unnormalized){if(i.normalize&&(d=i.normalize(d,function(e){return n(e,v,!0)})||""),i=u(e.prefix+"!"+d,this.map.parentMap),f(i,"defined",t(this,function(e){this.init([],function(){return e},null,{enabled:!0,ignore:!0})})),c=j(L,i.id))this.depMaps.push(i),this.events.error&&c.on("error",t(this,function(e){this.emit("error",e)})),c.enable()}else c?(this.map.url=x.nameToUrl(c),this.load()):(o=t(this,function(e){this.init([],function(){return e},null,{enabled:!0})}),o.error=t(this,function(e){this.inited=!0,this.error=e,e.requireModules=[r],B(L,function(e){0===e.map.id.indexOf(r+"_unnormalized")&&p(e.map.id)}),l(e)}),o.fromText=t(this,function(t,n){var i=e.name,f=u(i),c=O;n&&(t=n),c&&(O=!1),a(f),s(k.config,r)&&(k.config[i]=k.config[r]);try{h.exec(t)}catch(p){return l(C("fromtexteval","fromText eval for "+r+" failed: "+p,p,[r]))}c&&(O=!0),this.depMaps.push(f),x.completeLoad(i),m([i],o)}),i.load(e.name,m,o,k))})),x.enable(i,this),this.pluginMaps[i.id]=i},enable:function(){A[this.map.id]=this,this.enabling=this.enabled=!0,v(this.depMaps,t(this,function(e,n){var r,i;if("string"==typeof e){e=u(e,this.map.isDefine?this.map:this.map.parentMap,!1,!this.skipMap),this.depMaps[n]=e;if(r=j(T,e.id)){this.depExports[n]=r(this);return}this.depCount+=1,f(e,"defined",t(this,function(e){this.defineDep(n,e),this.check()})),this.errback&&f(e,"error",t(this,this.errback))}r=e.id,i=L[r],!s(T,r)&&i&&!i.enabled&&x.enable(e,this)})),B(this.pluginMaps,t(this,function(e){var t=j(L,e.id);t&&!t.enabled&&x.enable(e,this)})),this.enabling=!1,this.check()},on:function(e,t){var n=this.events[e];n||(n=this.events[e]=[]),n.push(t)},emit:function(e,t){v(this.events[e],function(e){e(t)}),"error"===e&&delete this.events[e]}},x={config:k,contextName:e,registry:L,defined:D,urlFetched:F,defQueue:_,Module:E,makeModuleMap:u,nextTick:h.nextTick,onError:l,configure:function(e){e.baseUrl&&"/"!==e.baseUrl.charAt(e.baseUrl.length-1)&&(e.baseUrl+="/");var t=k.shim,n={paths:!0,bundles:!0,config:!0,map:!0};B(e,function(e,t){n[t]?(k[t]||(k[t]={}),V(k[t],e,!0,!0)):k[t]=e}),e.bundles&&B(e.bundles,function(e,t){v(e,function(e){e!==t&&(I[e]=t)})}),e.shim&&(B(e.shim,function(e,n){H(e)&&(e={deps:e}),(e.exports||e.init)&&!e.exportsFn&&(e.exportsFn=x.makeShimExports(e)),t[n]=e}),k.shim=t),e.packages&&v(e.packages,function(e){var t,e="string"==typeof e?{name:e}:e;t=e.name,e.location&&(k.paths[t]=e.location),k.pkgs[t]=e.name+"/"+(e.main||"main").replace(ja,"").replace(R,"")}),B(L,function(e,t){!e.inited&&!e.map.unnormalized&&(e.map=u(t))}),(e.deps||e.callback)&&x.require(e.deps||[],e.callback)},makeShimExports:function(e){return function(){var t;return e.init&&(t=e.init.apply(ca,arguments)),t||e.exports&&ea(e.exports)}},makeRequire:function(t,i){function o(n,r,f){var c,p;return i.enableBuildCallback&&r&&G(r)&&(r.__requireJsBuild=!0),"string"==typeof n?G(r)?l(C("requireargs","Invalid require call"),f):t&&s(T,n)?T[n](L[t.id]):h.get?h.get(x,n,t,o):(c=u(n,t,!1,!0),c=c.id,s(D,c)?D[c]:l(C("notloaded",'Module name "'+c+'" has not been loaded yet for context: '+e+(t?"":". Use require([])")))):(b(),x.nextTick(function(){b(),p=a(u(null,t)),p.skipMap=i.skipMap,p.init(n,r,f,{enabled:!0}),m()}),o)}return i=i||{},V(o,{isBrowser:z,toUrl:function(e){var r,i=e.lastIndexOf("."),s=e.split("/")[0];return-1!==i&&("."!==s&&".."!==s||1<i)&&(r=e.substring(i,e.length),e=e.substring(0,i)),x.nameToUrl(n(e,t&&t.id,!0),r,!0)},defined:function(e){return s(D,u(e,t,!1,!0).id)},specified:function(e){return e=u(e,t,!1,!0).id,s(D,e)||s(L,e)}}),t||(o.undef=function(e){c();var n=u(e,t,!0),i=j(L,e);r(e),delete D[e],delete F[n.url],delete M[e],U(_,function(t,n){t[0]===e&&_.splice(n,1)}),i&&(i.events.defined&&(M[e]=i.events),p(e))}),o},enable:function(e){j(L,e.id)&&a(e).enable()},completeLoad:function(e){var t,n,r=j(k.shim,e)||{},o=r.exports;for(c();_.length;){n=_.shift();if(null===n[0]){n[0]=e;if(t)break;t=!0}else n[0]===e&&(t=!0);g(n)}n=j(L,e);if(!t&&!s(D,e)&&n&&!n.inited){if(k.enforceDefine&&(!o||!ea(o)))return i(e)?void 0:l(C("nodefine","No define call for "+e,null,[e]));g([e,r.deps||[],r.exportsFn])}m()},nameToUrl:function(e,t,n){var r,i,s;(r=j(k.pkgs,e))&&(e=r);if(r=j(I,e))return x.nameToUrl(r,t,n);if(h.jsExtRegExp.test(e))r=e+(t||"");else{r=k.paths,e=e.split("/");for(i=e.length;0<i;i-=1)if(s=e.slice(0,i).join("/"),s=j(r,s)){H(s)&&(s=s[0]),e.splice(0,i,s);break}r=e.join("/"),r+=t||(/^data\:|\?/.test(r)||n?"":".js"),r=("/"===r.charAt(0)||r.match(/^[\w\+\.\-]+:/)?"":k.baseUrl)+r}return k.urlArgs?r+((-1===r.indexOf("?")?"?":"&")+k.urlArgs):r},load:function(e,t){h.load(x,e,t)},execCb:function(e,t,n,r){return t.apply(r,n)},onScriptLoad:function(e){if("load"===e.type||ka.test((e.currentTarget||e.srcElement).readyState))P=null,e=y(e),x.completeLoad(e.id)},onScriptError:function(e){var t=y(e);if(!i(t.id))return l(C("scripterror","Script error for: "+t.id,e,[t.id]))}},x.require=x.makeRequire(),x}var h,x,y,D,K,E,P,L,q,Q,la=/(\/\*([\s\S]*?)\*\/|([^:]|^)\/\/(.*)$)/mg,ma=/[^.]\s*require\s*\(\s*["']([^'"\s]+)["']\s*\)/g,R=/\.js$/,ja=/^\.\//;x=Object.prototype;var M=x.toString,ga=x.hasOwnProperty,ia=Array.prototype.splice,z="undefined"!=typeof window&&"undefined"!=typeof navigator&&!!window.document,fa=!z&&"undefined"!=typeof importScripts,ka=z&&"PLAYSTATION 3"===navigator.platform?/^complete$/:/^(complete|loaded)$/,Z="undefined"!=typeof opera&&"[object Opera]"===opera.toString(),F={},r={},S=[],O=!1;if("undefined"==typeof define){if("undefined"!=typeof requirejs){if(G(requirejs))return;r=requirejs,requirejs=void 0}"undefined"!=typeof require&&!G(require)&&(r=require,require=void 0),h=requirejs=function(e,t,n,r){var i,s="_";return!H(e)&&"string"!=typeof e&&(i=e,H(t)?(e=t,t=n,n=r):e=[]),i&&i.context&&(s=i.context),(r=j(F,s))||(r=F[s]=h.s.newContext(s)),i&&r.configure(i),r.require(e,t,n)},h.config=function(e){return h(e)},h.nextTick="undefined"!=typeof setTimeout?function(e){setTimeout(e,4)}:function(e){e()},require||(require=h),h.version="2.1.11",h.jsExtRegExp=/^\/|:|\?|\.js$/,h.isBrowser=z,x=h.s={contexts:F,newContext:ha},h({}),v(["toUrl","undef","defined","specified"],function(e){h[e]=function(){var t=F._;return t.require[e].apply(t,arguments)}}),z&&(y=x.head=document.getElementsByTagName("head")[0],D=document.getElementsByTagName("base")[0])&&(y=x.head=D.parentNode),h.onError=da,h.createNode=function(e){var t=e.xhtml?document.createElementNS("http://www.w3.org/1999/xhtml","html:script"):document.createElement("script");return t.type=e.scriptType||"text/javascript",t.charset="utf-8",t.async=!0,t},h.load=function(e,t,n){var r=e&&e.config||{};if(z)return r=h.createNode(r,t,n),r.setAttribute("data-requirecontext",e.contextName),r.setAttribute("data-requiremodule",t),r.attachEvent&&!(r.attachEvent.toString&&0>r.attachEvent.toString().indexOf("[native code"))&&!Z?(O=!0,r.attachEvent("onreadystatechange",e.onScriptLoad)):(r.addEventListener("load",e.onScriptLoad,!1),r.addEventListener("error",e.onScriptError,!1)),r.src=n,L=r,D?y.insertBefore(r,D):y.appendChild(r),L=null,r;if(fa)try{importScripts(n),e.completeLoad(t)}catch(i){e.onError(C("importscripts","importScripts failed for "+t+" at "+n,i,[t]))}},z&&!r.skipDataMain&&U(document.getElementsByTagName("script"),function(e){y||(y=e.parentNode);if(K=e.getAttribute("data-main"))return q=K,r.baseUrl||(E=q.split("/"),q=E.pop(),Q=E.length?E.join("/")+"/":"./",r.baseUrl=Q),q=q.replace(R,""),h.jsExtRegExp.test(q)&&(q=K),r.deps=r.deps?r.deps.concat(q):[q],!0}),define=function(e,t,n){var r,i;"string"!=typeof e&&(n=t,t=e,e=null),H(t)||(n=t,t=null),!t&&G(n)&&(t=[],n.length&&(n.toString().replace(la,"").replace(ma,function(e,n){t.push(n)}),t=(1===n.length?["require"]:["require","exports","module"]).concat(t))),O&&((r=L)||(P&&"interactive"===P.readyState||U(document.getElementsByTagName("script"),function(e){if("interactive"===e.readyState)return P=e}),r=P),r&&(e||(e=r.getAttribute("data-requiremodule")),i=F[r.getAttribute("data-requirecontext")])),(i?i.defQueue:S).push([e,t,n])},define.amd={jQuery:!0},h.exec=function(b){return eval(b)},h(r)}})(this);
+</script>
+<title>梁天注不能死</title>
+
+<style type="text/css">
+html, body {
+    margin: 0px;
+    padding: 0px;
+    overflow: hidden;
+    width: 100%;
+    height: 100%;
+    background: #000;
+}
+
+#wrap {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#linkScreen {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    display: block;
+}
+
+/* 底部说明与 footer：小屏隐藏，大屏显示 */
+.bottom-info {
+    text-align: center;
+    margin: 50px 0;
+    font: normal 14px/24px 'MicroSoft YaHei';
+    color: #333;
+}
+
+@media screen and (max-width: 768px) {
+    .bottom-info {
+        display: none;
+    }
+}
+</style>
+
+<script type="text/javascript">
+var link, jsGame; (function() {
+	var e = window.eval,
+		t = function(e, t, n) {
+			var r = n || {};
+			if (t) {
+				var i = function() {};
+				i.prototype = t.prototype,
+					e.prototype = new i,
+					e.prototype.constructor = e,
+					e.prototype.superClass = t.prototype,
+					i = null
+			}
+			for (var s in r) e.prototype[s] = r[s];
+			return r = null, e};
+	    window.requestAnimationFrame = function() {
+		return window.requestAnimationFrame || window.webkitRequestAnimationFrame ||
+			window.mozRequestAnimationFrame || window.oRequestAnimationFrame ||
+			window.msRequestAnimationFrame || window.setTimeout} (),
+		    window.cancelAnimationFrame = function() {
+			return window.cancelAnimationFrame || window.webkitCancelAnimationFrame ||
+				window.mozCancelAnimationFrame || window.oCancelAnimationFrame ||
+				window.msCancelAnimationFrame || window.clearTimeout} (),
+        String || (String = {}),
+    	String.format || (String.format = function() {
+		if (arguments.length == 0) return null;
+		var e = arguments[0] || "", t;
+		for (var n = 1, r = arguments.length; n < r; n++) t = new RegExp("\\{" + (n - 1)+"\\}","gm"),
+			e = e.replace(t, arguments[n]);
+		 return t = null, e
+	}),
+	    String.getByteLength || (String.getByteLength = function(e) {
+		var t, n = 0, r = e || "", i = r.length;
+		for (t = 0; t < i; t++) r.charCodeAt(t) >= 0 & r.charCodeAt(t) <= 255 ? n += 1 : n += 2;
+		   return t = r = i = null, n});
+	    if (!Array || !Array.prototype) Array.prototype = {};
+	    Array.prototype.indexOfAttr = function(e, t) {
+		var n = (typeof e).toLowerCase(), r = -1;
+		for (var i = 0, s = this.length; i < s; i++) if (n == "string" && this[i][e] == t || n =="number"
+			&& this[i] == e) {
+			r = i;
+			break
+		}
+		return n = null, r};
+	   var n = {
+			canvas: {
+				id: "linkScreen",
+				defaultId: "linkScreen",
+				defaultFont: "12px Arial",
+				defaultWidth: 240,
+				defaultHeight: 320,
+				defaultColor: "rgb(0, 0, 0)",
+				bgColor: "#000",
+				cavansDoms: [],
+				ctxs: [],
+				device: "",
+				fps: 1,
+				touch: !1,
+				zoom: 1
+			},
+			system: {
+				loadRes: null,
+				pageLoad: null,
+				menu: null,
+				run: null,
+				runFn: function() {},
+				rafRun: null,
+				stop: null,
+				over: null,
+				zone: null,
+				active: null,
+				lastDate: Date.now(),
+				timeout: 30,
+				isPause: !1,
+				gameFlow: -1,
+				loadedImageToGameFlow: -1,
+				zoneArgs: null,
+				activeArgs: null,
+				spendTime: 0,
+				loadResTimer: null,
+				playTimer: null
+			},
+			event: {
+				key: 0,
+				keys: {
+					up: !1,
+					down: !1,
+					left: !1,
+					right: !1,
+					a: !1,
+					b: !1,
+					c: !1,
+					menu: !1,
+					quit: !1
+				},
+				lastKey: {
+					up: !1,
+					down: !1,
+					left: !1,
+					right: !1,
+					a: !1,
+					b: !1,
+					c: !1,
+					menu: !1,
+					quit: !1
+				},
+				pressedKey: {
+					up: !1,
+					down: !1,
+					left: !1,
+					right: !1,
+					a: !1,
+					b: !1,
+					c: !1,
+					menu: !1,
+					quit: !1
+				},
+				keyPressCtrl: {
+					up: !0,
+					down: !0,
+					left: !0,
+					right: !0,
+					a: !0,
+					b: !0,
+					c: !0,
+					menu: !0,
+					quit: !0
+				},
+				keyDownGo: !1,
+				keyUpGo: !1,
+				keyPressedGo: !1,
+				keyDownCallBack: null,
+				keyUpCallBack: null,
+				orientationChange: null,
+				touchStart: null,
+				touchEnd: null,
+				touchMove: null,
+				touchCancel: null,
+				clickCallBack: null,
+				mouseDownCallBack: null,
+				mouseUpCallBack: null,
+				mouseMoveCallBack: null,
+				focused: !1,
+				pageFocusCallBack: null,
+				pageUnFocusCallBack: null,
+				swipeCallBack: null,
+				pageOffX: 0,
+				pageOffY: 0,
+				pageStarOffX: 0,
+				pageStarOffY: 0,
+				swipeDate: null,
+				swipeTimeout: 200,
+				swipeRange: 50
+			},
+			image: {
+				imgs: {},
+				imgObjs: [],
+				initImgs: {},
+				asyncImgObjs: {},
+				imgCount: 0,
+				countLoaded: 0,
+				version: "",
+				inited: !1
+			},
+			audio: {
+				audios: {}
+			},
+			ajax: {
+				xhrObj: null,
+				pool: [],
+				poolLength: 5,
+				date: null,
+				isTimeout: !1,
+				param: {
+					type: "get",
+					data: null,
+					dataType: "json",
+					url: "",
+					xhr: null,
+					timeout: 5e3,
+					before: function(e) {},
+					success: function(e, t) {},
+					error: function(e, t) {},
+					complete: function(e) {}
+				}
+			},
+			request: {
+				gets: []
+			},
+			buttonLayout: {
+				buttons: [],
+				Button: t(function(e) {
+						this.id = e.id,
+							this.value = e.value,
+							this.x = e.x,
+							this.y = e.y,
+							this.width = e.width,
+							this.height = e.height,
+							this.bgColor = e.bgColor,
+							this.bgStroke = e.bgStroke,
+							this.stroke = e.stroke,
+							this.font = e.font,
+							this.imageId = e.imageId,
+							this.sx = e.sx,
+							this.sy = e.sy,
+							this.color = e.color,
+							this.hx = e.hx,
+							this.hy = e.hy,
+							this.hColor = e.hColor,
+							this.dex = e.dex,
+							this.dey = e.dey,
+							this.deColor = e.deColor,
+							this.hided = e.hided,
+							this.disabled = e.disabled,
+							this.path = e.path,
+							this.hovered = !1,
+							this.repeated = !1,
+							this.pressed = !1,
+							this.released = !1,
+							this.goned = !1,
+							this.cacheId = "buttonLayoutCache_" + this.id,
+							this.setDelay(e.delay).refresh()
+					},
+					null, {
+						refresh: function() {
+							m.canvas.pass(this.cacheId, this.width * 3, this.height),
+								this.imageId == "" ? (this.bgColor != "" && m.canvas.fillStyle(this.bgColor).fillRect(0, 0, this.width, this.height).fillRect(this.width, 0, this.width, this.height).fillRect(this.width * 2, 0, this.width, this.height), this.bgStroke != "" && m.canvas.strokeStyle(this.bgStroke).strokeRect(1, 1, this.width - 2, this.height - 2).strokeRect(this.width + 1, 1, this.width - 2, this.height - 2).strokeRect(this.width * 2 + 1, 1, this.width - 2, this.height - 2)) : m.canvas.drawImage(this.imageId, this.sx, this.sy, this.width, this.height, 0, 0, this.width, this.height).drawImage(this.imageId, this.hx, this.hy, this.width, this.height, this.width, 0, this.width, this.height).drawImage(this.imageId, this.dex, this.dey, this.width * 2, this.height, this.width * 2, 0, this.width, this.height);
+							if (this.value != "") {
+								var e = m.canvas.font(this.font).measureText(this.value),
+									t = this.width - e.width >> 1,
+									n = (this.height - e.height >> 1) + parseInt(this.font) - 2;
+								this.stroke != "" && m.canvas.fillStyle(this.stroke).fillText(this.value, t - 1, n).fillText(this.value, t, n - 1).fillText(this.value, t + 1, n).fillText(this.value, t, n + 1).fillText(this.value, t + this.width - 1, n).fillText(this.value, t + this.width, n - 1).fillText(this.value, t + this.width + 1, n).fillText(this.value, t + this.width, n + 1).fillText(this.value, t + this.width * 2 - 1, n).fillText(this.value, t + this.width * 2, n - 1).fillText(this.value, t + this.width * 2 + 1, n).fillText(this.value, t + this.width * 2, n + 1),
+									m.canvas.fillStyle(this.color).fillText(this.value, t, n).fillStyle(this.hColor).fillText(this.value, t + this.width, n).fillStyle(this.deColor).fillText(this.value, t + this.width * 2, n),
+									e = t = n = null
+							}
+							return m.canvas.pass(),
+								this
+						},
+						show: function() {
+							return this.hided = !1,
+								this
+						},
+						hide: function() {
+							return this.hided = !0,
+								this
+						},
+						disable: function(e) {
+							return this.disabled = e,
+								this
+						},
+						setPath: function(e, t) {
+							return this.setDelay(t).path = e || [],
+								this
+						},
+						endPath: function() {
+							return this.path.length == 0
+						},
+						gone: function(e, t) {
+							return this.setPath(e, t).goned = !0,
+								this
+						},
+						setDelay: function(e) {
+							return this.delay = e || 0,
+								this.delayDate = null,
+							this.delay > 0 && (this.delayDate = Date.now()),
+								this
+						},
+						action: function() {
+							if (this.hided) return this;
+							this.delayDate && Date.now() - this.delayDate >= this.delay && (this.delayDate = null);
+							if (!this.delayDate && this.path.length > 0) {
+								var e = this.path.shift();
+								this.x += e[0],
+									this.y += e[1],
+									e = null
+							}
+							return this
+						},
+						render: function() {
+							return this.hided ? this: (m.canvas.drawCache(this.cacheId, this.hovered ? this.width: this.disabled ? this.width * 2 : 0, 0, this.width, this.height, this.x, this.y, this.width, this.height), this)
+						},
+						disposed: function() {
+							return this
+						}
+					})
+			}
+		},
+		r = {
+			canvas: {
+				context: {
+					base: 0
+				},
+				graphics: {
+					HCENTER: 1,
+					VCENTER: 2,
+					LEFT: 4,
+					RIGHT: 8,
+					TOP: 16,
+					BOTTOM: 32,
+					ANCHOR_LT: 20,
+					ANCHOR_LV: 6,
+					ANCHOR_LB: 36,
+					ANCHOR_HT: 17,
+					ANCHOR_HV: 3,
+					ANCHOR_HB: 33,
+					ANCHOR_RT: 24,
+					ANCHOR_RV: 10,
+					ANCHOR_RB: 40
+				},
+				trans: {
+					TRANS_MIRROR: 2,
+					TRANS_NONE: 0,
+					TRANS_ROT90: 5,
+					TRANS_ROT180: 3,
+					TRANS_ROT270: 6,
+					TRANS_MIRROR_ROT90: 7,
+					TRANS_MIRROR_ROT180: 1,
+					TRANS_MIRROR_ROT270: 4
+				}
+			},
+			event: {
+				key: {
+					up: 38,
+					down: 40,
+					left: 37,
+					right: 39,
+					a: 90,
+					b: 88,
+					c: 67,
+					menu: 49,
+					quit: 50
+				}
+			},
+			system: {
+				gameFlowType: {
+					menu: 0,
+					run: 1,
+					stop: 2,
+					over: 3,
+					zone: 4,
+					active: 5,
+					loadImage: 6,
+					loadedImage: 7
+				}
+			}
+		},
+		i = {
+			getCanvasDom: function() {
+				var e;
+				return function() {
+					return e || (e = m.getDom(n.canvas.defaultId)),
+						e
+				}
+			} (),
+			getOffsetX: function(e) {
+				return e.offsetX || (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX - i.getCanvasDom().offsetLeft: e.clientX - i.getCanvasDom().offsetLeft) || 0
+			},
+			getOffsetY: function(e) {
+				return e.offsetY || (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientY - i.getCanvasDom().offsetTop: e.clientY - i.getCanvasDom().offsetTop) || 0
+			},
+			keydown: function(e) {
+				var t = i.checkKey(e.keyCode);
+				n.event.keyDownGo && n.event.keys[t] != undefined && (n.event.keys[t] = !0),
+				n.event.keyUpGo && n.event.lastKey[t] != undefined && (n.event.lastKey[t] = !1),
+				n.event.keyPressCtrl[t] && n.event.keyPressedGo && (n.event.pressedKey[t] != undefined && (n.event.pressedKey[t] = !0), n.event.keyPressCtrl[t] = !1),
+				n.event.keyDownCallBack != null && n.event.keyDownCallBack(e),
+					t = null
+			},
+			keyup: function(e) {
+				var t = i.checkKey(e.keyCode);
+				n.event.keyDownGo && n.event.keys[t] != undefined && (n.event.keys[t] = !1),
+				n.event.keyUpGo && n.event.lastKey[t] != undefined && (n.event.lastKey[t] = !0),
+				n.event.keyPressedGo && (n.event.pressedKey[t] != undefined && (n.event.pressedKey[t] = !1), n.event.keyPressCtrl[t] = !0),
+				n.event.keyUpCallBack != null && n.event.keyUpCallBack(e),
+					t = null
+			},
+			orientationchange: function(e) {
+				n.event.orientationChange != null && n.event.orientationChange(e)
+			},
+			swipeStart: function(e, t) {
+				n.event.swipeCallBack != null && (n.event.swipeDate = Date.now(), n.event.pageStarOffX = e, n.event.pageStarOffY = t)
+			},
+			swipeSuccess: function(e, t) {
+				if (n.event.swipeDate) {
+					if (Date.now() - n.event.swipeDate < n.event.swipeTimeout) if (Math.abs(e - n.event.pageStarOffX) >= n.event.swipeRange || Math.abs(t - n.event.pageStarOffY) >= n.event.swipeRange) return n.event.swipeCallBack(n.event.pageStarOffX, n.event.pageStarOffY, e, t),
+						!0;
+					n.event.swipeDate = null
+				}
+				return ! 1
+			},
+			touchstart: function(e) {
+				e.preventDefault(),
+					n.event.pageOffX = i.getOffsetX(e),
+					n.event.pageOffY = i.getOffsetY(e),
+				n.event.touchStart != null && n.event.touchStart(e, n.event.pageOffX, n.event.pageOffY);
+				if (i.buttonLayoutEventHandler(e.type, n.event.pageOffX, n.event.pageOffY)) return ! 1;
+				i.swipeStart(n.event.pageOffX, n.event.pageOffY)
+			},
+			touchend: function(e) {
+				e.preventDefault();
+				if (i.swipeSuccess(n.event.pageOffX, n.event.pageOffY)) return ! 1;
+				if (i.buttonLayoutEventHandler(e.type, n.event.pageOffX, n.event.pageOffY)) return ! 1;
+				n.event.touchEnd != null && n.event.touchEnd(e, n.event.pageOffX, n.event.pageOffY)
+			},
+			touchmove: function(e) {
+				e.preventDefault(),
+					n.event.pageOffX = i.getOffsetX(e),
+					n.event.pageOffY = i.getOffsetY(e),
+				n.event.touchMove != null && n.event.touchMove(e, n.event.pageOffX, n.event.pageOffY)
+			},
+			touchcancel: function(e) {
+				n.event.pageOffX = i.getOffsetX(e),
+					n.event.pageOffY = i.getOffsetY(e),
+				n.event.touchCancel != null && n.event.touchCancel(e, n.event.pageOffX, n.event.pageOffY)
+			},
+			click: function(e) {
+				n.event.clickCallBack != null && n.event.clickCallBack(e, i.getOffsetX(e), i.getOffsetY(e))
+			},
+			mouseDown: function(e) {
+				var t = i.getOffsetX(e),
+					r = i.getOffsetY(e);
+				if (i.buttonLayoutEventHandler(e.type, t, r)) return ! 1;
+				n.event.mouseDownCallBack != null && n.event.mouseDownCallBack(e, t, r),
+					i.swipeStart(t, r),
+					t = r = null
+			},
+			mouseUp: function(e) {
+				var t = i.getOffsetX(e),
+					r = i.getOffsetY(e);
+				if (i.buttonLayoutEventHandler(e.type, t, r)) return ! 1;
+				if (i.swipeSuccess(t, r)) return ! 1;
+				n.event.mouseUpCallBack != null && n.event.mouseUpCallBack(e, t, r),
+					t = r = null
+			},
+			mouseMove: function(e) {
+				n.event.mouseMoveCallBack != null && n.event.mouseMoveCallBack(e, i.getOffsetX(e), i.getOffsetY(e))
+			},
+			pageFocus: function(e) {
+				if (n.event.focused) return n.event.focused = !1,
+					!1;
+				n.event.pageFocusCallBack != null && n.event.pageFocusCallBack(e)
+			},
+			pageUnFocus: function(e) {
+				n.event.pageUnFocusCallBack != null && n.event.pageUnFocusCallBack(e)
+			},
+			checkKey: function(e) {
+				var t = "0";
+				for (var n in r.event.key) if (r.event.key[n] == e) {
+					t = n;
+					break
+				}
+				return t
+			},
+			getDeviceConfig: function() {
+				var e = navigator.userAgent.toLowerCase();
+				return e.indexOf("duopaosafari") != -1 ? {
+					device: "duopaoSafari",
+					fps: 1,
+					touch: !0,
+					zoom: 1
+				}: e.indexOf("iphone") != -1 || e.indexOf("ipod") != -1 ? {
+					device: "iphone",
+					fps: 1,
+					touch: !0,
+					zoom: 1
+				}: e.indexOf("ipad") != -1 ? {
+					device: "ipad",
+					fps: 1,
+					touch: !0,
+					zoom: 1
+				}: e.indexOf("duopaoandroid") != -1 ? {
+					device: "duopaoAndroid",
+					fps: 1,
+					touch: !0,
+					zoom: 1
+				}: e.indexOf("duopaowindowsphone") != -1 ? {
+					device: "duopaoWindowsPhone",
+					fps: 1,
+					touch: !0,
+					zoom: 1
+				}: e.indexOf("opera mobi") != -1 ? {
+					device: "operamobile",
+					fps: 1,
+					touch: !0,
+					zoom: 1
+				}: e.indexOf("flyflow") != -1 ? {
+					device: "flyflow",
+					fps: 1,
+					touch: !0,
+					zoom: 1
+				}: e.indexOf("android") != -1 ? {
+					device: "android",
+					fps: 1,
+					touch: !0,
+					zoom: 1
+				}: e.indexOf("iemobile") != -1 ? {
+					device: "iemobile",
+					fps: 1,
+					touch: !1,
+					zoom: 1
+				}: e.indexOf("j2me") != -1 ? {
+					device: "j2me",
+					fps: 1,
+					touch: !1,
+					zoom: 1
+				}: e.indexOf("symbian v5") != -1 ? {
+					device: "symbian5",
+					fps: 1,
+					touch: !0,
+					zoom: 1
+				}: e.indexOf("symbian v3") != -1 ? {
+					device: "symbian3",
+					fps: 1,
+					touch: !1,
+					zoom: 1
+				}: e.indexOf("chrome") != -1 ? {
+					device: "chrome",
+					fps: 1,
+					touch: !1,
+					zoom: 1
+				}: e.indexOf("firefox") != -1 ? {
+					device: "firefox",
+					fps: 1,
+					touch: !1,
+					zoom: 1
+				}: e.indexOf("msie") != -1 ? {
+					device: "ie",
+					fps: .5,
+					touch: !1,
+					zoom: 1
+				}: e.indexOf("windows") != -1 ? {
+					device: "ie",
+					fps: .5,
+					touch: !1,
+					zoom: 1
+				}: e.indexOf("safari") != -1 ? {
+					device: "safari",
+					fps: 1,
+					touch: !1,
+					zoom: 1
+				}: e.indexOf("opera") != -1 ? {
+					device: "opera",
+					fps: 1,
+					touch: !1,
+					zoom: 1
+				}: {
+					device: "",
+					fps: 1,
+					touch: !1,
+					zoom: 1
+				}
+			},
+			setImage: function(e, t, r, i, s) {
+				if (!e || !t) return ! 1;
+				n.image.imgs[e] || (n.image.imgs[e] = new Image, n.image.imgs[e].onload = function() {
+					n.image.countLoaded++,
+						this.loaded = !0,
+					this.cache && m.canvas.pass(this.id, this.width, this.height).drawImage(this.id, 0, 0).pass().base().delImage(this.id, !0)
+				},
+					n.image.imgs[e].src = t + (n.image.version != "" ? "?v=" + n.image.version: ""), n.image.imgs[e].id = e, n.image.imgs[e].url = t, n.image.imgs[e].benchId = r, n.image.imgs[e].bench = i, n.image.imgs[e].cache = s, n.image.imgs[e].refreshed = !1)
+			},
+			setAudio: function(e, t, r, i, s, o) {
+				if (!e || !t) return ! 1;
+				if (!n.audio.audios[e]) {
+					var u = new Audio(t + (n.image.version != "" ? "?v=" + n.image.version: ""));
+					u.id = e,
+						u.autoplay = i,
+						u.preload = s,
+						u.autobuffer = o,
+						u.loop = r,
+						n.audio.audios[u.id] = u,
+						u = null
+				}
+			},
+			loadingCallBack: function(e, t, r) {
+				var i = m.canvas.screen.getWidth(),
+					s = m.canvas.screen.getHeight(),
+					o = i,
+					u = 5,
+					a = parseInt(i - o >> 1),
+					f = s - u,
+					e = e > t ? t: e,
+					l = parseInt(e / t * 100) + "%";
+				m.canvas.fillStyle(n.canvas.bgColor).fillRect(0, 0, i, s).fillStyle("#00FFFF").fillRect(a, f, parseInt(e / t * o), u).fillStyle("#FFF").fillText("loading " + r, 5, s - 10).fillText(l, i - m.canvas.measureText(l).width - 5, s - 10),
+					i = s = o = u = a = f = l = null
+			},
+			loadingEndCallBack: null,
+			getAnchor: function(e, t, n, i, s) {
+				var o = e,
+					u = t;
+				switch (s) {
+					case r.canvas.graphics.ANCHOR_HV:
+						o -= parseInt(n / 2),
+							u -= parseInt(i / 2);
+						break;
+					case r.canvas.graphics.ANCHOR_LV:
+						u -= parseInt(i / 2);
+						break;
+					case r.canvas.graphics.ANCHOR_RV:
+						o -= n,
+							u -= parseInt(i / 2);
+						break;
+					case r.canvas.graphics.ANCHOR_HT:
+						o -= parseInt(n / 2);
+						break;
+					case 0:
+					case r.canvas.graphics.ANCHOR_LT:
+					default:
+						break;
+					case r.canvas.graphics.ANCHOR_RT:
+						o -= n;
+						break;
+					case r.canvas.graphics.ANCHOR_HB:
+						o -= parseInt(n / 2),
+							u -= i;
+						break;
+					case r.canvas.graphics.ANCHOR_LB:
+						u -= i;
+						break;
+					case r.canvas.graphics.ANCHOR_RB:
+						o -= n,
+							u -= i
+				}
+				return {
+					x: o,
+					y: u
+				}
+			},
+			initUrlParams: function(e) {
+				if (e.indexOf("?") >= 0) {
+					var t = e.split("?"),
+						r = [];
+					t[1].indexOf("&") >= 0 ? r = t[1].split("&") : r.push(t[1]);
+					var i = [];
+					for (var s = 0; s < r.length; s++) r[s].indexOf("=") >= 0 && (i = r[s].split("="), n.request.gets[i[0]] = i[1]);
+					i = null,
+						r = null,
+						t = null
+				}
+			},
+			audioEnded: function() {
+				m.audio.replay(this.id)
+			},
+			pageLoaded: function() {
+				n.image.inited = !0,
+					n.system.pageLoad(m)
+			},
+			buttonLayoutAction: function() {
+				var e = n.buttonLayout.buttons,
+					t;
+				for (var r = e.length - 1; r >= 0; r--) if (t = e[r]) t.action().render(),
+				t.goned && t.endPath() && e.splice(r, 1);
+				e = t = null
+			},
+			buttonLayoutEventHandler: function(e, t, r) {
+				var i = n.buttonLayout.buttons,
+					s, o = !1;
+				for (var u = i.length - 1; u >= 0; u--) if (s = i[u]) if (m.comm.collision(s.x, s.y, s.width, s.height, t - 5, r - 5, 10, 10)) {
+					switch (e) {
+						case "mousedown":
+						case "touchstart":
+							s.hovered = !0,
+								s.repeated = !0,
+								s.pressed = !0,
+								s.released = !1;
+							break;
+						case "mouseup":
+						case "touchend":
+							s.hovered && (s.released = !0, s.hovered = !1),
+								s.repeated = !1,
+								s.pressed = !1;
+							break;
+						default:
+					}
+					o = !0
+				} else if (e == "mouseup" || e == "touchend") s.hovered = !1,
+					s.repeated = !1;
+				return i = s = null,
+					o
+			}
+		},
+		s,
+		o,
+		u,
+		a,
+		f,
+		l,
+		c,
+		h,
+		p,
+		d,
+		v = {
+			arr: [],
+			len: 0,
+			v: 0
+		};
+	link = {
+		init: function(e, t) {
+			return ! e && !t ? (this.version = 1, this.request.init(), this.canvas.initDevice(),
+				this.localStorage.init(), this.sessionStorage.init()) :
+				(n.canvas.defaultWidth = e, n.canvas.defaultHeight = t), this},
+		extend: t,
+		setAjax: function(e) {
+			return n.ajax.param = this.objExtend(n.ajax.param, e || {}), this},
+		ajax: function(e) {
+			e && n.ajax.pool.length < n.ajax.poolLength && n.ajax.pool.push(e),
+			e && e.clear && (n.ajax.pool = []),
+			n.ajax.xhr || (n.ajax.xhr = new XMLHttpRequest, n.ajax.xhr.onreadystatechange = function() {
+				if (n.ajax.isTimeout) return ! 1;
+				var e = n.ajax.xhr,
+					t = n.ajax.xhrObj;
+				if (t && e.readyState == 4) {
+					n.ajax.date && (clearTimeout(n.ajax.date), n.ajax.date = null);
+					if (e.status == 200) {
+						var r;
+						switch (t.dataType) {
+							case "HTML":
+							case "SCRIPT":
+							case "XML":
+								r = e.responseText;
+								break;
+							case "TEXT":
+							default:
+								r = e.responseText.replace(/<[^>].*?>/g, "");
+								break;
+							case "JSON":
+								r = m.getJson(e.responseText)
+						}
+						t.success(r, t),
+							t.complete(t)
+					} else t.error(t, "error");
+					n.ajax.xhrObj = null,
+						m.ajax()
+				}
+				e = t = null
+			});
+			if (n.ajax.xhrObj == null && n.ajax.pool.length > 0) {
+				n.ajax.xhrObj = this.objExtend(n.ajax.param, n.ajax.pool.shift() || {});
+				var t = n.ajax.xhr,
+					r = n.ajax.xhrObj,
+					i = n.ajax.xhrObj.url,
+					s = null,
+					o = r.data;
+				r.type = r.type.toUpperCase(),
+					r.dataType = r.dataType.toUpperCase(),
+					n.ajax.isTimeout = !1;
+				if (typeof o == "string") s = o;
+				else if (typeof o == "object") {
+					s = [];
+					for (var u in o) s.push(u + "=" + o[u]);
+					s = s.join("&")
+				}
+				r.type == "GET" && (i += "?" + s),
+					t.open(r.type, i, !0),
+					r.before(n.ajax.xhrObj),
+				r.type == "POST" && t.setRequestHeader("Content-Type", "application/x-www-form-urlencoded;charset=UTF-8"),
+					t.send(s),
+					t = r = s = o = i = null,
+					n.ajax.date = setTimeout(function() {
+							m.ajax({
+								clear: !0
+							}),
+								n.ajax.isTimeout = !0,
+							n.ajax.xhrObj && (n.ajax.xhrObj.error(n.ajax.xhrObj, "timeout"), n.ajax.xhrObj = null)
+						},
+						n.ajax.xhrObj.timeout)
+			}
+			return this
+		},
+		getDom: function(e) {
+			try {
+				return document.getElementById(e)
+			} catch(t) {
+				return document.all[e]
+			}
+		},
+		objExtend: function() {
+			var e = this.clone(arguments[0]) || {},
+				t = 1,
+				n = arguments.length,
+				r = !1,
+				i;
+			typeof e == "boolean" && (r = e, e = arguments[1] || {},
+				t = 2),
+			typeof e != "object" && (e = {}),
+			n == t && (e = this, --t);
+			if (!arguments[1]) return e;
+			for (; t < n; t++) if ((i = arguments[t]) != null) for (var s in i) {
+				var o = e[s],
+					u = i[s];
+				if (e === u) continue;
+				r && u && typeof u == "object" && !u.nodeType ? e[s] = this.objExtend(r, o ||
+					(u.length != null ? [] : {}), u) : u !== undefined && (e[s] = u)
+			}
+			return e
+		},
+		getJson: function(t) {
+			var n = {};
+			try {
+				window.JSON ? n = JSON.parse(t) : n = e("(" + t + ")")
+			} catch(r) {}
+			return n
+		},
+		clone: function() {
+			var e = arguments[0],
+				t = e || [];
+			if (typeof t == "object") if (t.length != undefined) {
+				e = [];
+				for (var n = 0, r = t.length; n < r; n++) {
+					if (t[n] === undefined) continue;
+					t[n] != null && typeof t[n] == "object" ? t[n].length != undefined ?
+						e[n] = t[n].slice(0) : e[n] = t[n] : e[n] = t[n]
+				}
+			} else {
+				e = {};
+				for (var n in t) {
+					if (t[n] === undefined) continue;
+					t[n] != null && typeof t[n] == "object" ? t[n].length != undefined ?
+						e[n] = t[n].slice(0) : e[n] = t[n] : e[n] = t[n]
+				}
+			}
+			return t = null,
+				e
+		},
+		classes: {},
+		comm: {
+			registerNotify: function(e, t) {
+				e != null && e.register(t)
+			},
+			unRegisterNotify: function(e, t) {
+				e != null && e.unregister(t)
+			},
+			getRandom: function(e, t) {
+				if (!t) {
+					var n = e;
+					if (!n || n < 0) n = 0;
+					return Math.round(Math.random() * n)
+				}
+				return Math.round(Math.random() * (t - e) + e)
+			},
+			inArray: function(e, t) {
+				var n, r = t.length;
+				for (n = 0; n < r; n++) if (e == t[n]) return n;
+				return - 1
+			},
+			collision: function(e, t, n, r, i, s, o, u) {
+				return o && Math.abs(e + (n >> 1) - (i + (o >> 1))) < n + o >> 1 &&
+				Math.abs(t + (r >> 1) - (s + (u >> 1))) < r + u >> 1 ? !0 : !1
+			},
+			circleCollision: function(e, t, n, r, i, s) {
+				var o = Math.abs(e - r),
+					u = Math.abs(t - i);
+				return Math.sqrt(o * o + u * u) < n + s ? !0 : !1
+			},
+			rect2CircleCollision: function(e, t, n, r, i, s, o) {
+				var u = !1;
+				return (u = this.circleCollision(e, t, 1, i, s, o)) ||
+				(u = this.circleCollision(e + n, t, 1, i, s, o)) ||
+				(u = this.circleCollision(e + n, t + r, 1, i, s, o)) ||
+				(u = this.circleCollision(e, t + r, 1, i, s, o)) ||
+				(u = this.collision(e, t, n, r, i - (o >> 1), s - (o >> 1), o, o)),
+					u
+			},
+			polygonCollision: function(e, t, n, r, i, s, o, u) {
+				return this.polygonSAT(e, t, n, r, i, s, o, u) && this.polygonSAT(t, e, i, s, n, r, u, o)
+			},
+			setMatrixRotate: function(e, t) {
+				if (!e || !e[0]) return null;
+				var n = 50,
+					r = 50,
+					i, s, o = Math.PI / 180 * t,
+					u = Math.sin(o),
+					a = Math.cos(o);
+				for (var f = 0; f < e.length; f++) i = e[f][0],
+					s = e[f][1],
+					e[f][0] = a * i - u * s,
+					e[f][1] = u * i + a * s;
+				return this
+			},
+			createPath: function(e, t, n, r, i) {
+				var s = [],
+					o = e || 0,
+					u = t || 0,
+					a = n || 0,
+					f = r || 0,
+					l = a - o,
+					c = f - u,
+					h = Math.sqrt(Math.pow(l, 2) + Math.pow(c, 2)),
+					p = i || 5,
+					d = p,
+					v = 0,
+					m = 0,
+					g,
+					y,
+					b = Math.atan2(c, l) / Math.PI * 180;
+				b = b >= 0 ? b: b + 360,
+				d >= h && (d = h >> 1);
+				while (d < h + p) d = d > h ? h: d,
+					g = d * Math.cos(b / 180 * Math.PI),
+					y = d * Math.sin(b / 180 * Math.PI),
+					s.unshift([g - v, y - m]),
+					v = g,
+					m = y,
+					d += p;
+				return s.angle = b + 90,
+					o = u = a = f = l = c = h = p = d = b = null,
+					s
+			}
+		},
+		localStorage: function() {
+			var e, t, n = function() {
+				var e;
+				try {
+					e = window.localStorage,
+					e.getItem || (e.getItem = function() {
+						return null
+					}),
+					e.setItem || (e.setItem = function() {})
+				} catch(t) {
+					e = {
+						getItem: function() {
+							return null
+						},
+						setItem: function() {}
+					}
+				}
+				return e
+			};
+			return {
+				init: function() {
+					return e = this,
+					t || (t = n()),
+						e
+				},
+				setItem: function(n, r) {
+					try {
+						t.setItem(n, r)
+					} catch(i) {}
+					return e
+				},
+				getItem: function(e) {
+					return t.getItem(e)
+				},
+				removeItem: function(n) {
+					return t.removeItem(n),
+						e
+				},
+				clear: function() {
+					return t.clear(),
+						e
+				},
+				key: function(e) {
+					return t.key(e)
+				},
+				getLength: function() {
+					return t.length
+				},
+				base: function() {
+					return m
+				}
+			}
+		} (),
+		sessionStorage: function() {
+			var e, t, n = function() {
+				var e;
+				try {
+					e = window.sessionStorage,
+					e.getItem || (e.getItem = function() {
+						return null
+					}),
+					e.setItem || (e.setItem = function() {})
+				} catch(t) {
+					e = {
+						getItem: function() {
+							return null
+						},
+						setItem: function() {}
+					}
+				}
+				return e
+			};
+			return {
+				init: function() {
+					return e = this,
+					t || (t = n()),
+						e
+				},
+				setItem: function(n, r) {
+					return t.setItem(n, r),
+						e
+				},
+				getItem: function(e) {
+					return t.getItem(e)
+				},
+				removeItem: function(n) {
+					return t.removeItem(n),
+						e
+				},
+				clear: function() {
+					return t.clear(),
+						e
+				},
+				key: function(e) {
+					return t.key(e)
+				},
+				getLength: function() {
+					return t.length
+				},
+				base: function() {
+					return m
+				}
+			}
+		} (),
+		pageLoad: function(e) {
+			return n.system.pageLoad == null && (n.system.pageLoad = e, window.addEventListener("load",
+				function() {
+					m.main(n.system.pageLoad)
+				},
+				!1)),
+				m
+		},
+		main: function(e) {
+			n.system.pageLoad == null && (n.system.pageLoad = e),
+				this.canvas.init(),
+				this.graphics.ANCHOR_LT = r.canvas.graphics.ANCHOR_LT,
+				this.graphics.ANCHOR_LV = r.canvas.graphics.ANCHOR_LV,
+				this.graphics.ANCHOR_LB = r.canvas.graphics.ANCHOR_LB,
+				this.graphics.ANCHOR_HT = r.canvas.graphics.ANCHOR_HT,
+				this.graphics.ANCHOR_HV = r.canvas.graphics.ANCHOR_HV,
+				this.graphics.ANCHOR_HB = r.canvas.graphics.ANCHOR_HB,
+				this.graphics.ANCHOR_RT = r.canvas.graphics.ANCHOR_RT,
+				this.graphics.ANCHOR_RV = r.canvas.graphics.ANCHOR_RV,
+				this.graphics.ANCHOR_RB = r.canvas.graphics.ANCHOR_RB;
+			var t = this.getDom(n.canvas.defaultId);
+			t && (this.canvas.screen.getTouch() ?
+				(window.addEventListener("orientationchange", i.orientationchange, !1),
+					t.addEventListener("touchstart", i.touchstart, !1),
+					t.addEventListener("touchend", i.touchend, !1),
+					t.addEventListener("touchmove", i.touchmove, !1),
+					t.addEventListener("touchcancel", i.touchcancel, !1)) :
+				(document.onkeydown = i.keydown, document.onkeyup = i.keyup,
+					t.addEventListener("click", i.click, !1),
+					t.addEventListener("mousedown", i.mouseDown, !1),
+					t.addEventListener("mouseup", i.mouseUp, !1),
+					t.addEventListener("mousemove", i.mouseMove, !1))),
+				t = null;
+			var s = this.canvas.screen.getDevice();
+			return s == "ipad" || s == "iphone" ? (n.event.focused = !0,
+				window.addEventListener("pageshow", i.pageFocus, !1),
+				window.addEventListener("pagehide", i.pageUnFocus, !1)) :
+				(s == "firefox" && (n.event.focused = !0),
+					window.addEventListener("focus", i.pageFocus, !1),
+					window.addEventListener("blur", i.pageUnFocus, !1)),
+				this.canvas.fillStyle(n.canvas.bgColor).fillRect(0, 0, this.canvas.screen.getWidth(), this.canvas.screen.getHeight()),
+				n.image.inited = !1,
+				this.gameFlow.run().base().play(),
+				n.image.imgObjs.length > 0 ? this.loadImage(n.image.imgObjs) : i.pageLoaded(),
+				this
+		},
+		menu: function(e) {
+			return typeof e == "function" && (n.system.menu = e), this
+		},
+		run: function(e) {
+			return typeof e == "function" && (n.system.runFn = e), this
+		},
+		stop: function(e) {
+			return typeof e == "function" && (n.system.stop = e), this
+		},
+		over: function(e) {
+			return typeof e == "function" && (n.system.over = e), this
+		},
+		zone: function(e) {
+			return typeof e == "function" && (n.system.zone = e), this
+		},
+		active: function(e) {
+			return typeof e == "function" && (n.system.active = e), this
+		},
+		play: function() {
+			return n.system.run || (n.system.run = function() {
+				var e = Date.now();
+				switch (n.system.gameFlow) {
+					case r.system.gameFlowType.menu:
+						n.system.menu();
+						break;
+					case r.system.gameFlowType.run:
+						n.system.runFn();
+						break;
+					case r.system.gameFlowType.stop:
+						n.system.stop();
+						break;
+					case r.system.gameFlowType.over:
+						n.system.over();
+						break;
+					case r.system.gameFlowType.zone:
+						n.system.zone(n.system.zoneArgs);
+						break;
+					case r.system.gameFlowType.active:
+						n.system.active(n.system.activeArgs);
+						break;
+					case r.system.gameFlowType.loadImage:
+						if (i.loadingCallBack != null) {
+							var t = n.image.imgCount,
+								s = n.image.countLoaded > t ? t: n.image.countLoaded;
+							s == t && (n.system.gameFlow = r.system.gameFlowType.loadedImage),
+							t > 0 && i.loadingCallBack(s, t, "image"),
+							s == t && i.loadingEndCallBack
+							&& (i.loadingEndCallBack(s, t, "image"), i.loadingEndCallBack = null),
+								s = t = null
+						}
+						break;
+					case r.system.gameFlowType.loadedImage:
+						n.system.gameFlow = n.system.loadedImageToGameFlow,
+							n.image.imgObjs = [],
+							n.image.countLoaded = 0,
+						n.image.inited || i.pageLoaded();
+						break;
+					default:
+				}
+				i.buttonLayoutAction(),
+					n.system.spendTime = Date.now() - e,
+					e = null
+			}),
+			n.system.playTimer || (n.system.isPause = !1,
+				(n.system.rafRun = function() {
+				var e = Date.now();
+				e - n.system.lastDate >= n.system.timeout - n.system.spendTime &&
+				(n.system.lastDate = e, n.system.isPause || n.system.run()),
+					e = null,
+				n.system.rafRun && (n.system.playTimer = requestAnimationFrame(n.system.rafRun))
+			})()), this
+		},
+		pause: function() {
+			return n.system.playTimer && (n.system.isPause = !0,
+				n.system.rafRun = null, cancelAnimationFrame(n.system.playTimer),
+				n.system.playTimer = null), this
+		},
+		gameFlow: {
+			menu: function() {
+				return n.system.menu != null &&
+				(n.system.gameFlow = r.system.gameFlowType.menu, m.resetKeys()), this
+			},
+			run: function() {
+				return n.system.runFn != null &&
+				(n.system.gameFlow = r.system.gameFlowType.run, m.resetKeys()), this
+			},
+			stop: function() {
+				return n.system.stop != null && (n.system.gameFlow = r.system.gameFlowType.stop,
+					m.resetKeys()), this
+			},
+			over: function() {
+				return n.system.over != null &&
+				(n.system.gameFlow = r.system.gameFlowType.over, m.resetKeys()), this
+			},
+			zone: function(e) {
+				return n.system.zone != null &&
+				(n.system.gameFlow = r.system.gameFlowType.zone, n.system.zoneArgs = e, m.resetKeys()), this
+			},
+			active: function(e) {
+				return n.system.active != null &&
+				(n.system.gameFlow = r.system.gameFlowType.active, n.system.activeArgs = e,
+					m.resetKeys()), this
+			},
+			isIn: function(e) {
+				return n.system.gameFlow == r.system.gameFlowType[e]
+			},
+			base: function() {
+				return m
+			}
+		},
+		resetKeys: function() {
+			for (var e in n.event.keys) n.event.keys[e] = !1;
+			for (var e in n.event.lastKey) n.event.lastKey[e] = !1;
+			for (var e in n.event.pressedKey) n.event.pressedKey[e] = !1;
+			for (var e in n.event.keyPressCtrl) n.event.keyPressCtrl[e] = !0;
+			return this
+		},
+		canvas: {
+			init: function() {
+				return o = {
+					x: 0,
+					y: 0
+				},
+					u = {
+						fillColor: "#000000",
+						strokeColor: "#000000"
+					},
+					a = {
+						x: 0,
+						y: 0
+					},
+					f = {
+						x: 0,
+						y: 0
+					},
+					l = {
+						x: 0,
+						y: 0,
+						fillStyle: "#FFFFFF",
+						strokeStyle: "#CCCCCC"
+					},
+					this.pass()
+			},
+			initDevice: function() {
+				return h = i.getDeviceConfig(),
+					n.canvas.device = h.device,
+					n.canvas.fps = h.fps,
+					n.canvas.touch = h.touch,
+					n.canvas.zoom = h.zoom,
+					this
+			},
+			pass: function(e, t, r) {
+				var i, o;
+				return ! e || e == "" ? i = n.canvas.defaultId: i = e,
+				n.canvas.ctxs[i] || (o = this.base().getDom(i) ||
+					document.createElement("canvas"), n.canvas.ctxs[i] = null,
+					delete n.canvas.ctxs[i], n.canvas.ctxs[i] = o.getContext("2d"),
+					o.width = t ? t: n.canvas.defaultWidth,
+					o.style.width = parseInt(o.width * n.canvas.zoom) + "px",
+					o.height = r ? r: n.canvas.defaultHeight,
+					o.style.height = parseInt(o.height * n.canvas.zoom) + "px",
+					n.canvas.cavansDoms[i] = null, delete n.canvas.cavansDoms[i],
+					n.canvas.cavansDoms[i] = o),
+					s = n.canvas.ctxs[i],
+					s.font = n.canvas.defaultFont,
+					c = n.canvas.cavansDoms[i],
+					p = parseInt(c.width),
+					d = parseInt(c.height),
+					this.screen.setId(i), this
+			},
+			font: function(e) {
+				return n.canvas.defaultFont = e,
+					s.font = n.canvas.defaultFont, this
+			},
+			del: function(e) {
+				return n.canvas.ctxs[e] && (n.canvas.ctxs[e] = null, delete n.canvas.ctxs[e],
+					n.canvas.cavansDoms[e] = null, delete n.canvas.cavansDoms[e]), this
+			},
+			setCurrent: function(e) {
+				return _canvas.pass(e)
+			},
+			screen: {
+				setId: function(e) {
+					return n.canvas.ctxs[e] && (n.canvas.id = e),
+						this
+				},
+				getId: function() {
+					return n.canvas.id
+				},
+				getWidth: function() {
+					return p
+				},
+				setWidth: function(e) {
+					return n.canvas.defaultWidth = e, c &&
+					(c.width = n.canvas.defaultWidth, c.style.width = c.width + "px",
+						p = parseInt(c.width)), this
+				},
+				getHeight: function() {
+					return d
+				},
+				setHeight: function(e) {
+					return n.canvas.defaultHeight = e, c &&
+					(c.height = n.canvas.defaultHeight,
+						c.style.height = c.height + "px", d = parseInt(c.height)), this
+				},
+				getDevice: function() {
+					return n.canvas.device
+				},
+				getFps: function() {
+					return n.canvas.fps
+				},
+				setFps: function(e) {
+					return e > 0 && (n.canvas.fps = e), this
+				},
+				getTouch: function() {
+					return n.canvas.touch
+				},
+				getZoom: function() {
+					return n.canvas.zoom
+				}
+			},
+			fillStyle: function(e) {
+				return s.fillStyle = e, this
+			},
+			fillRect: function(e, t, n, r, o) {
+				return n = n ? n: 0,
+					r = r ? r: 0,
+					o ? f = i.getAnchor(e, t, n, r, o) : (f.x = e, f.y = t),
+					s.fillRect(f.x, f.y, n, r), this
+			},
+			fillText: function(e, t, r, i) {
+				return s.font = i || n.canvas.defaultFont,
+					s.fillText(e, t, r), this
+			},
+			clearRect: function(e, t, n, r) {
+				return s.clearRect(e, t, n, r), this
+			},
+			clearScreen: function() {
+				return this.clearRect(0, 0, p, d)
+			},
+			fillScreen: function() {
+				return this.fillRect(0, 0, p, d)
+			},
+			strokeStyle: function(e) {
+				return s.strokeStyle = e, this
+			},
+			lineWidth: function(e) {
+				return s.lineWidth = e || 1, this
+			},
+			strokeRect: function(e, t, n, r, o) {
+				return o ? a = i.getAnchor(e, t, n, r, o) : (a.x = e, a.y = t),
+					s.strokeRect(a.x, a.y, n, r), this
+			},
+			strokeText: function(e, t, r, i) {
+				return s.font = i || n.canvas.defaultFont,
+					s.strokeText(e, t, r), this
+			},
+			setColor: function(e, t, n) {
+				return n == null ? (u.fillColor = e, u.strokeColor = t ? t: e) :
+					(u.fillColor = "rgb(" + e + ", " + t + ", " + n + ")",
+						u.strokeColor = u.fillColor),
+					this.fillStyle(u.fillColor).strokeStyle(u.strokeColor)
+			},
+			drawImage: function(e, t, r, u, a, f, l, c, h, p) {
+				var d = m.getImage(e);
+				if (d.refreshed) this.drawCache(e, t, r, u, a, f, l, c, h, p);
+				else if (d.src != null) c != null &&
+				(t = t < 0 ? 0 : t, c = c <= 0 ? .1 : c),
+				h != null && (r = r < 0 ? 0 : r, h = h <= 0 ? .1 : h),
+				u != null && c != null && (u = u <= 0 ? .1 : t + u <= d.width ? u: d.width - t),
+				a != null && h != null && (a = a <= 0 ? .1 : r + a <= d.height ? a: d.height - r),
+				d.loaded && (u ? a ? p ? (o = i.getAnchor(f, l, c, h, p),
+				s.drawImage(d, t, r, u, a, o.x, o.y, c, h)) : s.drawImage(d, t, r, u, a, f, l, c, h) :
+					(o = i.getAnchor(t, r, d.width, d.height, u), s.drawImage(d, o.x, o.y)) :
+					s.drawImage(d, t, r));
+				else {
+					var v = n.image.asyncImgObjs[e];
+					v && !v.inited && (i.setImage(v.id, v.src, v.benchId, v.bench, v.cache), v.inited = !0),
+						v = null
+				}
+				return d = null, this
+			},
+			drawRotate: function(e, t, r, i, o, u, a, f, l, c) {
+				var h = parseInt(f >> 1),
+					p = parseInt(l >> 1),
+					d = m.getImage(e),
+					v = d.src ? d: n.canvas.cavansDoms[e];
+				   return u -= h,
+					a -= p,
+					s.save(),
+					s.translate(u + h, a + p),
+					s.rotate(c * Math.PI / 180),
+					s.translate( - (u + h), -(a + p)),
+					s.drawImage(v, t, r, i, o, u, a, f, l),
+					s.restore(),
+					v = null,
+					d = null,
+					p = null,
+					h = null,
+					this
+			},
+			drawCache: function(e, t, r, u, a, f, l, c, h, p) {
+				var d = n.canvas.cavansDoms[e];
+				return d && (c != null && (t = t < 0 ? 0 : t, c = c <= 0 ? .1 : c), h != null &&
+				(r = r < 0 ? 0 : r, h = h <= 0 ? .1 : h), u != null && c != null &&
+				(u = u <= 0 ? .1 : t + u <= d.width ? u: d.width - t), a != null && h != null &&
+				(a = a <= 0 ? .1 : r + a <= d.height ? a: d.height - r),
+					u ? a ? p ? (o = i.getAnchor(f, l, c, h, p),
+						s.drawImage(d, t, r, u, a, o.x, o.y, c, h)) :
+						s.drawImage(d, t, r, u, a, f, l, c, h) :
+						(o = i.getAnchor(t, r, d.width, d.height, u),
+							s.drawImage(d, o.x, o.y)) : s.drawImage(d, t, r)),
+					d = null, this
+			},
+			drawRegion: function(e, t, n, i, o, u, a, f, l) {
+				switch (u) {
+					case r.canvas.trans.TRANS_NONE:
+					default:
+						s.transform(1, 0, 0, 1, a, f);
+						break;
+					case r.canvas.trans.TRANS_ROT90:
+						s.transform(0, 1, -1, 0, o + a, f);
+						break;
+					case r.canvas.trans.TRANS_ROT180:
+						s.transform( - 1, 0, 0, -1, i + a, o + f);
+						break;
+					case r.canvas.trans.TRANS_ROT270:
+						s.transform(0, -1, 1, 0, a, i + f);
+						break;
+					case r.canvas.trans.TRANS_MIRROR:
+						s.transform( - 1, 0, 0, 1, i + a, f);
+						break;
+					case r.canvas.trans.TRANS_MIRROR_ROT90:
+						s.transform(0, -1, -1, 0, o + a, i + f);
+						break;
+					case r.canvas.trans.TRANS_MIRROR_ROT180:
+						s.transform(1, 0, 0, -1, a, o + f);
+						break;
+					case r.canvas.trans.TRANS_MIRROR_ROT270:
+						s.transform(0, 1, 1, 0, a, f)
+				}
+				var c = m.getImage(e),
+					h = c.cache ? this.drawCache: this.drawImage;
+				return h(e, t, n, i, o, 0, 0, i, o),
+					s.setTransform(1, 0, 0, 1, 0, 0),
+					h = null,
+					c = null,
+					this
+			},
+			drawRegionAndZoom: function(e, t, n, i, o, u, a, f, l, c, h) {
+				switch (u) {
+					case r.canvas.trans.TRANS_NONE:
+					default:
+						s.transform(1, 0, 0, 1, a, f);
+						break;
+					case r.canvas.trans.TRANS_ROT90:
+						s.transform(0, 1, -1, 0, h + a, f);
+						break;
+					case r.canvas.trans.TRANS_ROT180:
+						s.transform( - 1, 0, 0, -1, c + a, h + f);
+						break;
+					case r.canvas.trans.TRANS_ROT270:
+						s.transform(0, -1, 1, 0, a, c + f);
+						break;
+					case r.canvas.trans.TRANS_MIRROR:
+						s.transform( - 1, 0, 0, 1, c + a, f);
+						break;
+					case r.canvas.trans.TRANS_MIRROR_ROT90:
+						s.transform(0, -1, -1, 0, h + a, c + f);
+						break;
+					case r.canvas.trans.TRANS_MIRROR_ROT180:
+						s.transform(1, 0, 0, -1, a, h + f);
+						break;
+					case r.canvas.trans.TRANS_MIRROR_ROT270:
+						s.transform(0, 1, 1, 0, a, f)
+				}
+				var p = m.getImage(e),
+					d = p.cache ? this.drawCache: this.drawImage;
+				return d(e, t, n, i, o, 0, 0, c, h),
+					s.setTransform(1, 0, 0, 1, 0, 0),
+					d = null,
+					p = null,
+					this
+			},
+			drawNumber: function(e, t, n, r, i, s, o, u, a) {
+				var f = e.toString(),
+					l = f.length,
+					c = u ? u: n,
+					h = a ? a: r;
+				if (o == "center") {
+					var d = i + parseInt(p - c * l >> 1);
+					for (var v = 0; v < l; v++)
+						this.drawImage(t, parseInt(f.charAt(v)) * n, 0, n, r, d + v * c, s, c, h);
+					    d = null
+				} else if (o == 1)
+					for (var v = 0; v < l; v++)
+						this.drawImage(t, parseInt(f.charAt(v)) * n, 0, n, r, i + v * c, s, c, h);
+				else if (o == 0) for (var v = l - 1; v >= 0; v--)
+					this.drawImage(t, parseInt(f.charAt(v)) * n, 0, n, r, i - (l - 1 - v) * c,
+						s, c, h, m.graphics.ANCHOR_RT);
+				return h = null,
+					c = null,
+					l = null,
+					f = null,
+					this
+			},
+			moveTo: function(e, t) {
+				return s.moveTo(e, t), this
+			},
+			lineTo: function(e, t) {
+				return s.lineTo(e, t), this
+			},
+			stroke: function() {
+				return s.stroke(), this
+			},
+			fill: function() {
+				return s.fill(), this
+			},
+			beginPath: function() {
+				return s.beginPath(), this
+			},
+			closePath: function() {
+				return s.closePath(), this
+			},
+			arc: function(e, t, n, r, i, o) {
+				return s.arc(e, t, n, r, i, o), this
+			},
+			quadraticCurveTo: function(e, t, n, r) {
+				return s.quadraticCurveTo(e, t, n, r), this
+			},
+			bezierCurveTo: function(e, t, n, r, i, o) {
+				return s.bezierCurveTo(e, t, n, r, i, o), this
+			},
+			measureText: function(e) {
+				var t = s.measureText(e),
+					n = t.width,
+					r = t.height ? t.height: parseInt(s.font);
+				return {
+					width: this.screen.getDevice() == "j2me" ? s.measureText(e) : n,
+					height: r
+				}
+			},
+			translate: function(e, t) {
+				return s.translate(e, t), this
+			},
+			drawLine: function(e, t, n, r) {
+				return this.beginPath().moveTo(e, t).lineTo(n, r).closePath().stroke()
+			},
+			drawRect: function(e, t, n, r, i) {
+				return this.strokeRect(e, t, n, r, i)
+			},
+			drawString: function(e, t, i, o, u, a, f, c) {
+				    l.x = t,
+					l.y = i,
+					s.font = c || n.canvas.defaultFont;
+				if (o) switch (o) {
+					case r.canvas.graphics.LEFT:
+						l.x = 0;
+						break;
+					case r.canvas.graphics.VCENTER:
+						l.x = parseInt(this.screen.getWidth() - this.measureText(e).width >> 1);
+						break;
+					case r.canvas.graphics.RIGHT:
+						l.x = this.screen.getWidth() - this.measureText(e).width;
+						break;
+					default:
+				}
+				return u && (a ? l.fillStyle = a: l.fillStyle = "#000000", f ?
+					l.strokeStyle = f: l.strokeStyle = "#CCCCCC",
+					this.fillStyle(l.strokeStyle).fillText(e, l.x + 1, l.y + 1, c).fillStyle(l.fillStyle)),
+					this.fillText(e, l.x, l.y, c).fillStyle(n.canvas.defaultColor)
+			},
+			drawSubstring: function(e, t, n, r, i, s, o, u, a, f) {
+				return this.drawString(e.substring(t, t + n), r, i, s, o, u, a, f)
+			},
+			clip: function() {
+				return s.clip(), this
+			},
+			save: function() {
+				return s.save(), this
+			},
+			restore: function() {
+				return s.restore(), this
+			},
+			rect: function(e, t, n, r) {
+				return s.rect(e, t, n, r), this
+			},
+			rotate: function(e) {
+				return s.rotate(e), this
+			},
+			setTransform: function(e, t, n, r, i, o) {
+				return s.setTransform(e, t, n, r, i, o), this
+			},
+			scale: function(e, t) {
+				return s.scale(e, t), this
+			},
+			globalAlpha: function(e) {
+				return s.globalAlpha = e, this
+			},
+			getContext: function() {
+				return s
+			},
+			base: function() {
+				return m
+			}
+		},
+		pushImage: function(e, t) {
+			if (n.image.inited) return this;
+			var r;
+			for (var i = 0, s = e.length; i < s; i++) r = e[i], r &&
+			!n.image.initImgs[r.id] && (n.image.initImgs[r.id] = !0, n.image.imgObjs.push(e[i]));
+			return this.loadingEndCallBack(t),
+				r = null, this
+		},
+		loadImage: function(e, t) {
+			if (n.system.gameFlow != r.system.gameFlowType.loadImage && e.length > 0) {
+				n.system.loadedImageToGameFlow = n.system.gameFlow,
+					n.system.gameFlow = r.system.gameFlowType.loadImage,
+					n.image.imgObjs = e,
+					n.image.imgCount = n.image.imgObjs.length,
+					n.image.countLoaded = 0;
+				for (var s = 0, o; o = n.image.imgObjs[s]; s++)
+					n.image.imgs[o.id] ? n.image.countLoaded++:i.setImage(o.id, o.src, o.benchId);
+				this.loadingEndCallBack(t)
+			}
+			return this
+		},
+		asyncImage: function(e) {
+			var t;
+			for (var r = 0, i = e.length; r < i; r++) t = e[r] || {},
+			n.image.asyncImgObjs[t.id] || (n.image.asyncImgObjs[t.id] = t);
+			return t = null, this
+		},
+		loadingCallBack: function(e) {
+			return typeof e == "function" && (i.loadingCallBack = e), this
+		},
+		loadingEndCallBack: function(e) {
+			return typeof e == "function" && (i.loadingEndCallBack = e), this
+		},
+		getImage: function(e) {
+			return n.image.imgs[e] ? n.image.imgs[e] : {
+				src: null
+			}
+		},
+		delImage: function(e, t) {
+			return n.image.imgs[e] && (n.image.imgs[e] = null, delete n.image.imgs[e],
+			t && (n.image.imgs[e] = {
+				id: e,
+				loaded: !0,
+				cache: !0,
+				refreshed: !0
+			})), this
+		},
+		audio: {
+			play: function(e) {
+				var t = n.audio.audios[e];
+				if (t) try {
+					t.currentTime >= t.duration ? this.replay(e) : t.paused && t.play()
+				} catch(r) {}
+				return t = null, this
+			},
+			playRange: function(e, t, r) {
+				var i = n.audio.audios[e];
+				if (i) try {
+					i.__timeupdateCallBack__ ||
+					i.addEventListener("timeupdate", i.__timeupdateCallBack__ = function() {
+							this.currentTime >= this.__to__ && (this.loop ?
+								this.currentTime = this.__from__: this.pause())
+						},
+						!1),
+						i.__from__ = t == null ? 0 : t,
+						i.__to__ = r == null ? i.duration: r,
+						this.setCurrentTime(i.id, i.__from__).play(i.id)
+				} catch(s) {}
+				return i = null, this
+			},
+			pause: function(e) {
+				if (n.audio.audios[e]) try {
+					n.audio.audios[e].pause()
+				} catch(t) {}
+				return this
+			},
+			pauseAll: function() {
+				for (var e in n.audio.audios) this.pause(e);
+				return this
+			},
+			mute: function(e, t) {
+				if (n.audio.audios[e]) try {
+					n.audio.audios[e].muted = t
+				} catch(r) {}
+			},
+			vol: function(e, t) {
+				if (n.audio.audios[e]) try {
+					n.audio.audios[e].volume = t
+				} catch(r) {}
+				return this
+			},
+			loop: function(e, t) {
+				if (n.audio.audios[e]) try {
+					n.audio.audios[e].loop = t
+				} catch(r) {}
+				return this
+			},
+			replay: function(e) {
+				return this.setCurrentTime(e, 0).play(e),
+					this
+			},
+			setCurrentTime: function(e, t) {
+				var r = n.audio.audios[e];
+				if (r) try {
+					t < 0 ? t = 0 : t > r.duration && (t = r.duration),
+						r.currentTime = t || 0
+				} catch(i) {}
+				return r = null,
+					this
+			},
+			getAudio: function(e) {
+				return n.audio.audios[e]
+			},
+			del: function(e) {
+				var t = n.audio.audios[e];
+				return t && t.__timeupdateCallBack__ && (t.pause(), t.removeEventListener("timeupdate", t.__timeupdateCallBack__, !1), n.audio.audios[e] = null, delete n.audio.audios[e]),
+					t = null,
+					this
+			},
+			base: function() {
+				return m
+			}
+		},
+		initAudio: function(e) {
+			if (!window.Audio) return this;
+			if (e.length > 0) {
+				n.audio.audios = {};
+				var t, r, s, o, u;
+				for (var a = 0; a < e.length; a++) t = e[a],
+				t && i.setAudio(t.id, t.src, t.loop, t.autoplay, t.preload, t.autobuffer);
+				t = r = s = o = u = null
+			}
+			return this
+		},
+		events: {
+			keyDown: function(e) {
+				return n.event.keyDownGo || (n.event.keyDownGo = !0),
+				n.event.keyUpGo || (n.event.keyUpGo = !0),
+				n.event.keyPressedGo || (n.event.keyPressedGo = !0),
+					n.event.keyDownCallBack = e,
+					this
+			},
+			keyUp: function(e) {
+				return n.event.keyDownGo || (n.event.keyDownGo = !0),
+				n.event.keyUpGo || (n.event.keyUpGo = !0),
+				n.event.keyPressedGo || (n.event.keyPressedGo = !0),
+					n.event.keyUpCallBack = e,
+					this
+			},
+			orientationChange: function(e) {
+				return n.event.orientationChange = e,
+					this
+			},
+			touchStart: function(e) {
+				return n.event.touchStart = e,
+					this
+			},
+			touchEnd: function(e) {
+				return n.event.touchEnd = e,
+					this
+			},
+			touchMove: function(e) {
+				return n.event.touchMove = e,
+					this
+			},
+			touchCancel: function(e) {
+				return n.event.touchCancel = e,
+					this
+			},
+			click: function(e) {
+				return n.event.clickCallBack = e,
+					this
+			},
+			mouseDown: function(e) {
+				return n.event.mouseDownCallBack = e,
+					this
+			},
+			mouseUp: function(e) {
+				return n.event.mouseUpCallBack = e,
+					this
+			},
+			mouseMove: function(e) {
+				return n.event.mouseMoveCallBack = e,
+					this
+			},
+			createEvent: function(e, t) {
+				var n = document.getElementById(e);
+				if (n) {
+					var r = document.createEvent("HTMLEvents");
+					r.initEvent(t, !1, !0),
+						n.dispatchEvent(r),
+						r = null
+				}
+				n = null
+			},
+			pageFocus: function(e) {
+				return n.event.pageFocusCallBack = e,
+					this
+			},
+			pageUnFocus: function(e) {
+				return n.event.pageUnFocusCallBack = e,
+					this
+			},
+			swipe: function(e, t, r) {
+				n.event.swipeCallBack = e,
+				t != null && (n.event.swipeTimeout = t),
+				r != null && (n.event.swipeRange = r)
+			},
+			base: function() {
+				return m
+			}
+		},
+		ui: {},
+		graphics: {
+			HCENTER: r.canvas.graphics.HCENTER,
+			VCENTER: r.canvas.graphics.VCENTER,
+			LEFT: r.canvas.graphics.LEFT,
+			RIGHT: r.canvas.graphics.RIGHT,
+			TOP: r.canvas.graphics.TOP,
+			BOTTOM: r.canvas.graphics.BOTTOM
+		},
+		trans: {
+			TRANS_NONE: r.canvas.trans.TRANS_NONE,
+			TRANS_ROT90: r.canvas.trans.TRANS_ROT90,
+			TRANS_ROT180: r.canvas.trans.TRANS_ROT180,
+			TRANS_ROT270: r.canvas.trans.TRANS_ROT270,
+			TRANS_MIRROR: r.canvas.trans.TRANS_MIRROR,
+			TRANS_MIRROR_ROT90: r.canvas.trans.TRANS_MIRROR_ROT90,
+			TRANS_MIRROR_ROT180: r.canvas.trans.TRANS_MIRROR_ROT180,
+			TRANS_MIRROR_ROT270: r.canvas.trans.TRANS_MIRROR_ROT270
+		},
+		request: {
+			init: function() {
+				i.initUrlParams(location.href)
+			},
+			get: function(e) {
+				return n.request.gets[e] ? n.request.gets[e] : ""
+			}
+		},
+		buttonLayout: {
+			create: function(e) {
+				var t = this.base().objExtend({
+						id: "",
+						value: "",
+						x: 0,
+						y: 0,
+						width: 60,
+						height: 30,
+						bgColor: "#000",
+						bgStroke: "#FFF",
+						stroke: "#000",
+						font: "12px Arial",
+						imageId: "",
+						sx: 0,
+						sy: 0,
+						color: "#FFF",
+						hx: 0,
+						hy: 0,
+						hColor: "#0FF",
+						dex: 0,
+						dey: 0,
+						deColor: "#CCC",
+						hided: !1,
+						disabled: !1,
+						path: []
+					},
+					e || {});
+				return this.get(t.id) || n.buttonLayout.buttons.push(new n.buttonLayout.Button(t)),
+					t = null,
+					this
+			},
+			clear: function() {
+				var e = n.buttonLayout.buttons,
+					t;
+				for (var r = e.length - 1; r >= 0; r--) if (t = e[r]) t.disposed(),
+					e.splice(r, 1);
+				return e = t = null,
+					this
+			},
+			gone: function(e, t, n) {
+				var r = this.get(e);
+				if (r) {
+					var i = t || [];
+					r.gone(i, n),
+						i = null
+				}
+				return r = null,
+					this
+			},
+			get: function(e) {
+				var t = n.buttonLayout.buttons;
+				return t[t.indexOfAttr("id", e)]
+			},
+			show: function(e) {
+				var t = this.get(e);
+				return t && t.show(),
+					t = null,
+					this
+			},
+			hide: function(e) {
+				var t = this.get(e);
+				return t && t.hide(),
+					t = null,
+					this
+			},
+			disable: function(e, t) {
+				var n = this.get(e);
+				return n && n.disable(t),
+					n = null,
+					this
+			},
+			repeated: function(e) {
+				var t = this.get(e);
+				if (t) return t.repeated
+			},
+			pressed: function(e) {
+				var t = this.get(e);
+				if (t) {
+					var n = t.pressed;
+					return t.pressed = !1,
+						n
+				}
+			},
+			released: function(e) {
+				var t = this.get(e);
+				if (t) {
+					var n = t.released;
+					return t.released = !1,
+						n
+				}
+			},
+			base: function() {
+				return m
+			}
+		}
+	}.init();
+	var m = jsGame = link,
+		g = document.getElementsByTagName("head")[0],
+		y = null,
+		b = null,
+		w = null,
+		E = null,
+		S = function() {
+			b && (clearTimeout(b), b = null)
+		};
+	link.getScript = function(e) {
+		if (!g || y) return ! 1;
+		var t = m.objExtend({
+				url: "",
+				before: function() {},
+				success: function() {},
+				error: function(e) {},
+				timeout: 5e3,
+				contentType: "text/javascript",
+				destroyed: !0
+			},
+			e || {});
+		return t.url != "" && (t.before(), y = document.createElement("script"), y.type = t.contentType, y.async = !0, y.src = t.url, y.destroyed = t.destroyed, w = t.success, E = t.error, y.onload = function() {
+			S(),
+			w && (w(), w = null),
+			this.destroyed && g.removeChild(this),
+				y = null
+		},
+			g.appendChild(y), S(), b = setTimeout(function() {
+				S(),
+				E && (E("timeout"), E = null),
+				y && y.destroyed && g.removeChild(y),
+					y = null
+			},
+			t.timeout)),
+			t = null,
+			m
+	};
+	var x = function() {
+		return ((1 + Math.random()) * 65536 | 0).toString(16).substring(1)
+	};
+	link.getNewGuid = function() {
+		return x() + x() + "-" + x() + "-" + x() + "-" + x() + "-" + x() + x() + x()
+	},
+		link.classes.Observer = function() {
+			this.group = []
+		},
+		link.classes.Observer.prototype.register = function(e) {
+			if (e == null) return this;
+			var t = m.comm.inArray(e, this.group);
+			return t == -1 && this.group.push(e),
+				this
+		},
+		link.classes.Observer.prototype.unregister = function(e) {
+			if (e == null) return this;
+			var t = m.commandFuns.inArray(e, this.group);
+			return t > -1 && this.group.splice(t, 1),
+				this
+		},
+		link.classes.Observer.prototype.notify = function(e) {
+			for (var t = 0; t < this.group.length; t++) this.group[t] != null && this.group[t](e);
+			return this
+		},
+		link.classes.Observer.prototype.clear = function() {
+			return this.group.length > 0 && this.group.splice(0, this.group.length),
+				this
+		},
+		link.classes.Timer = function(e, t, n, r, i) {
+			this.id = e,
+				this._initTime = t,
+				this._dateTime = Date.now(),
+				this.time = this._initTime,
+				this.callBack = n,
+				this.millisec = r || 1e3,
+				this.data = i,
+				this.timeout = null
+		},
+		link.classes.Timer.prototype.stop = function() {
+			this.timeout && (clearTimeout(this.timeout), this.timeout = null)
+		},
+		link.classes.Timer.prototype.start = function(e) {
+			e && (this.time = this._initTime, this._dateTime = Date.now()),
+				this.stop(),
+				this.timeout = setTimeout(function(e) {
+						var t = Date.now(),
+							n = parseInt(Math.round((t - e._dateTime) / e.millisec));
+						e._dateTime = t,
+							e.time -= n,
+							e.callBack ? e.callBack(e) : e.stop(),
+							e.time >= 0 ? e.start() : (e.stop(), e.time = 0),
+							t = n = null
+					},
+					this.millisec, this)
+		},
+		link.classes.WebSocket = function(e, t, n, r, i) {
+			this.ipPort = e || "",
+				this.socket = new WebSocket(this.ipPort),
+				this.socket.onopen = t,
+				this.socket.onmessage = n,
+				this.socket.onclose = r,
+				this.socket.onerror = i
+		},
+		link.classes.WebSocket.prototype.send = function(e) {
+			this.socket.send(e)
+		},
+		link.classes.WebSocket.prototype.close = function() {
+			this.socket.close()
+		},
+		link.classes.observer = link.classes.Observer,
+		link.classes.timer = link.classes.Timer,
+		link.classes.webSocket = link.classes.websocket = link.classes.WebSocket,
+		link.commandFuns = link.comm,
+		link.commandFuns.collisionCheck = link.commandFuns.collision,
+		link.commandFuns.circleCollisionCheck = link.commandFuns.circleCollision,
+		link.initImage = link.pushImage,
+	typeof define == "function" && define("lib/link", [],
+		function() {
+			return link
+		})
+})(),
+	define("lib/action", ["lib/link"],
+		function(e) {
+			var t = function(e, t) {
+					return e == 0 && t == 0 ? 0 : e > 0 && t < 0 ? 1 : e > 0 && t == 0 ? 2 : e > 0 && t > 0 ? 3 : e == 0 && t > 0 ? 4 : e < 0 && t > 0 ? 5 : e < 0 && t == 0 ? 6 : e < 0 && t < 0 ? 7 : 0
+				},
+				n = function(t, n, r, i, s) {
+					var o = [];
+					if (s.length > 0) {
+						var i, u;
+						for (var a = 0; a < s.length; a++) {
+							i = [],
+								u = s[a].frames;
+							for (var f = 0; f < u.length; f++) i.push({
+								args: [u[f][0], u[f][1], u[f][2]],
+								step: u[f][3]
+							});
+							o.push(new e.action.sprite(i, s[a].loop, 0))
+						}
+						return i = u = null,
+							o
+					}
+					return t
+				};
+			e.action = {},
+				e.action.Role = function(e, t, r, i, s, o, u, a) {
+					this.imageNames = s || [],
+						this.rects = o || [],
+						this.frames = u || [],
+						this.actions = a || [],
+						this.sprites = n(e, this.imageNames, this.rects, this.frames, this.actions) || [],
+						this.x = t || 0,
+						this.y = r || 0,
+						this.dx = 0,
+						this.dy = 0,
+						this.step = 0,
+						this.id = "",
+						this.mapOffx = this.x,
+						this.mapOffy = this.y,
+						this.svx = null,
+						this.svy = null,
+						this.current = i || 0,
+						this._cr = this.current,
+						this.zoom = 1,
+						this.angle = 0,
+						this._zooms = [],
+						this._angles = [],
+						this._moveDs = [4, 7, 5, 5, 6, -5, -5, -7],
+						this._stopDs = [0, -3, 1, 1, 2, -1, -1, -3],
+						this.dsIndex = 4,
+						this._path = [];
+					var f = this.getSprite(),
+						l = f.getFrame(),
+						c = this.frames[l.args[0]];
+					this._fA = c.fA,
+						this.aR = c.aR,
+						this.bR = c.bR,
+						this._skipMoveDs = !1,
+						this._stopedAction = null,
+						c = l = f = null,
+						this.onend = null,
+						this.onstart = null,
+						this._locked = !1,
+						this.speed = 5,
+						this.links = [],
+						this.polyAR = [[0, 0], [0, 0], [0, 0], [0, 0]],
+						this.aabbAR = [[0, 0], [0, 0], [0, 0], [0, 0]],
+						this.polyBR = [[0, 0], [0, 0], [0, 0], [0, 0]],
+						this.aabbBR = [[0, 0], [0, 0], [0, 0], [0, 0]]
+				},
+				e.action.Role.prototype.setSprite = function(t, n, r) {
+					if (this._locked) return this;
+					var i = t != undefined ? t: 0,
+						s = i >= 0 ? e.trans.TRANS_NONE: e.trans.TRANS_MIRROR,
+						o,
+						u;
+					this._cr != i && (this._cr = i, i < 0 && (i = Math.abs(i)), this.current = i >= this.sprites.length ? this.sprites.length - 1 : i, this.sprites.length > 1 && this.setTrans(s), o = this.getSprite(), u = o.getFrame(), n || o.setFrame(0), r && (this._stopedAction = this._cr), this.updateFrameParam());
+					for (var a = 0,
+							 f; f = this.links[a]; a++) f.setSprite(t, n, r);
+					return i = trans = o = u = null,
+						this
+				},
+				e.action.Role.prototype.addLinks = function(t) {
+					this.links = t || [];
+					for (var n = 0,
+							 r; r = this.links[n]; n++) r.setSprite(this.getSprite().trans == e.trans.TRANS_NONE ? this.current: -this.current).setStep(this.step);
+					return this
+				},
+				e.action.Role.prototype.clearLinks = function() {
+					return this.links = [],
+						this
+				},
+				e.action.Role.prototype.lockSprite = function() {
+					return this._locked = !0,
+						this
+				},
+				e.action.Role.prototype.unlockSprite = function() {
+					return this._locked = !1,
+						this
+				},
+				e.action.Role.prototype.setTrans = function(e) {
+					return this.getSprite().trans = e,
+						this
+				},
+				e.action.Role.prototype.getSprite = function(e) {
+					return this.sprites[e == null ? this.current: e]
+				},
+				e.action.Role.prototype.getFrame = function(e) {
+					return this.frames[e == null ? this.getSprite().getFrame().args[0] : e]
+				},
+				e.action.Role.prototype.updateFrameParam = function(t) {
+					var n = this.getSprite();
+					if (!n) return n = null,
+						this;
+					var r = n.getFrame(),
+						i;
+					if (r && r.args) if (i = this.frames[r.args[0]]) {
+						this._fA = i.fA,
+							this.aR = i.aR,
+							this.bR = i.bR;
+						var s = this.getAttackRect(),
+							o = this.getBodyRect(),
+							u = 0,
+							a = 0,
+							f = 0,
+							l = 0;
+						this.polyAR[0][0] = s.x,
+							this.polyAR[0][1] = s.y,
+							this.polyAR[1][0] = s.x + s.width,
+							this.polyAR[1][1] = s.y,
+							this.polyAR[2][0] = s.x + s.width,
+							this.polyAR[2][1] = s.y + s.height,
+							this.polyAR[3][0] = s.x,
+							this.polyAR[3][1] = s.y + s.height,
+							this.polyBR[0][0] = o.x,
+							this.polyBR[0][1] = o.y,
+							this.polyBR[1][0] = o.x + o.width,
+							this.polyBR[1][1] = o.y,
+							this.polyBR[2][0] = o.x + o.width,
+							this.polyBR[2][1] = o.y + o.height,
+							this.polyBR[3][0] = o.x,
+							this.polyBR[3][1] = o.y + o.height,
+						this.angle != 0 && e.comm.setMatrixRotate(this.polyAR, this.angle).setMatrixRotate(this.polyBR, this.angle);
+						var c = 0,
+							h = this.polyAR,
+							p = this.aabbAR;
+						while (c++<2) {
+							for (var d = 0,
+									 v; v = h[d]; d++) v[0] > a && (a = v[0]),
+							v[0] < u && (u = v[0]),
+							v[1] > l && (l = v[1]),
+							v[1] < f && (f = v[1]);
+							p[0][0] = u,
+								p[0][1] = f,
+								p[1][0] = a,
+								p[1][1] = f,
+								p[2][0] = a,
+								p[2][1] = l,
+								p[3][0] = u,
+								p[3][1] = l,
+								h = this.polyBR,
+								p = this.aabbBR
+						}
+						s = o = u = a = f = l = null
+					}
+					return n = r = i = null,
+						this
+				},
+				e.action.Role.prototype.action = function() {
+					var e = this.getSprite();
+					if (!e) return this;
+					var n = e.getFrame(),
+						r = 0,
+						i = 0;
+					if (n) {
+						this.updateFrameParam();
+						if (this._path.length > 0) {
+							var s = this._path.shift();
+							r = s[0] || 0,
+								i = s[1] || 0,
+								s = null,
+							this._skipMoveDs || this.setSprite(this._moveDs[this.dsIndex = t(r, i)], !0),
+								this.svx = r,
+								this.svy = i,
+								this.mapOffx += this.svx,
+								this.mapOffy += this.svy
+						} else this.svx != null && this.svy != null && (this._skipMoveDs || (this.setSprite(this._stopedAction || this._stopDs[this.dsIndex = t(this.svx, this.svy)]), this._stopedAction = null), this.onend && this.onend(this), this._skipMoveDs = !1, this.svx = null, this.svy = null);
+						if (this._zooms.length > 0) {
+							var o = this._zooms.shift();
+							typeof~~o == "number" && this.setZoom(o),
+								o = null
+						}
+						if (this._angles.length > 0) {
+							var u = this._angles.shift();
+							typeof~~u == "number" && this.setRotate(u),
+								o = null
+						}
+						this.x += n.args[1] + r,
+							this.y += n.args[2] + i;
+						var a;
+						for (var f = 0,
+								 l; l = this.links[f]; f++) l.x = this.x + (l.dx || 0),
+							l.y = this.y + (l.dy || 0),
+							l.getSprite().setFrame(e.current),
+							l.updateFrameParam();
+						a = null
+					}
+					return e.nextFrame(),
+						e = r = i = n = null,
+						this
+				},
+				e.action.Role.prototype.render = function(t) {
+					var n = this.getSprite();
+					if (n && this._fA) {
+						var r = this._fA,
+							i = r.length,
+							s = e.canvas,
+							o = n.trans,
+							u, a, f;
+						if (this.angle > 0) {
+							var l = r[0],
+								c = this.x,
+								h = this.y;
+							e.canvas.save().translate(c, h).rotate(this.angle * Math.PI / 180).translate( - c, -h),
+								l = c = h = null
+						}
+						for (var p = 0; p < i; p++) u = this.rects[r[p][0]][r[p][1]],
+							a = this.imageNames[r[p][0]],
+							f = e.getImage(a),
+							o == e.trans.TRANS_NONE ? s.drawImage(a, u[0], u[1], u[2], u[3], this.zoom == 1 ? ~~ (this.x + this.dx + r[p][2] * this.zoom) : this.x + this.dx + r[p][2] * this.zoom, this.zoom == 1 ? ~~ (this.y + this.dy + r[p][3] * this.zoom) : this.y + this.dy + r[p][3] * this.zoom, u[2] * this.zoom, u[3] * this.zoom) : this.zoom == 1 ? s.drawRegion(a, u[0], u[1], u[2], u[3], o, ~~ (this.x + this.dx - (r[p][2] + u[2])), ~~ (this.y + this.dy + r[p][3])) : s.drawRegionAndZoom(a, u[0], u[1], u[2], u[3], o, this.x + this.dx - (r[p][2] + u[2]) * this.zoom, this.y + this.dy + r[p][3] * this.zoom, null, u[2] * this.zoom, u[3] * this.zoom),
+						!f.loaded && f.bench && s.drawImage(f.bench.id || f.benchId, f.bench.sx || 0, f.bench.sy || 0, f.bench.sw || f.bench.w, f.bench.sh || f.bench.h, ~~ (this.x + this.dx - (f.bench.w * this.zoom >> 1)), ~~ (this.y + this.dy - f.bench.h * this.zoom), f.bench.w * this.zoom, f.bench.h * this.zoom);
+						this.angle > 0 && e.canvas.restore();
+						for (var d = 0,
+								 v; v = this.links[d]; d++) v.render();
+						s = i = r = o = u = a = f = null
+					}
+					return n = null,
+						this
+				},
+				e.action.Role.prototype.setZoom = function(e) {
+					return this.zoom = e,
+						this
+				},
+				e.action.Role.prototype.setZoomTransition = function(e) {
+					return e && e.length > 0 && (this._zooms = e),
+						this
+				},
+				e.action.Role.prototype.endZoomTransition = function() {
+					return this._zooms.length == 0
+				},
+				e.action.Role.prototype.getBodyRect = function(t, n) {
+					var r = this.getSprite(t != null ? Math.abs(t) : null);
+					if (!r) return null;
+					var i = r.getFrame(n);
+					if (!i) return null;
+					var s = this.frames[i.args[0]].bR;
+					return t == null && r.trans != e.trans.TRANS_NONE || t < 0 ? {
+						x: -(s[0] + s[2] * this.zoom),
+						y: s[1] * this.zoom,
+						width: s[2] * this.zoom,
+						height: s[3] * this.zoom
+					}: {
+						x: s[0] * this.zoom,
+						y: s[1] * this.zoom,
+						width: s[2] * this.zoom,
+						height: s[3] * this.zoom
+					}
+				},
+				e.action.Role.prototype.getAttackRect = function(t, n) {
+					var r = this.getSprite(t != null ? Math.abs(t) : null);
+					if (!r) return null;
+					var i = r.getFrame(n);
+					if (!i) return null;
+					var s = this.frames[i.args[0]].aR;
+					return t == null && r.trans != e.trans.TRANS_NONE || t < 0 ? {
+						id: this.id,
+						x: -(s[0] + s[2] * this.zoom),
+						y: s[1] * this.zoom,
+						width: s[2] * this.zoom,
+						height: s[3] * this.zoom
+					}: {
+						id: this.id,
+						x: s[0] * this.zoom,
+						y: s[1] * this.zoom,
+						width: s[2] * this.zoom,
+						height: s[3] * this.zoom
+					}
+				},
+				e.action.Role.prototype.getAABBBodyRect = function() {
+					return {
+						id: this.id,
+						x: this.aabbBR[0][0],
+						y: this.aabbBR[0][1],
+						width: Math.abs(this.aabbBR[1][0] - this.aabbBR[0][0]),
+						height: Math.abs(this.aabbBR[2][1] - this.aabbBR[1][1])
+					}
+				},
+				e.action.Role.prototype.getAABBAttackRect = function() {
+					return {
+						id: this.id,
+						x: this.aabbAR[0][0],
+						y: this.aabbAR[0][1],
+						width: Math.abs(this.aabbAR[1][0] - this.aabbAR[0][0]),
+						height: Math.abs(this.aabbAR[2][1] - this.aabbAR[1][1])
+					}
+				},
+				e.action.Role.prototype.setStep = function(e) {
+					this.step = e || 0;
+					for (var t = 0,
+							 n = this.sprites.length; t < n; t++) this.sprites[t].setStep(e);
+					for (var r = 0,
+							 i; i = this.links[r]; r++) i.setStep(this.step);
+					return this
+				},
+				e.action.Role.prototype.collision = function(t, n, r) {
+					if (!t) return ! 1;
+					var i = n || "aR",
+						s = r || "aR",
+						o, u;
+					return i == "aR" ? o = this.getAttackRect() : i == "bR" && (o = this.getBodyRect()),
+						s == "aR" ? u = t.getAttackRect() : s == "bR" && (u = t.getBodyRect()),
+						o && u ? e.comm.collision(~~ (this.x + this.dx + o.x), ~~ (this.y + this.dy + o.y), ~~o.width, ~~o.height, ~~ (t.x + t.dx + u.x), ~~ (t.y + t.dy + u.y), ~~u.width, ~~u.height) : !1
+				},
+				e.action.Role.prototype.collisionInput = function(t, n, r, i, s) {
+					var o = s || "aR",
+						u;
+					return o == "aR" ? u = this.getAttackRect() : o == "bR" && (u = this.getBodyRect()),
+						u ? e.comm.collision(~~ (this.x + this.dx + u.x), ~~ (this.y + this.dy + u.y), ~~u.width, ~~u.height, t, n, r, i) : !1
+				},
+				e.action.Role.prototype.circleCollisionInput = function(t, n, r, i) {
+					var s = i || "aR",
+						o;
+					return s == "aR" ? o = this.getAttackRect() : s == "bR" && (o = this.getBodyRect()),
+						o ? e.comm.rect2CircleCollision(~~ (this.x + this.dx + o.x), ~~ (this.y + this.dy + o.y), ~~o.width, ~~o.height, t, n, r) : !1
+				},
+				e.action.Role.prototype.polygonSATCollision = function(t, n, r) {
+					if (!t) return ! 1;
+					var i = n || "aR",
+						s = r || "aR",
+						o, u;
+					return i == "aR" ? o = this.polyAR: i == "bR" && (o = this.polyBR),
+						s == "aR" ? u = t.polyAR: s == "bR" && (u = t.polyBR),
+						o && u ? e.comm.polygonCollision(o, u, this.x + this.dx, this.y + this.dy, t.x + t.dx, t.y + t.dy) : !1
+				},
+				e.action.Role.prototype.setLoop = function(e) {
+					for (var t = 0,
+							 n = this.sprites.length; t < n; t++) this.sprites[t].setLoop(e);
+					return this
+				},
+				e.action.Role.prototype.setPath = function(e, t) {
+					return this._path = e || [],
+					this._path.length > 0 && this.onstart && this.onstart(this),
+					t && (this._skipMoveDs = !0),
+						this
+				},
+				e.action.Role.prototype.concatPath = function(e) {
+					return this._path = this._path.concat(e || []),
+						this
+				},
+				e.action.Role.prototype.endPath = function() {
+					return this._path.length == 0
+				},
+				e.action.Role.prototype.clearPath = function() {
+					return this._path = [],
+						this
+				},
+				e.action.Role.prototype.getPathCount = function() {
+					return this._path.length
+				},
+				e.action.Role.prototype.getFirstPath = function() {
+					return this._path.length > 0 ? this._path[0] : [0, 0]
+				},
+				e.action.Role.prototype.moveTo = function(t, n, r) {
+					return r && (this.speed = Math.abs(r)),
+						this.setPath(e.comm.createPath(this.mapOffx, this.mapOffy, t, n, this.speed)),
+						this
+				},
+				e.action.Role.prototype.setMoveDs = function(e) {
+					return this._moveDs = e || [4, 7, 5, 5, 6, -5, -5, -7],
+						this
+				},
+				e.action.Role.prototype.setStopDs = function(e) {
+					return this._stopDs = e || [0, -3, 1, 1, 2, -1, -1, -3],
+						this
+				},
+				e.action.Role.prototype.doMoveDs = function(e) {
+					return e != null && e >= 0 && e < 8 && (this.dsIndex = e),
+						this.setSprite(this._moveDs[this.dsIndex]),
+						this
+				},
+				e.action.Role.prototype.doStopDs = function(e) {
+					return e != null && e >= 0 && e < 8 && (this.dsIndex = e),
+						this.setSprite(this._stopDs[this.dsIndex]),
+						this
+				},
+				e.action.Role.prototype.mark = function(e, t, n, r) {
+					return e != null && (this.x = e),
+					t != null && (this.y = t),
+					n != null && (this.mapOffx = n),
+					r != null && (this.mapOffy = r),
+						this
+				},
+				e.action.Role.prototype.setSpeed = function(e, t) {
+					return e && (this.speed = Math.abs(e)),
+						this.nodeXStep = e,
+						this.nodeYStep = t,
+						this
+				},
+				e.action.Role.prototype.setRotate = function(e) {
+					return e != this.angle && (Math.abs(e) > 360 && (e %= 360), this.angle = e < 0 ? 360 + e: e),
+						this
+				},
+				e.action.Role.prototype.setRotateTransition = function(e) {
+					return e && e.length > 0 && (this._angles = e),
+						this
+				},
+				e.action.Role.prototype.endRotateTransition = function() {
+					return this._angles.length == 0
+				},
+				e.action.Role.prototype.move = function(e, t) {
+					return e != null && (this.x += e),
+					t != null && (this.y += t),
+						this
+				},
+				e.action.Role.prototype.rotate = function(e) {
+					return e != null && this.setRotate(this.angle + e),
+						this
+				},
+				e.action.Role.prototype.stoped = function() {
+					return this.svx == null
+				},
+				e.action.Role.prototype.getCurrent = function() {
+					return this.current * (this.getSprite().trans == e.trans.TRANS_NONE ? 1 : -1)
+				},
+				e.action.Sprite = function(t, n, r, i) {
+					this.frames = t || [],
+						this.loop = n,
+						this.current = r || 0,
+						this.step = i || 0,
+						this.trans = e.trans.TRANS_NONE,
+						this.setFrame(r),
+						this.runStep = this.getFrame().step || this.step
+				},
+				e.action.Sprite.prototype.setFrame = function(e) {
+					return this.current = e >= this.frames.length ? this.frames.length - 1 : e > 0 ? e: 0,
+					this.getFrame().step && (this.runStep = this.getFrame().step),
+						this
+				},
+				e.action.Sprite.prototype.getFrame = function(e) {
+					return this.frames[e == null ? this.current: e]
+				},
+				e.action.Sprite.prototype.nextFrame = function() {
+					return ! this.loop && this.endFrame() ? this: (this.frames.length > 0 && (this.runStep <= 0 ? (this.loop ? (this.current++, this.current %= this.frames.length) : this.current < this.frames.length - 1 && this.current++, this.getFrame().step ? this.runStep = this.getFrame().step: this.runStep = this.step) : this.runStep--), this)
+				},
+				e.action.Sprite.prototype.preFrame = function() {
+					return this.frames.length > 0 && (this.runStep <= 0 ? (this.loop ? (this.current--, this.current < 0 && (this.current = this.frames.length - 1)) : this.current > 0 && this.current--, this.getFrame().step ? this.runStep = this.getFrame().step: this.runStep = this.step) : this.runStep--),
+						this
+				},
+				e.action.Sprite.prototype.endFrame = function(e) {
+					var t = this.frames.length - 1;
+					return e != null && e >= 0 && e <= this.frames.length - 1 && (t = e),
+					this.current >= t && this.runStep == 0
+				},
+				e.action.Sprite.prototype.firstFrame = function() {
+					return this.current == 0 && this.runStep == 0
+				},
+				e.action.Sprite.prototype.setStep = function(e) {
+					return this.step = e || 0,
+						this.runStep = this.getFrame().step || this.step,
+						this
+				},
+				e.action.Sprite.prototype.setLoop = function(e) {
+					return this.loop = e,
+						this
+				};
+			var r, i = function(e) {
+				return e.sprites.length > 0 ? e.sprites[0].frames.length > 0 && (e.sprites[0].runStep <= 0 ? (e.sprites[0].runStep = e.sprites[0].step, r = e.sprites[0].frames.shift(), e.sprites[0].frames.length == 0 && e.sprites.shift()) : (r = e.sprites[0].getFrame(), e.sprites[0].runStep--)) : r = null,
+					r
+			};
+			return e.action.Fragment = function(e) {
+				this.sprites = e || []
+			},
+				e.action.Fragment.prototype.queue = function() {
+					return i(this)
+				},
+				e.action.role = e.action.Role,
+				e.action.sprite = e.action.Sprite,
+				e.action.fragment = e.action.Fragment,
+				link.action
+		}),
+	define("host", ["lib/link"],
+		function(e) {
+			e.asyncImage([{
+				id: "host",
+				src: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAAAsCAYAAADGiP4LAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAACL5SURBVGhDRZt5lFxVtf8/5w41d409p6d0Z+rME2MCCaNAkEkEBImigsATBcXhufAZRHH4LeWh6FOfqBgIKgKPWYiMITMhSXe6k3Sn53mqruqa6w7n98etxFqruu+q6nXuuXvvs/f3+927haqpUgiBlAIQiNJvBKWXCUB5JMrdX7qTVcuW4vJ4MEyLl15+iR3/eA5bSoTgzBqKUJHSQkiJLUAiQErk6SWRKMD6Vav5/Oe2cs4551AW8PP3519gx/btLFvYgtsfoHXJEiwEL732Oofb25FnFpCA4lwKG6Tt3FfRsKWJlDYIBQHoqsqnrr2Oa7Zswet2UdfYyPDQCPc/+A0GR4cRCKSUSFFaFgWJjUCgqipC1XQphMD5CxAIhFAcA0mJS1e58YYb+Pxtn+HYwX309fcjhUJ9QwMbNmzkD09tRxXwwYe76B8bp2CYCKGgAEKCdfqZFIHERkqJIgRbb7qZb3/z6wz1nKK9rQ0UweJFS1i8ajW5uTlcHjfJeJyyUJiq+gZ+9KNHefzXv3bWsc/sFFuaJX8KpAQhSgYUChWxKL/8xWNEfC7279pFtpBHIDh/4wX4wzF+9MNHqK4oZ9/BjxiemqJgmYBjWCmls66mu6XjGoFwVkciqYzEWLt2NXd96UsodpFn/vxHxiZncHwlKBoG8+vreGjbNsqCIYQiGB4e4Zkdz/LHv/wFy7QBsISznvPTMc6dt3+e++//Cn/+za84euw4c5kstrQpFPKcs3YNpmUxMDCI26UTCYdZvnQpGzdfzB+37+Dp5/6GYZW2jACs01YBCS5dp25eDWtWreGBr93HB2/9k/fef59MLoeiaE50C4u77/oyy1esJBiOoKgK3d2n+OWvf8Mrb7yBjQSpIIRAVVV927+drCABISX33vklvv3g19m78zWef+FF4qksBduxbDpfIJ5IMDQ+Rn93Fwf37WGo5xShMj+33XEHmlDYvW8vQgrkmc1LFEXj0k2b+dWvf8kTP/sxBw4dJZHNo+k6ibkUM3NJegcGGBgcJpnNYloWhUKeY12n6DzWxpfv+hK18xr4cM+ekptKNnL8CwI+8+mbeerPf6KpMsaTTzzO8a5uZtM5UDUM02QmMcvkTJwjbUcZH+yn/fAhpsfHaGpqZOsXvshQXz8dJ46X1hOoqqpsQ/z7TJc+Z93q1RhzM7z0xlvkbEE6b2CbRTRVwSjk8bo1XLrK4MgIo+MTTE5Ocvz4cYxUkutuvJHXXn6V2dScc6yQCKEQCgb51X8/xq43X2P33v3M5YugqAhhUzSLhHweIgEPHk1BFQLDMilaEAz4mZnLcqLtKF+66056+/rp7e9HClnKbc5xQzh7W79iOTue+hOj8STJTJ6iZYK0MSwDy7bxenQy2Qy9QyOMT03R19vLiY52PIrg+ptv5tkdz5IvFgFQhSq2CelY5XQOXLV8GXffcTt/+ONTZExI5QpYRp6AS0UXFmU+N3VhH9UhH1JCwTAoWjYuVaO9s5PqSIQly1fy9vvvY0vH0/f/x3088fhjZGcmeOmF50nli2QKBWzbwq1rKJZBZZmPpfNizIuFCPs8KNImb4OqubAsE8OUDPV08+lbbuUfL77w7zxRCiGfx83PfvgI/3rtZU70DZE3LXKFIh4VVCQqJiGvm5jfhUtVsWxJ0TRwuXRmk3P09fbQ2jKfeDLN8a7uUtSjnklMAommCO67527+tmMHs9kCuaJJLp93vCoN3IpCbShAa2MtK1rqWdlQRU3Ihy1t0vkCOQPe3Pk2l1xyMT6PG4mTi3a+/S8O7NvH8WPtDE/OkC2aWLbArakIo0DQ66E6HKSuuoLG2koaqyPUxcoI6oJcIY+uu8gZRYaGR3ApkoDXh6I4eUIiEAK23nor2blZjpw4hQGk80Vs28QlbDyKRdDnoaU6wtmLG1jZVEVjrAyPArOpNF6Ph4Hxafbs/pAvfG4ruqaCAAXh3AScUn322rXEwmWc6BvEsm2yuRxIGw0bn0vF61KYXxkh4PXgdelURAJUh/x4NQ1bqCAUBkbGmBgeIhqJlFKzpLe/nwUtLRxtaydrWGSLBoViAUVKdGGhCkmZ14UiVNwuF7FwmKpYmFiZB4+mUjRNioaJIgS9Xd20zG/GljZS2ggg6A9w/TWf5IXnX8QWgrxhYBgGLgWEtHCpClGfm1gwQDAQoCoaor68jPKAB0XVKFoSVVXZu/8jGupqWdjUjCpUFGlbCEUpGUhw9ZYtvP3GG1i2RTaXJ180UAUYtqQoFSojYeprqvBoLtwuN36fF6/bhaYIpxIVC2iqyqGDB5k/v/lMDi2PRAmHApzo6QMUCkUTy7IwiwVUAW5VUBkN4vN4sUwbvy+A2+UjYwpsKSkW8tjSJmcYdHd2csHGDU6yLCXoCzZs4GTHMeYyWfL5HNlcAWwLTVHwuV14XS5aG2oI+Xwgwetx43W78eg6uiIwTRPLsskbNu1HjrB44SKENFGEkNi25WAIBCtXrSI+PYVt2xSKBkgLkOiqwKUqDE/O0NHTj2EUsU0LpIrL7UNzu5GWjSVBEYKx8XEWLljgJH4BLl2jv+cUecPGAkzLwrRMB2QqKoYFc5kChXwByzCZjSfo7BtCUyRBj0a0zIsETAnhMh/N8+c7iVkBXdP42te+ylBvD6ZlUDAsDMNCKIKiWWQqlSaZLWDbgqDPj2VJvB4/oWAAj0fHpaqYpkWxaOBxafScOkUkFkEiUKSwS5UGbGkzMjyM3+dD2JKQV6c2GqQq6CHi06mvjNJYFSWdSWOYJhPxBHuPdfFxzxDZfJGCUcS2JQKJrmrMxONOdZRQXV3FXDKBaVkYRccQ0pLkDIOpVIZcsUDP0CgdvX3kCgUyuSyaquBSFVRVJeIWRLwubMNg8bLlHDp85EwFM22bvXv3k81lHYxmmng9LvxunYqAl8XzqqkvD9E3MsLsXAIsm6GRSdp6x5hIGyhCcaqWAKSNZVmMjY2fxusOTnFqjeCtf/2LTZsvIuLWOWdxPee1NjMv7Mfv8TA1m0azbQq2Qs9EnJMjU/jcLhorY8TKvEhpoykgpU1VTQ29vb2lugipVIZ80UCxDSyjiGVZWLaNZUuiAT+L6muoiAaRQuVw3yinxuNEoxE8qkpt2M/KhY08+NV7OGv1KqLz6nn+/14sVV2JhUVPbw+r161DkTZVfp2WyhAVZS4ENolMFo+uYdkwlZgjkU4zlUigSImGxLQt0rk8bl2naBrEyivoPN4JCBRFqGeMI4Gd77xDRSzGuuZarrzkEpqrIpy/agkbls1n45ImmupryRWLNESC+P1eTNNiOJ7Crzne1nWNoNvN2nVrmZqaPmP+iopKdEBXFVQhwTZwu3T8Pg/SLnKsf4REukB1pAxVlWxctoiCYXHuyiWsW9zMovmNpEf6ufn6q3nvw73kCsUz6FBB4fU33mDRspUsr4lx1eaNnLtiMWtb6ljVVMvSeVWEvW5CwQCJdJYjA+NYUiAFVIQDVJR5cekqtmng1XRqamvJ5fLYWKcjyKECIEllMoxPTVMRClJZUUFV0I1q2ei6D6HrjE7OsGHJAjaeey4e3cXSxjouaG2irirKhnVr0GyTVatWMjA+SWIuhZQOAfZ43Kw5fyNlHhe6ItCETWtNmIXzqqkOh9i0tJmVTXXEQmFcikZLYwPXXnA+2UwR2xYU03nmBT2EfG4SiUSJvjhJWtqS6cQsH+zew/zyKOtWraQ26KZxXi2L5zcwv6aKeTXVTCVSXH7uOiIBL1WRIHnDomhKNAz8Hg9+r4ea8ijNS5ZimAYCgSpUZRucBlwKYHHtJ6+lJeJD9/lJxycp83pwCUExnaEqFGLJwhbC4Rjp2Rn84TDBUBmNjfUsWLKCcCjMotVr+eo3vkkmX3DAHNDdewq37uHKyy6l7dAhBBbXbNpAmcfFoqZaKmMRNN1NPDFHAJvGulpqq2upDIdxCUFFeTn+YBBfKMKBEz0c/PhwiZw6ewc4e/1ZrKyJUl5TRy4+hsznyWSLZPNF+odGWd1cx8rWZcwmU1RWRKiJBJg/r4JFi1sJRqtITI2z9a4v8+2H/ouewX4UoaMKlW04+dqJIglut4fNmy/CNoukk1NoCni9bqRtMzo6xlwqBdKmKlaOlcsQDviJlQVoaF6Et7qeL95zD8l0GllK2A4dE3x8+GMu2HwRaxtqUXMpzjpvIyGlSGZujkKugGqZaKZFdTTMVDzOXDLO8RMnqaqqIBD2o2gavlglr767h47jJxzVAeceAHU1tWy56AJM2yQ9O4nP4ybg8SCLRRqrKmisq8dfFiKga0xPxwmGo7g8HsLBMKGyIBd+4ip++tjj7D/8MUjVSdKOA0p4opT09u7bx0gqg2FZ5AsFTLOIxMLr91DXWIOmSXp6T3Gq5xTllRVUVlcRjsWIVFSz7ZEfkEjPOUuViN1plcCwDL7xne8Qbl3Nknk1DgZyewgHfdSWR6kqj1FZFSM+m2BmdoZ0Nk3r8oV4Q340TUFRJarLQzKZLG3VKjlWAAqvvPYaQ5aLfKGArQhMaeH26oTCfk52dfPh3n0c+ugA8elpGiorqQ4GmF8eZWFtOWvWreepZ//O3kMfI6UoHeEzDLXkA+ncaDI+jTcQpH9gmGw2T75QZGhsnMNHOxjuHabCG2BBUx2Lli8kFAsgNIHmD9I9Mkbb8eMgBC6XB6/Hi6qoIB0yKaWDf7738MNc8pnPoWWTqC4PQndhSgtUm0CZh6r6KhpqK6gKBJk4NczRQ0foPNlFoVAEl5f29jbAdmiGtEv7lliWjaJqzMSTZDM5LNMgm89StA2Wrmhh6ZJG3F4dRRMEwn7CsTD+YBDdV0bWFrzx9k5sHNhTihVUXXVv04SGfUauU7Asm7q6OmprqkiMjZBIzIJpEvUE8RgakyNxBocnmM3MEY6G0N0+/PWLueO+B5iOx6mIlvPJq67i5k/fhGnkGJ+cpGgWHAUNSXw2QaC8mqWtS5iYmsQu5igUsqhCkMpm6Tk1wNRgnOx0Gr/mJVoexVZMVJcXVyDGc6+8RiKVKhUWp5IBWLZNJBhm1YqlTPSfwi4WiCdn6T4xyGjPKGWKhqYJYnVV+Mt86LqKjUqkaQk/+92fONpxDEWqpZhxuJiqq/q20yXeKfeOoTqOtXHPV75Kev+7TOXz5At5ikaeybkZpCKpmVeO7nMhFY2q+Uv4/XOvsvO994iEo1x+yUVc9YmrWda6iuXLFmAaefoGBjBMs/RMkv0HD9C6ah2J2QQu2yA9l8QyiuTzecr8PnxunaJtEC+k0HwqnoAPNZ5A3fM2I5FaOrq7HSdLUBThGF8IOjo7uP5TNzF5ooN4fArLLFIRDFLuDSMKgrlUga7+fjx+D16fH1+kkrfb+/jv3/y69OSOoiqEAlKiKqq+zZYgFAUpJULY+L1eHnt4G2vSY5T1H2NiZAwRDlEW8BIOBfGU+bB1BaGqVMxv5Z22Hp743z8QCoa46ootNDUtpPdUH0c+PkR1VS1LW1s4dPgw8cQssvQsEkln53HuvPte8nNpxk52MpfJkMpmyRYK2MLGHwpQXhGjvKoCv9dPuWHyv0MZnvvnTmzpCHyUOCRSogiFLZ+4nKtWryT5zitMmCZSSPLFAtPpJNPZJGUxH/PqKskbBv5IFVasia9969tk8zknFQgVRXVsIaVEFaq+TVFKdVLYgOQ7932VL9YUCSb6CLsURDLN6OAYPbMZsqaN4nJRFgoR08qILFvHt77/MKrm5rbPfJb6ec10dQ0yPTZMam4W08xRLOb4+EgbiUTSqWzCoR/pbAbFlly3aCGeYwcYHZtirmjh8Xrw+b0IAXnDJJXOEnP5efT9I7zy3i5suyT8CuWM3CoEnH/WWfz2vjsIfPAc81wm4wOjpFweQpEgkVAZ0YoovjI/RVviRmfNpk9w73e+T8/gAEjFqeWqht/no2gUHUVRUZVtUpFIaaIogupIlB/dfzfh/o/JJJLE40kqw37GhuPkpmZpG03TNT1LT2c/C0yT1VGF8rM209LSSkP9AtqOHKd/YBSXDhUVIQpWjvd276ZvYMgBX/J0VRPUVlbypwe+RN3IHhY0VVDr1hmZLDAyOcXwbJp8tsBE7wgLmlvZ0XaKnR/uPoPMnbRw2kgKfp+PJ372Y5pPvY9qZnG7NBrDfkZ6RzjVP0U8WyBvSmxNpfPkEE2GyjJPmupNW3jx1VfOCP5CEfi8XvKFHAIbVdHYdlpUj5UF+cuv/puVw/ugkCWezNB5YgBN0wn6vDSGAyx0WYzmND7XWsXaxfPwyTxLL7oS/DXs2b2P4yd7UTWNcJmXcNjPwOggx092kUqnS952IIWqwBdu/zxXN7jRCylymRyFTJZUIosbN8OGgssosm7LzfzkuRf5qL3tzHESQkGgOGkB8HncPPaTRznPGIbZMUyjSE//KLOJNKvmVxHDRJ9N4IonOTkYxycFt54zHyM+Rc05F3G0q4/BkZFSBrYxisUSwJWomqpuE1KiILj9llu5uc6FNxcnm81zvH+Cj6YhcOXdvNSrMKDXIepWooQqUaKNVC87l+GOo5SnhnilY5TOU93kLUlVRQ2182KMT4/x0eHDxGcTpU6YinOaJRXhcp76wTfwDrZj2BYjkwl2HxtmyaJmPALIFmha1MrHqQzv791zhlc72nOpvJfO1h1bt7J101nk+9oo0x0B8FjXCOOBBqouv42Zug305iPkY4upqV2AVreU4PqbmDr8Lt2jWVo/cSOanedEVxdCgG3bCAGKoqKqitimIPDoOj/43n8hrSwz2SxmIs0bM2XkpkdZXeNhmTHMCt8sTdo0EV2yKmZSnJuhvbOD2UwKMxQhrbjxBKI0tzTg8kg+3LubsfFxbFuAUAFZUgAFn/vsVlbVl5NGkp1N8PrhEYrCw0QKorUtVM9roHnxMmZUhV37D5wBm6fzl6Kq2LaDe2687npC0qRgzDGbMygaOs8eS6JrClElS0NxjKX2MCsDKdZVSqIehSo1wV0vHGZn7xypvMntt97ASy89j2lZKKqKtC0kttPV0ISKW3Nx111fxmPmER6NTO0KZkML2XFomsZzLuTJUx5eTNTzUrySd8YU3kzWcUwsZM28PG1jk1Q01LH63I1YLoVcIcmuD96jb2AQy7QcyK6c7ppIhBSsXb2K9atWYJp59g8bzJW30i3K2RkvZ/+EyXjWJuTx0LRiCYc7OpwKWDKwU48dg0kkk5MTXHvLVvRgPe8PmEyVL+bwlMaxWTjryms4kInxi3YXb+WaeHEizNvD0Fe2mqHRDlK5HHlDUFnVwrwKN0fajjhHq9T8VCRgSZt0Ic+evXvxVdShe0OUl4eoqwmRNkx2Hz1FLGAw1N9OoVjAFarBUxbjsg0LWfO5e4nUzKf7RA9y+Dib1y2nr6eL4ydPki8UzkA527aRdgltCcFbb76Fp3weBVPSOC/MTNqgbl4tU1Oj5DwxOowYu0cNHt9xkPse+BEXbbwQXdNBgKIqgE1zYyMXnnseJ06e4KFHHkarqsJbXcfbe/fRP9TNwHSC40OzNLc0MD42xGQywfhcioyt0VQXZnFLJX6vSmYuybu72li2dMWZAiKkI6MoUuiYKFjAE7/5DSJUQTKRYejYUWqLI8yraeT22z7NVL6MQLSOTDZFKpPELKSYSOu8u/8om+/8ChsvvRIlECaTSdHd3U2xWADbBtvpXZ3xt7SxpcXE9CTH+qbBXUFNRYTrr9iML1yNL1RFJpsGVWeCMrr6u/jl/77IghXX8ujDP2PpwiUgBDWV1fz1rzt45pmn2HrrZ3nvww/4xWM/Z93a5cxvWcR0IkkwUktB8WKh4y6rwCiauN0+3L4AtvRx+SWXMTPZgy4Mrlpk0VgTQ1N1QGALG0vaqEJVtzmNfkkqnWLzxgsYPLqXVCbDVBL+ebCLox/t5uOjh0nODGLmM+Szs8ylEowP9XDJpqX89Cc/pWt8ktc/3MeLr73G4OhIKdE50SJEaRhCOY3UJba0Wb50Gem0TU1Yw5od5g/PvU13Xx/57CzZ1AyfuPhsbrzqbHq6T/Jx2wmqZZofb3uQv77wMrd+5jNcetllBAIBli5ZwtTkFC+/+ioXbDiHuoZGIMLw+Ay5qS72HviIvoFe0rMjmEaG7Nw0A4P9XH/NxXQePcjt115MlZoiq7h5bedOFEVDShspcFrPotRytmyLUz29XHb1dYTnNRFavB5OHiWR86CVt+D1l+PyBnF7Ami6D1vzM5vUuOiya1mxbDHYedrb20nnMigOPUUgEFI6BPB0o084ExU93V3cevuXSfYcIj2XoLmuliGjBo8vgtdbhqootDQ3cNN1F7JqUS3qTC96oIyX33qH+x/4Ot7KCOm+IbIjgyxZvYY3d+7kb/94DjOX4cILNjDVcYRG5kjrQTz+CLbqx+sLUygW0N1eEG6uuWYLlpmmczzOz3/9G7L5Ih63B8M0EUJDVTTXNiwbsFEUldGxEV58/U0Otx1n+apLWZ7u4p1sHcIVQHP7CEUq8Lj9GEaGTCZJKpWjs2uQzt45IlUruOOOL7BsQT2dHccc2QGny3EaVwghEKoK0hG48CxkoOMI8elJ3ukV5LUIfn8ZbreX7r5ejp4Yp/1UktVrljMyO85jv/s9tpR8+6H/5MD0KaoyFslCkfTUFOvPPY+3332HgaEBtmy5kYbCHMMFN6Y/guWqwBssp6FpCbrLRyqbpW9wjI7uGbyh+Zy9bglHDx9kYmoSy3IGImxpoQjb2bSCANsRzlRpcflll1Gcnmao6EZz+wn4A0Sj5bhdOrnMOJnEKLrMk0lNksnEScxOcLS9naee28dkcTm/+vXTlJdXIgETExSB2+3m9ltu48H77qcqVklqLoPPJ+icCVGOh7RWRTgcobaugdn4KEYhRXpumoGBPv728scYpk13Xy8SgUdVWeKvI2/ZdHcdx+3yk8/4+cmPH2fdytWYlptqkaDHrmAio4PbT/38RVRUVTM7PUghPYFtZkklJth78DDPvjHIN7/3Gz5x8aXYUjqUSCqoiqJtc7QVpwS7FMGChia+/MAj6J37eHsmSE7xoek6tm1SE1U4e3klLmGQmZvFtgpYRhbTLDq9MtsgPhPHsPysX17Jnv17kUAoEOQrd9/LDZ/+FHU1tVx//U00NDTRsmAh3b1JWiOSE3YV/kAIbJP+k3vJZVNYZgGrmGXtihY6296lt6+fQrFA0Bdg/ap1ZLJ5dE3jrX+8xbtdGUyifPELN3Nkfy+1epK2QjUuX5CycDmLW1rw2SOkpwcxLQPDKIK0KBZy5PM5To1kuesLt/HOWy+RzeWRgKqoYpuiCII+H+FAgK/ccx+33H4f0wcPMzM2zuF8OUJVcLs9VMW8rGk2+Oszv6exPsI1V2xi1YpWUsk5LMMgk54jk57CKiRZPL+GTGqIQ4c/xu/18/jPf8Gas84CCz547wR7P+iicwR2HexmnTJI3h1hyI7h9Xq5fGMTN129nn/u/ABV9xAKRrlgfS1//ssfsADbMtmzby/LFi+kvGY+tmVy7KMDKKbJUKLIW+8d5QL3EB/ORUniRXV5aayv55pNdXQefplLLz6LjedsIBnPMJtIoKoa2fQ00srT0tRAd+d+JqYmEAiUm264kYe+/V1ef/0N/vr3lxFlZ/H3F9owR7rYkwyBEOguF1UVUS49O8ojj/6AjpMnefqvz/K1b32N3/72Z9xz5ydZ0FCJbaTRFJuAx8XZq2t57vl/gJTUVFWzYtVKJsZHmZ2aINW1F3e8g8aZfawqtDGeyvLWmIaUEreu4zLHOXa8D93tx+8LcOH5a3nn7ZcxTNuRQKWkWCzw9NM7mJgexeX1EF6yBI+dpdkapNaVg0KWnpwHG0F1dQ1XbJjPM3/8Mb944pfcee9d7HrvOW6/bRPZ1CRzMwPI4hyyMEfUX2BwaKBEaSTKl++5i/M3Xsju/ePs2H4A/cirLEzu4dk+i95kCsMsUFtZyVUbyvneQw+QmEuiKE7ptm0LwyiSzQl6+gZx6yo+j59PX3cpv/vd48QTSUAwm5hl/973UbHJ5tMsv2QTPbKMg7kydqV87EkI4okx0ulpVrdW4PXqvPjahyhCJRKdx/nrG3j/ww8Qio0QJZ4kVAaHBxBmjsTsNFu33sx5N9zOiF7FWCrN9mGNgpHHX1bGFRuW8t5r/8OTf/kzlrTQNY3Lr7iKp595E6/Hg6q7cHl81FcGONFxgLl0ElWAIiXKwNA40+OjjH34BsHBt9iV8PBWMsBsLoFVmKUy7OWTm6r5/kNfoW94EImNjaMbqarKg9/4Bn97YRdZQ6B5w6xZ0crIcBu79u4+g3pnk7Ns374dv8/HBZsvZmHrYr5677U8cO8NXH3JudTGgugyw9I6H/NjKSZm8kzFU3gC5Vy6+TzKY15HwLKdrosiFKS0GRwZ4ejhIwSCfl566SVi4TQ33XA1NXXNZI0cwkxx/aUr6Dj4NI//zxNYto0qBNdtuZqhsQLHTpzEsGxCgSABl0p1RFBRUe4IerbDGcVfn35GZhNJjjz/Ch8kvajCIuDzIW2TTRvP5YJN6/jOt+6j7eRxkM7kpy2dYYcLzj2P7333+xxpH+CFV3eyeEET337wDm655SbajneWuJeA0mRjOBjEsizy+TyWZeLzern6yi1cddV1aJqHBQvr2H/gAF49zMH2XubSCR5+6D84ebyT6z99A4blDFI4/MWRPBRFEPD5SWVTBANl/OzRn7Jo8To6u/oI+nW2b/8t/3r3HWzLwWDXffJqvnH/19nx3Id8sP8IbpeHoM/Fxec007KojvZj7fy/X/zcQf9CILY/+aQcHxvlg10nKBo6i5rrOf/8tfgDLl59/Xme/78XmMtm+PfQpATAres8+oMfMjA4SnNjPelsmqbGJi7cvIlrrr2WI8facdiFgqYpWLaJbVv/ZuXOtwC4NDePPvwDWpcv41v/+V22XHEFlZVVtCxoZtXK5bQdaeem2z5DvlhwvKo4jB4psHGkVomFlDaqohLw+wkGgswkE+TyeSciJERCIZ59ejtdbd2UV9ew//BhmhorWbJgKcFohPa2Q3zzWw+SzmcQUkERCuoN11y9raqiis99/mYWttRjkeS3v/8lT/7lSQ4ePkLeMEEKpCg1F0vXZ61bz/XX38Sx9kN09fSQzec52t7ByRMn+Ne771AoGqhCcxwunalUp4ellsyjnHn7fX4e+cEjzCTn8PpcTMyMk0pniUSiqIrG9PQ0L5wZViiNLEtHCxLCRpRQusDRkQtGnmR6DsMwSk5yHHvpRRdx5dXXcbKrna6TJ1izeikNjY3YtkUoEuCzWz9LOpdFlLo8Eon6qU9u2dayqJWbb7mFJ5/6I2/+aycT09MYpgGcFvIFqqKdOTASWNjcQkNTM7lClkw+x9DAAIlkgrffe5dEMomq/Psm/46Z03FTekhRegPLFy+gsqKG8zacx+KFrQyPjtJ29CjDQ0OsXb2KXbs+YDaRQFF0Z9ZaVUtCfWlV4cgp4HzgDBWW8J16uodvc/GFmwgGI0hFMjI6TldPN6ZVIJ/L8to//4nPF0DXdSKRKOl0BnHFpZfLjuOdjE2Ol25w+jZOx1IKpTTJXtJzFGdjqrBpbmqisiJGNBYjnc7w/q49pWFxZ4XTnOvMq3R5evgSCUJVkEhcqkosEiUYDCIEqKqgLFjG+jWrWLd2Hd/9r4cZnxxHUVxY0okYVVHAtp2J/pIDbKTTr8cqTdeepoAqiqJREY2wZvUaFi9aRKw8ynkbNrB9+3Y6jp9A1TRy+TzRSJRoJMzLL7+CUHW3RDg9aGlbgOKIW1LBPi1OCYGiOAqeFCXyKUo9cSnRNRXTshCoZwyiKhq2bWFLxzKOl0sd1tJRgNOnTXF6irYzyOVYzvlaVRRURaFoGqiKgiWdo64Ixak0JYUSIZzaKgFhQWmqXwhnCk3aouR0Sv+qINA1Hbdbp1AsIqXAsp3I1BQFRUAuX+D/A6RflCyzyiSNAAAAAElFTkSuQmCC"
+			}]);
+			var t = ["host"],
+				n = [[[0, 0, 26, 37], [27, 0, 19, 36], [46, 0, 22, 38]]],
+				r = [{
+					aR: [ - 15, -30, 30, 30],
+					bR: [ - 10, -25, 20, 20],
+					fA: [[0, 0, -14, -37, 0]]
+				},
+					{
+						aR: [ - 15, -30, 30, 30],
+						bR: [ - 10, -25, 20, 20],
+						fA: [[0, 1, -9, -36, 0]]
+					},
+					{
+						aR: [ - 15, -30, 30, 30],
+						bR: [ - 10, -25, 20, 20],
+						fA: [[0, 2, -12, -37, 0]]
+					}],
+				i = [{
+					loop: !0,
+					frames: [[0, 0, 0, 0], [1, 0, 0, 0], [2, 0, 0, 0], [1, 0, 0, 0]]
+				}];
+			return {
+				get: function(s, o) {
+					var u = s >= 0 && i[s] ? [i[s]] : i;
+					return new e.action.role([], 0, 0, 0, o ? o: t, n, r, u || i)
+				}
+			}
+		}),
+	define("shine", ["lib/link"],
+		function(e) {
+			e.asyncImage([{
+				id: "shine",
+				src: "data:image/png;base64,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"
+			}]);
+			var t = ["shine"],
+				n = [[[0, 20, 101, 64], [119, 19, 112, 66], [238, 13, 140, 80], [391, 0, 103, 100]]],
+				r = [{
+					aR: [ - 15, -30, 30, 30],
+					bR: [ - 10, -25, 20, 20],
+					fA: [[0, 0, -51, -34, 0]]
+				},
+					{
+						aR: [ - 15, -30, 30, 30],
+						bR: [ - 10, -25, 20, 20],
+						fA: [[0, 1, -54, -34, 0]]
+					},
+					{
+						aR: [ - 15, -30, 30, 30],
+						bR: [ - 10, -25, 20, 20],
+						fA: [[0, 2, -58, -35, 0]]
+					},
+					{
+						aR: [ - 15, -30, 30, 30],
+						bR: [ - 10, -25, 20, 20],
+						fA: [[0, 3, -49, -45, 0]]
+					}],
+				i = [{
+					loop: !1,
+					frames: [[0, 0, 0, 0], [1, 0, 0, 0], [2, 0, 0, 0], [3, 0, 0, 0]]
+				}];
+			return {
+				get: function(s, o) {
+					var u = s >= 0 && i[s] ? [i[s]] : i;
+					return new e.action.role([], 0, 0, 0, o ? o: t, n, r, u || i)
+				}
+			}
+		}),
+	define("index", ["lib/link", "lib/action", "host", "shine"],
+		function(e, t, n, r) {
+			return {
+				init: function() {
+					var t = Date.now(),
+						i,
+						s,
+						o = 640,
+						u;
+					e.canvas.screen.getTouch() ? (i = window.innerWidth, s = window.innerHeight, e.canvas.screen.setWidth(i).setHeight(s), u = s - o >> 1) : (window.onresize = function() {
+						i = window.innerWidth,
+							s = window.innerHeight,
+							e.canvas.screen.setWidth(i).setHeight(s),
+							u = s - o >> 1
+					},
+						window.onresize());
+					var a = function(e, t) {
+						var n = ~~ (e / 1e3 % 1 * 1e3);
+						return n == 0 ? n = "000": n < 100 && (n += "0"),
+						~~ (e / 1e3) + "." + n + (t || '"')
+					};
+					e.run(function() {
+						var t = Date.now();
+						e.canvas.fillStyle("#FFF").fillScreen();
+						var n = ~~ (o / l.scenes.length);
+						if (!l.died) {
+							l.time = t - l.date;
+							for (var s = 0,
+									 f; f = l.scenes[s]; s++) {
+								f.action(0, u + (s + 1) * n, i, n, -8).render();
+								if (f.hostDied) {
+									l.died = !0,
+										l.dieDate = Date.now(),
+										l.shine = r.get(0).mark(f.host.x, f.host.y - 20).setStep(2);
+									break
+								}
+							}
+						} else {
+							for (var s = 0,
+									 f; f = l.scenes[s]; s++) f.host.action(),
+								f.render();
+							l.shine && (l.shine.action().render(), l.shine.getSprite().endFrame() && (l.shine = null)),
+							t - l.dieDate >= l.dieTimeout && (l.dieDate = null, h())
+						}
+						var c = a(l.time);
+						e.canvas.fillStyle("#000").font("30px Arial").fillText(c, i - e.canvas.measureText(c).width - 20, 50),
+							t = null
+					}).menu(function() {
+						e.canvas.fillStyle("#FFF").fillScreen().drawImage("logo", i - 480 >> 1, u).drawImage("btns1", 0, 99, 480, 7, i - 480 >> 1, u + 140, 480, 7).drawImage("btns1", 0, 99, 480, 7, i - 480 >> 1, u + 555, 480, 7),
+							e.buttonLayout.released("difficulty1") ? (l.moduleName = "我的成绩", hideAd(), c(2)) : e.buttonLayout.released("difficulty2") ? (l.moduleName = "噩梦模式", c(3)) : e.buttonLayout.released("difficulty3") ? (l.moduleName = "地狱模式", c(4)) : e.buttonLayout.released("difficulty4") ? (l.moduleName = "炼狱模式", c(5)) : e.buttonLayout.released("rank") && dp_Ranking()
+					}).zone(function() {
+						e.canvas.fillStyle("#90EE90").fillScreen().fillStyle("#FFF").drawString(l.moduleName, 0, u + 110, e.graphics.VCENTER, !1, null, null, "50px 微软雅黑").drawImage("btns1", 0, 106, 480, 7, i - 480 >> 1, u + 140, 480, 7).drawImage("btns1", 0, 106, 480, 7, i - 480 >> 1, u + 555, 480, 7).fillStyle("#000").drawString(a(l.time, "秒"), 0, u + 340, e.graphics.VCENTER, !1, null, null, "60px 微软雅黑").fillStyle("#000").drawString("最佳:" + a(l.bestTime, "秒"), 0, u + 400, e.graphics.VCENTER, !1, null, null, "30px 微软雅黑"),
+						l.time > l.bestTime && e.canvas.fillStyle("#FF0").drawString("新纪录", 0, u + 240, e.graphics.VCENTER, !1, null, null, "50px 微软雅黑"),
+							e.buttonLayout.released("return") ? f() : e.buttonLayout.released("restart") && dp_share2(l.time)
+					}).events.mouseDown(function(e, t, n) {
+							if (l.died) return ! 1;
+							for (var r = 0,
+									 i; i = l.scenes[r]; r++) i.touchStart(t, n)
+						}).touchStart(function(e, t, n) {
+							if (l.died) return ! 1;
+							for (var r = 0,
+									 i; i = l.scenes[r]; r++) i.touchStart(t, n)
+						});
+					var f = function() {
+						showAd();
+						e.buttonLayout.clear().create({
+							id: "difficulty1",
+							value: "开始游戏",
+							x: i - 272 >> 1,
+							y: u + 180,
+							width: 272,
+							height: 80,
+							font: "36px 微软雅黑",
+							imageId: "btns1",
+							sx: 0,
+							sy: 0,
+							color: "#FFF",
+							hx: 272,
+							hy: 0,
+							hColor: "#FFF",
+							dex: 272,
+							dey: 0,
+							deColor: "#000"
+						}).create({
+							id: "difficulty2",
+							value: "噩梦模式",
+							x: i - 272 >> 1,
+							y: u + 160 + 120,
+							width: 272,
+							height: 80,
+							font: "36px 微软雅黑",
+							imageId: "btns1",
+							sx: 0,
+							sy: 0,
+							color: "#FFF",
+							hx: 272,
+							hy: 0,
+							hColor: "#FFF",
+							dex: 272,
+							dey: 0,
+							deColor: "#000"
+						}).create({
+							id: "difficulty3",
+							value: "地狱模式",
+							x: i - 272 >> 1,
+							y: u + 160 + 120+100,
+							width: 272,
+							height: 80,
+							font: "36px 微软雅黑",
+							imageId: "btns1",
+							sx: 0,
+							sy: 0,
+							color: "#FFF",
+							hx: 272,
+							hy: 0,
+							hColor: "#FFF",
+							dex: 272,
+							dey: 0,
+							deColor: "#000"
+						}).create({
+							id: "difficulty4",
+							value: "炼狱模式",
+							x: i - 272 >> 1,
+							y: u + 160 + 120+200,
+							width: 272,
+							height: 80,
+							font: "36px 微软雅黑",
+							imageId: "btns1",
+							sx: 0,
+							sy: 0,
+							color: "#FFF",
+							hx: 272,
+							hy: 0,
+							hColor: "#FFF",
+							dex: 272,
+							dey: 0,
+							deColor: "#000"
+						}).base().gameFlow.menu()
+					};
+					f();
+					var l = {
+							moduleName: "",
+							module: 0,
+							time: 0,
+							bestTime: 0,
+							date: null,
+							died: !1,
+							dieTimeout: 1e3,
+							dieDate: null,
+							scenes: [],
+							shine: null,
+							Scene: e.extend(function(t) {
+									this.id = t,
+										this.x = 0,
+										this.baseY = 0,
+										this.width = 0,
+										this.height = 0,
+										this.host = n.get().setStep(2),
+										this.hostDied = !1,
+										this.boxes = [],
+										this.displayDate = Date.now(),
+										this.displayTimeout = e.comm.getRandom(1e3, 2e3)
+								},
+								null, {
+									render: function() {
+										e.canvas.fillStyle("#000").fillRect(this.x, this.baseY - 5, this.width, 5);
+										for (var t = this.boxes.length - 1,
+												 n; n = this.boxes[t]; t--) e.canvas.fillRect(n.x, n.y, n.width, n.height);
+										return this.host.render(),
+											this
+									},
+									action: function(t, n, r, i, s) {
+										this.x = t,
+											this.baseY = n,
+											this.width = r,
+											this.height = i;
+										if (!this.hostDied) {
+											this.host.endPath() && this.host.mark(this.x + 100, this.baseY - 5);
+											var o = Date.now();
+											if (o - this.displayDate >= this.displayTimeout) {
+												this.displayDate = o;
+												var u = e.comm.getRandom(5, 30),
+													a = e.comm.getRandom(10, 50);
+												this.boxes.unshift({
+													x: this.width,
+													y: 0,
+													width: u,
+													height: a
+												}),
+													this.displayTimeout = e.comm.getRandom(1e3, 3e3),
+													u = a = null
+											}
+											for (var f = this.boxes.length - 1,
+													 l; l = this.boxes[f]; f--) l.x += s,
+												l.y = this.baseY - 5 - l.height,
+											this.host.collisionInput(l.x, l.y, l.width, l.height, "bR") && (this.hostDied = !0, this.host.clearPath()),
+											(l.x <= -l.width || l.x >= this.width) && this.boxes.splice(f, 1);
+											o = null
+										}
+										return this.host.action(),
+											this
+									},
+									touchStart: function(t, n) {
+										return this.host.endPath() ? (e.comm.collision(t, n, 1, 1, this.x, this.baseY - this.height, this.width, this.height) && this.host.setPath([[0, -20], [0, -20], [0, -20], [0, -10], [0, -10], [0, -10], [0, -5], [0, -5], [0, -5], [0, 5], [0, 5], [0, 5], [0, 10], [0, 10], [0, 10], [0, 20], [0, 20], [0, 20]]), this) : this
+									}
+								})
+						},
+						c = function(t) {
+							e.buttonLayout.clear().base().gameFlow.run(),
+								l.died = !1,
+								l.scenes = [],
+								l.time = 0,
+								l.date = Date.now(),
+								l.shine = null,
+								l.module = t;
+							for (var n = 0; n < t; n++) l.scenes.push(new l.Scene(n))
+						},
+						h = function() {
+							var t = i - 480 >> 1;
+							if (l.time > 10000) {
+								dp_share(l.time);
+								alert("强！你居然坚持了" + l.time / 1000 + "秒！")
+							};
+							e.buttonLayout.clear().create({
+								id: "return",
+								value: "返回游戏主界面",
+								bgColor: "",
+								bgStroke: "",
+								stroke: "",
+								x: t + 100,
+								y: u + 580,
+								width: 300,
+								height: 80,
+								font: "36px 微软雅黑",
+								imageId: "",
+								sx: 0,
+								sy: 0,
+								color: "#FFF",
+								hx: 272,
+								hy: 0,
+								hColor: "#AAA",
+								dex: 272,
+								dey: 0,
+								deColor: "#CCC"
+							}).base().gameFlow.zone();
+							var n = e.localStorage.getItem("NotDieAnyoneBestTime" + l.module);
+							n == null && (n = "0"),
+								l.bestTime = parseInt(n),
+							l.time > l.bestTime && e.localStorage.setItem("NotDieAnyoneBestTime" + l.module, l.time.toString()),
+								dp_submitScore(l.module, l.time * (l.module - 1))
+						}
+				}
+			}
+		}),
+	require.config({
+		baseUrl: "js"
+	}),
+	require(["lib/link", "index"],
+		function(e, t) {
+			e.init(window.innerWidth, window.innerHeight).pushImage([{
+					id: "logo",
+					src: "data:image/jpeg;base64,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"
+				},
+					{
+						id: "btns1",
+						src: "data:image/png;base64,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"
+					}],
+				function(e, t, n) {}).initAudio([{
+					id: "1",
+					src: "",
+					preload: !0
+				}]).loadingCallBack(function(e, t) {}).main(function() {
+					t.init()
+				})
+		}),
+	define("main", function() {});
+function dp_submitScore(m,t){}
+function dp_share(t){}
+function dp_share2(t){}
+function showAd(){}
+function hideAd(){}
+
+
+</script>
+</head>
+<body>
+
+<div id="wrap">
+    <canvas id="linkScreen" width="1366" height="621">
+        很遗憾，您的浏览器不支持HTML5，请使用支持HTML5的浏览器。
+    </canvas>
+</div>
+
+<div class="bottom-info">
+    <p>适用浏览器：360、FireFox、Chrome、Safari、Opera、傲游、搜狗、世界之窗. 不支持IE8及以下浏览器。</p>
+    <p>来源：<a href="http://www.lanrenzhijia.com/" target="_blank">懒人</a></p>
+</div>
+
+<footer class="bottom-info">
+    <p>&copy; 2026 - 天注科技</p>
+    <p>联系方式：2436606230  (微)</p>
+</footer>
+
+
+
+<script>
+(function () {
+    var canvas = document.getElementById('linkScreen');
+    if (!canvas) return;
+    var baseW = 1366, baseH = 621;
+
+    function resize() {
+        var vw = window.innerWidth;
+        var vh = window.innerHeight;
+        var scale = Math.min(vw / baseW, vh / baseH);
+        canvas.style.width  = (baseW * scale) + 'px';
+        canvas.style.height = (baseH * scale) + 'px';
+    }
+
+    window.addEventListener('resize', resize);
+    window.addEventListener('orientationchange', resize);
+    resize();
+})();
+</script>
+</body>
+</html>

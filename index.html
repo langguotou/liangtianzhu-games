@@ -97,6 +97,104 @@
     .thumb{aspect-ratio:16/6.5;}
     .tip{display:none;}
   }
+
+  /* ---------- auth button & modal ---------- */
+  #auth-btn{
+    position:fixed;z-index:60;
+    top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));
+    display:flex;align-items:center;gap:7px;
+    padding:5px 12px 5px 5px;border-radius:999px;max-width:44vw;
+    border:1px solid rgba(255,255,255,.16);
+    background:rgba(14,21,38,.82);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    color:#dbe6ff;font-family:inherit;font-size:12px;font-weight:700;line-height:1;letter-spacing:.03em;
+    cursor:pointer;box-shadow:0 8px 22px -8px rgba(0,0,0,.9);
+    transition:border-color .18s ease,transform .18s ease,color .18s ease;
+  }
+  #auth-btn:hover{border-color:rgba(255,190,80,.5);color:#fff;}
+  #auth-btn:active{transform:scale(.94);}
+  #auth-btn .av{
+    width:22px;height:22px;border-radius:50%;flex:0 0 auto;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,#5b7fd4,#2a48a5);color:#fff;font-size:11px;font-weight:800;
+  }
+  #auth-btn.is-guest .av{background:linear-gradient(180deg,#c9922f,#8a5f13);}
+  #auth-btn .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  #auth-btn .dot{width:6px;height:6px;border-radius:50%;flex:0 0 auto;background:#57d08a;box-shadow:0 0 6px rgba(87,208,138,.75);}
+  #auth-btn .dot.warn{background:#ffb02e;box-shadow:0 0 6px rgba(255,176,46,.8);}
+
+  #auth-mask{
+    position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;
+    padding:20px;background:rgba(4,7,14,.7);
+    -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  }
+  #auth-mask.show{display:flex;}
+  #auth-modal{
+    position:relative;width:min(350px,100%);padding:24px 22px 20px;border-radius:18px;
+    border:1px solid rgba(255,255,255,.15);
+    background:linear-gradient(180deg,#1c2743,#111a2c);
+    box-shadow:0 34px 70px -22px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.07);
+    animation:authIn .2s ease both;
+  }
+  @keyframes authIn{from{opacity:0;transform:translateY(12px) scale(.96);}to{opacity:1;transform:none;}}
+  @media (prefers-reduced-motion:reduce){#auth-modal{animation:none;}}
+  #auth-close{
+    position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;
+    border:none;background:rgba(255,255,255,.08);color:#a8badd;font-size:16px;line-height:1;
+    cursor:pointer;font-family:inherit;
+  }
+  #auth-close:hover{background:rgba(255,255,255,.16);color:#fff;}
+  .am-title{font-size:15px;font-weight:800;letter-spacing:.04em;color:#f2f6ff;}
+  .am-sub{margin-top:6px;font-size:11.5px;line-height:1.55;color:#8fa3c8;}
+  .am-label{display:block;margin:14px 0 6px;font-size:11px;color:#9fb2d6;letter-spacing:.05em;}
+  .am-input{
+    width:100%;padding:10px 12px;border-radius:9px;
+    border:1px solid rgba(255,255,255,.16);background:rgba(9,14,26,.75);
+    color:#f2f6ff;font-size:13px;font-family:inherit;outline:none;
+    transition:border-color .16s ease,background .16s ease;
+  }
+  .am-input::placeholder{color:#5f7196;}
+  .am-input:focus{border-color:rgba(120,170,255,.6);background:rgba(9,14,26,.92);}
+  .am-error{margin-top:10px;font-size:11.5px;line-height:1.5;color:#ff9e9e;display:none;}
+  .am-error.show{display:block;}
+  .am-primary{
+    display:block;width:100%;margin-top:16px;padding:11px 14px;border-radius:10px;border:none;
+    background:linear-gradient(180deg,#ffe25f,#ffa41b);color:#231000;
+    font-family:inherit;font-size:13px;font-weight:800;letter-spacing:.09em;cursor:pointer;
+    box-shadow:0 4px 0 #a56100;transition:transform .12s ease,box-shadow .12s ease;
+  }
+  .am-primary:active{transform:translateY(2px);box-shadow:0 2px 0 #a56100;}
+  .am-primary[disabled]{opacity:.55;cursor:default;}
+  .am-link{
+    display:block;width:100%;margin-top:12px;border:none;background:none;
+    color:#8ca8e0;font-family:inherit;font-size:11.5px;cursor:pointer;
+    text-decoration:underline;text-underline-offset:3px;
+  }
+  .am-link:hover{color:#b9d3ff;}
+  .am-link.danger{color:#ff9e9e;}
+  .am-who{display:flex;align-items:center;gap:12px;margin-top:4px;}
+  .am-who .av{
+    width:42px;height:42px;border-radius:50%;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,#5b7fd4,#2a48a5);color:#fff;font-size:17px;font-weight:800;
+  }
+  #auth-user.is-guest .am-who .av{background:linear-gradient(180deg,#c9922f,#8a5f13);}
+  .am-name{font-size:15px;font-weight:800;color:#f2f6ff;letter-spacing:.02em;word-break:break-all;}
+  .am-tag{margin-top:4px;font-size:11px;color:#ffc85f;display:none;}
+  .am-tag.show{display:block;}
+  .am-stats{
+    margin-top:16px;padding:11px 14px;border-radius:10px;
+    background:rgba(9,14,26,.6);border:1px solid rgba(255,255,255,.07);
+    font-size:12px;color:#9fb2d6;text-align:center;
+  }
+  .am-stats b{color:#ffe9a8;font-size:14px;font-weight:800;padding:0 2px;}
+  @media (max-height:620px) and (orientation:landscape){
+    #auth-btn{top:8px;right:8px;padding:3px 9px 3px 3px;font-size:11px;}
+    #auth-btn .av{width:18px;height:18px;font-size:10px;}
+    #auth-modal{padding:20px 20px 16px;}
+    .am-label{margin:10px 0 5px;}
+    .am-primary{margin-top:12px;padding:9px 12px;}
+  }
 </style>
 </head>
 <body>
@@ -234,7 +332,7 @@
 <script>
 /* ---------- API 客户端与登录界面 ---------- */
 (function () {
-  var token = localStorage.getItem('token') || null;
+  var token = localStorage.getItem('token') || localStorage.getItem('guestToken') || null;
   var currentUser = null;
 
   var api = {
@@ -249,7 +347,20 @@
         return res.json();
       });
     },
-    register: function (u, p) { return api.request('POST', '/auth/register', { username: u, password: p }); },
+    register: function (u, p) {
+      return api.request('POST', '/auth/register', { username: u, password: p }).then(function (res) {
+        token = res.token;
+        localStorage.setItem('token', token);
+        return res;
+      });
+    },
+    guest: function () {
+      return api.request('POST', '/auth/guest').then(function (res) {
+        token = res.token;
+        localStorage.setItem('guestToken', token);
+        return res;
+      });
+    },
     login: function (u, p) {
       return api.request('POST', '/auth/login', { username: u, password: p }).then(function (res) {
         token = res.token;
@@ -291,87 +402,221 @@
   function el(id) { return document.getElementById(id); }
 
   function injectPanel() {
-    var brand = document.querySelector('.brand');
-    if (!brand || el('auth-panel')) return;
+    if (document.getElementById('auth-btn')) return;
 
-    var box = document.createElement('div');
-    box.id = 'auth-panel';
-    box.style.cssText = 'margin-top:16px;padding:12px 18px;border:1px solid rgba(255,255,255,.12);' +
-      'border-radius:12px;background:rgba(18,25,44,.55);text-align:center;max-width:420px;font-size:13px;';
-    box.innerHTML =
-      '<div id="auth-status" style="color:#a0b4dc;">加载中…</div>' +
-      '<div id="auth-form" style="display:none;margin-top:8px;">' +
-        '<div style="display:flex;gap:8px;justify-content:center;">' +
-          '<input id="auth-username" type="text" placeholder="用户名" autocomplete="username" ' +
-            'style="flex:1;min-width:0;padding:8px 12px;border-radius:6px;border:1px solid rgba(255,255,255,.2);' +
-            'background:rgba(30,40,60,.6);color:#fff;font-size:13px;">' +
-          '<input id="auth-password" type="password" placeholder="密码" autocomplete="current-password" ' +
-            'style="flex:1;min-width:0;padding:8px 12px;border-radius:6px;border:1px solid rgba(255,255,255,.2);' +
-            'background:rgba(30,40,60,.6);color:#fff;font-size:13px;">' +
-          '<button id="auth-submit" type="button" ' +
-            'style="padding:8px 14px;border-radius:6px;border:none;background:linear-gradient(180deg,#4a6bc5,#2a48a5);' +
-            'color:#fff;font-weight:600;cursor:pointer;white-space:nowrap;">登录</button>' +
-        '</div>' +
-        '<div style="margin-top:8px;">' +
-          '<button id="auth-toggle" type="button" ' +
-            'style="background:none;border:none;color:#8ca8e0;cursor:pointer;text-decoration:underline;font-size:11px;">' +
-            '新用户注册</button>' +
-        '</div>' +
-      '</div>' +
-      '<div id="auth-user" style="display:none;">' +
-        '<div style="color:#c0d4ff;">你好，<span id="auth-name"></span>！' +
-          '<button id="auth-logout" type="button" ' +
-            'style="margin-left:12px;padding:4px 10px;border:1px solid rgba(255,255,255,.3);border-radius:6px;' +
-            'background:rgba(255,100,100,.15);color:#ff9e9e;font-size:11px;cursor:pointer;">退出</button>' +
-        '</div>' +
-        '<div style="margin-top:6px;color:#93a7cc;font-size:12px;">' +
-          '总分 <span id="auth-total">0</span> · 游玩 <span id="auth-plays">0</span> 次</div>' +
-      '</div>';
+    var btn = document.createElement('button');
+    btn.id = 'auth-btn';
+    btn.type = 'button';
+    btn.setAttribute('aria-haspopup', 'dialog');
+    btn.innerHTML = '<span class="av">?</span><span class="lb">登录</span>' +
+      '<span class="dot" style="display:none"></span>';
+    document.body.appendChild(btn);
 
-    brand.parentNode.insertBefore(box, brand.nextSibling);
+    var mask = document.createElement('div');
+    mask.id = 'auth-mask';
+    mask.innerHTML = [
+      '<div id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">',
+      '<button id="auth-close" type="button" aria-label="关闭">\u00d7</button>',
+      '<div class="am-title" id="auth-title">登录</div>',
+      '<div class="am-sub" id="auth-sub" style="display:none"></div>',
+      '<div id="auth-form">',
+      '<label class="am-label" for="auth-username">用户名</label>',
+      '<input id="auth-username" class="am-input" type="text" placeholder="3-20 个字符" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false">',
+      '<label class="am-label" for="auth-password">密码</label>',
+      '<input id="auth-password" class="am-input" type="password" placeholder="至少 6 位" autocomplete="current-password">',
+      '<div id="auth-error" class="am-error"></div>',
+      '<button id="auth-submit" class="am-primary" type="button">登录</button>',
+      '<button id="auth-toggle" class="am-link" type="button">没有账号？立即注册</button>',
+      '</div>',
+      '<div id="auth-user" style="display:none">',
+      '<div class="am-who">',
+      '<span class="av" id="auth-av">?</span>',
+      '<div>',
+      '<div class="am-name" id="auth-name"></div>',
+      '<div class="am-tag" id="auth-guest-tip">游客身份 · 成绩已计入排行榜</div>',
+      '</div>',
+      '</div>',
+      '<div class="am-stats">总分 <b id="auth-total">0</b> · 游玩 <b id="auth-plays">0</b> 次</div>',
+      '<button id="auth-upgrade" class="am-primary" type="button">注册正式账号</button>',
+      '<button id="auth-logout" class="am-link danger" type="button">退出登录</button>',
+      '</div>',
+      '</div>'
+    ].join('');
+    document.body.appendChild(mask);
 
-    var statusEl = el('auth-status'), formEl = el('auth-form'), userEl = el('auth-user');
+    var modal   = document.getElementById('auth-modal');
+    var formEl  = document.getElementById('auth-form');
+    var userEl  = document.getElementById('auth-user');
+    var errEl   = document.getElementById('auth-error');
+    var titleEl = document.getElementById('auth-title');
+    var subEl   = document.getElementById('auth-sub');
+    var submitEl = document.getElementById('auth-submit');
+    var toggleEl = document.getElementById('auth-toggle');
+    var userIn  = document.getElementById('auth-username');
+    var passIn  = document.getElementById('auth-password');
     var isRegister = false;
+    var opened = false;
+
+    function firstChar(n) {
+      var t = String(n || '?');
+      return t.slice(0, 1).toUpperCase();
+    }
+
+    function paintBtn() {
+      var av = btn.querySelector('.av');
+      var lb = btn.querySelector('.lb');
+      var dot = btn.querySelector('.dot');
+      if (currentUser) {
+        var guest = !!currentUser.isGuest;
+        var name = currentUser.displayName || currentUser.username;
+        av.textContent = firstChar(name);
+        lb.textContent = name;
+        btn.className = guest ? 'is-guest' : '';
+        btn.title = guest ? '游客身份 · 点击可注册正式账号' : '已登录 · 点击查看账号';
+        dot.style.display = guest ? 'inline-block' : 'none';
+        dot.className = guest ? 'dot warn' : 'dot';
+      } else {
+        av.textContent = '?';
+        lb.textContent = '登录';
+        btn.className = '';
+        btn.title = '登录或注册';
+        dot.style.display = 'none';
+      }
+    }
 
     function showUser(u) {
       currentUser = u;
-      el('auth-name').textContent = u.displayName || u.username;
-      el('auth-total').textContent = u.totalScore;
-      el('auth-plays').textContent = u.gamesPlayed;
-      statusEl.style.display = 'none';
+      var guest = !!u.isGuest;
+      var name = u.displayName || u.username;
+      document.getElementById('auth-av').textContent = firstChar(name);
+      document.getElementById('auth-name').textContent = name;
+      document.getElementById('auth-total').textContent = u.totalScore;
+      document.getElementById('auth-plays').textContent = u.gamesPlayed;
+      document.getElementById('auth-guest-tip').className = guest ? 'am-tag show' : 'am-tag';
+      document.getElementById('auth-upgrade').style.display = guest ? 'block' : 'none';
+      document.getElementById('auth-logout').style.display = guest ? 'none' : 'block';
+      userEl.className = guest ? 'is-guest' : '';
+      errEl.className = 'am-error';
       formEl.style.display = 'none';
       userEl.style.display = 'block';
+      titleEl.textContent = guest ? '游客身份' : '我的账号';
+      subEl.textContent = guest ? '成绩已计入排行榜，注册正式账号后可换成自己的名字。' : '';
+      subEl.style.display = guest ? 'block' : 'none';
+      paintBtn();
     }
 
-    function showForm(msg) {
-      statusEl.style.display = 'block';
-      statusEl.textContent = msg;
+    function showForm(mode, msg) {
+      isRegister = (mode === 'register');
+      submitEl.textContent = isRegister ? '注册' : '登录';
+      toggleEl.textContent = isRegister ? '已有账号？返回登录' : '没有账号？立即注册';
+      passIn.setAttribute('autocomplete', isRegister ? 'new-password' : 'current-password');
+      passIn.setAttribute('placeholder', isRegister ? '至少 6 位' : '密码');
+      titleEl.textContent = isRegister ? '注册账号' : '登录';
+      subEl.textContent = msg || (isRegister
+        ? '注册后分数与进度会存进你的账号，换设备也能接着玩。'
+        : '登录后可保存分数、跨设备同步进度。');
+      subEl.style.display = 'block';
+      errEl.className = 'am-error';
       formEl.style.display = 'block';
       userEl.style.display = 'none';
+      paintBtn();
     }
 
-    el('auth-submit').addEventListener('click', function () {
-      var u = el('auth-username').value.trim();
-      var p = el('auth-password').value;
-      if (!u || !p) { alert('请输入用户名和密码'); return; }
+    function fail(msg) {
+      errEl.textContent = msg || '出错了，请稍后再试';
+      errEl.className = 'am-error show';
+    }
+
+    function openModal() {
+      opened = true;
+      mask.className = 'show';
+      btn.setAttribute('aria-expanded', 'true');
+      if (currentUser) {
+        showUser(currentUser);
+      } else {
+        showForm(isRegister ? 'register' : 'login');
+      }
+      if (!currentUser && modal && userIn && window.matchMedia &&
+          window.matchMedia('(hover:hover)').matches) {
+        setTimeout(function () { try { userIn.focus(); } catch (e) {} }, 120);
+      }
+    }
+
+    function closeModal() {
+      opened = false;
+      mask.className = '';
+      btn.setAttribute('aria-expanded', 'false');
+    }
+
+    btn.addEventListener('click', function () {
+      if (opened) closeModal(); else openModal();
+    });
+    document.getElementById('auth-close').addEventListener('click', closeModal);
+    mask.addEventListener('click', function (ev) {
+      if (ev.target === mask) closeModal();
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (opened && (ev.key === 'Escape' || ev.key === 'Esc')) closeModal();
+    });
+
+    toggleEl.addEventListener('click', function () {
+      showForm(isRegister ? 'login' : 'register');
+      passIn.value = '';
+    });
+
+    document.getElementById('auth-upgrade').addEventListener('click', function () {
+      passIn.value = '';
+      showForm('register', '注册后可用自己的名字上榜，游客号里的成绩会保留。');
+      setTimeout(function () { try { userIn.focus(); } catch (e) {} }, 80);
+    });
+
+    document.getElementById('auth-logout').addEventListener('click', function () {
+      if (!window.confirm('确定要退出登录吗？')) return;
+      api.logout();
+    });
+
+    function doSubmit() {
+      var u = userIn.value.trim();
+      var p = passIn.value;
+      if (!u || !p) { fail('请输入用户名和密码'); return; }
+      if (isRegister) {
+        if (u.length < 3 || u.length > 20) { fail('用户名需为 3-20 个字符'); return; }
+        if (p.length < 6) { fail('密码至少 6 位'); return; }
+      }
+      var label = isRegister ? '注册' : '登录';
+      errEl.className = 'am-error';
+      submitEl.disabled = true;
+      submitEl.textContent = label + '中…';
       var run = isRegister ? api.register(u, p) : api.login(u, p);
-      run.then(function (res) { showUser(res.user); })
-         .catch(function (err) { alert(err.error || '请求失败'); });
+      run.then(function (res) {
+        passIn.value = '';
+        errEl.className = 'am-error';
+        showUser(res.user);
+      }).catch(function (err) {
+        fail((err && err.error) || '网络异常，请稍后再试');
+      }).then(function () {
+        submitEl.disabled = false;
+        if (formEl.style.display !== 'none') submitEl.textContent = label;
+      });
+    }
+
+    submitEl.addEventListener('click', doSubmit);
+    [userIn, passIn].forEach(function (input) {
+      input.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); doSubmit(); }
+      });
     });
 
-    el('auth-toggle').addEventListener('click', function () {
-      isRegister = !isRegister;
-      el('auth-submit').textContent = isRegister ? '注册' : '登录';
-      el('auth-toggle').textContent = isRegister ? '返回登录' : '新用户注册';
-    });
-
-    el('auth-logout').addEventListener('click', function () { api.logout(); });
-
+    paintBtn();
     api.getMe().then(function (u) {
-      if (u) showUser(u); else showForm('登录后可保存分数和进度');
+      if (u) { showUser(u); return; }
+      api.guest().then(function (res) {
+        showUser(res.user);
+      }).catch(function () {
+        showForm('login', '暂时没能获取游客身份，登录或注册后即可正常游玩。');
+      });
     });
   }
-
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', injectPanel);
   } else {

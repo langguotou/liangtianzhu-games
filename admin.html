@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>管理后台 · 梁天注游戏合集</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#0b1017;--panel:#111823;--panel2:#161f2d;--line:#243044;
+    --text:#e8eef8;--muted:#8b9ab0;--accent:#4f8cff;--accent-soft:#1b2a46;
+    --danger:#e5484d;--ok:#3fb950;--warn:#d29922;
+    --r:10px;--mono:ui-monospace,SFMono-Regular,"Cascadia Code",Consolas,monospace;
+  }
+  body{
+    background:var(--bg);color:var(--text);min-height:100vh;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Roboto,sans-serif;
+    font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;
+  }
+  .hidden{display:none!important}
+  button{font-family:inherit;font-size:13px;cursor:pointer;border:none;background:none;color:inherit}
+  input{font-family:inherit;font-size:13px;color:var(--text);background:var(--panel2);
+    border:1px solid var(--line);border-radius:8px;padding:8px 10px;outline:none;width:100%}
+  input:focus{border-color:var(--accent)}
+
+  .btn{padding:7px 14px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);
+    color:var(--text);transition:background .15s,border-color .15s;white-space:nowrap}
+  .btn:hover{background:#1d2637;border-color:#33415c}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:#6b9dff}
+  .btn.danger{color:var(--danger);border-color:#3a2229}
+  .btn.danger:hover{background:#2a161a;border-color:#5c2b33}
+  .btn.tiny{padding:4px 9px;font-size:12px;border-radius:6px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+
+  /* 登录 */
+  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .login-card{width:100%;max-width:360px;background:var(--panel);border:1px solid var(--line);
+    border-radius:16px;padding:32px 28px}
+  .login-card h1{font-size:18px;font-weight:600;margin-bottom:6px}
+  .login-card p{color:var(--muted);font-size:13px;margin-bottom:22px}
+  .login-card .err{color:var(--danger);font-size:12px;margin-top:10px;min-height:18px}
+  .login-card .btn{width:100%;justify-content:center;padding:10px;margin-top:6px}
+
+  /* 主体 */
+  .top{display:flex;align-items:center;gap:14px;padding:14px 24px;border-bottom:1px solid var(--line);
+    background:var(--panel);position:sticky;top:0;z-index:20}
+  .top .brand{font-weight:600;font-size:15px}
+  .top .brand span{color:var(--muted);font-weight:400;font-size:13px;margin-left:8px}
+  .top .spacer{flex:1}
+  .top .who{color:var(--muted);font-size:12px}
+
+  .wrap{padding:20px 24px 60px;max-width:1440px;margin:0 auto}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+  .stat .k{color:var(--muted);font-size:12px;margin-bottom:6px}
+  .stat .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+  .stat .s{color:var(--muted);font-size:11px;margin-top:2px}
+
+  .cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .panel-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .panel-head h2{font-size:13px;font-weight:600;white-space:nowrap}
+  .panel-head .count{color:var(--muted);font-size:12px}
+  .panel-body{padding:12px 14px}
+
+  .toolbar{display:flex;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .toolbar input{flex:1}
+  .toolbar select{background:var(--panel2);border:1px solid var(--line);color:var(--text);
+    border-radius:8px;padding:8px;font-size:12px;outline:none}
+
+  table{width:100%;border-collapse:collapse}
+  th{color:var(--muted);font-weight:400;font-size:11px;text-align:left;padding:8px 10px;
+    border-bottom:1px solid var(--line);white-space:nowrap;background:#0e141d}
+  td{padding:9px 10px;border-bottom:1px solid #1a2332;font-size:13px;vertical-align:middle}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:#141c29}
+  tbody tr.on{background:var(--accent-soft)}
+  td.num{font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:12px}
+  .tag{display:inline-block;padding:1px 7px;border-radius:5px;font-size:11px;
+    background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+  .empty{padding:36px 14px;text-align:center;color:var(--muted);font-size:13px}
+
+  .pager{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}
+  .pager .info{color:var(--muted);font-size:12px;flex:1}
+
+  .detail .field{margin-bottom:12px}
+  .detail label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
+  .rows{display:flex;gap:8px}
+  .kv{display:flex;justify-content:space-between;padding:6px 0;font-size:12px;border-bottom:1px dashed #1c2637}
+  .kv:last-child{border-bottom:none}
+  .kv .k{color:var(--muted)}
+  .kv .v{font-family:var(--mono);font-size:12px}
+  .section-title{font-size:11px;color:var(--muted);margin:16px 0 8px;letter-spacing:.04em}
+  .section-title:first-child{margin-top:0}
+  .danger-zone{border:1px solid #3a2229;border-radius:8px;padding:10px 12px;background:#170f12}
+  .danger-zone p{font-size:12px;color:var(--muted);margin-bottom:9px}
+
+  /* toast + modal */
+  #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
+    opacity:0;transition:.25s;pointer-events:none;z-index:99}
+  #toast{background:#1b2536;border:1px solid var(--line);padding:10px 18px;border-radius:24px;
+    font-size:13px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #toast.err{border-color:#5c2b33;color:#ffb3b6}
+
+  .mask{position:fixed;inset:0;background:rgba(4,7,12,.72);display:flex;align-items:center;
+    justify-content:center;padding:24px;z-index:100}
+  .modal{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--line);
+    border-radius:14px;padding:22px}
+  .modal h3{font-size:15px;font-weight:600;margin-bottom:8px}
+  .modal p{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+  .modal .btn.danger.solid{background:var(--danger);color:#fff;border-color:var(--danger)}
+
+  @media (max-width:960px){
+    .cols{grid-template-columns:1fr}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .wrap{padding:16px 14px 50px}
+    .top{padding:12px 14px}
+  }
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login-wrap">
+  <div class="login-card">
+    <h1>管理后台</h1>
+    <p>梁天注游戏合集 · 仅限站长使用</p>
+    <input id="pw" type="password" placeholder="管理密码" autocomplete="current-password">
+    <button class="btn primary" id="loginBtn">进入</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+</div>
+
+<div id="appView" class="hidden">
+  <div class="top">
+    <div class="brand">管理后台<span>梁天注游戏合集</span></div>
+    <div class="spacer"></div>
+    <div class="who" id="who">已登录</div>
+    <button class="btn tiny" id="logoutBtn">退出</button>
+  </div>
+
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><div class="k">注册玩家</div><div class="v" id="sUsers">—</div><div class="s" id="sUsersToday">今日新增 —</div></div>
+      <div class="stat"><div class="k">游玩局数</div><div class="v" id="sScores">—</div><div class="s" id="sPlayersToday">今日活跃 —</div></div>
+      <div class="stat"><div class="k">分数总和</div><div class="v" id="sTotal">—</div><div class="s">全部记录累加</div></div>
+      <div class="stat"><div class="k">分游戏</div><div class="v" style="font-size:13px;line-height:1.7" id="sGames">—</div></div>
+    </div>
+
+    <div class="cols">
+      <div class="panel">
+        <div class="toolbar">
+          <input id="q" placeholder="搜索用户名 / 显示名">
+          <select id="sort">
+            <option value="new">最新注册</option>
+            <option value="score">总分高→低</option>
+            <option value="active">最近登录</option>
+            <option value="old">最早注册</option>
+          </select>
+        </div>
+        <div id="userListWrap">
+          <table>
+            <thead><tr>
+              <th>ID</th><th>用户名</th><th>总分</th><th>局数</th><th>最近登录</th>
+            </tr></thead>
+            <tbody id="userRows"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <div class="info" id="pageInfo">—</div>
+          <button class="btn tiny" id="prevPage">上一页</button>
+          <button class="btn tiny" id="nextPage">下一页</button>
+        </div>
+      </div>
+
+      <div class="panel detail" id="detailPanel">
+        <div class="panel-head"><h2>玩家详情</h2><div class="count" id="detailHint">从左侧选择一名玩家</div></div>
+        <div class="panel-body" id="detailBody">
+          <div class="empty">点击左侧任意一行查看并管理该玩家</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="mask" class="mask hidden">
+  <div class="modal">
+    <h3 id="mTitle">确认</h3>
+    <p id="mDesc"></p>
+    <input id="mInput" class="hidden" autocomplete="off">
+    <div class="acts">
+      <button class="btn" id="mCancel">取消</button>
+      <button class="btn primary" id="mOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var el = function (tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  };
+
+  var token = sessionStorage.getItem('adminToken') || '';
+  var state = { page: 1, q: '', sort: 'new', total: 0, limit: 50, users: [], current: null };
+
+  /* ---------- 基础 ---------- */
+
+  function toast(msg, isErr) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.className = isErr ? 'show err' : 'show';
+    clearTimeout(t._timer);
+    t._timer = setTimeout(function () { t.className = ''; }, 2600);
+  }
+
+  function logout() {
+    token = '';
+    sessionStorage.removeItem('adminToken');
+    $('#appView').classList.add('hidden');
+    $('#loginView').classList.remove('hidden');
+  }
+
+  function api(path, opts) {
+    opts = opts || {};
+    var headers = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    return fetch('/api/admin' + path, {
+      method: opts.method || 'GET',
+      headers: headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (res.status === 401 || res.status === 403) {
+          logout();
+          throw new Error('登录已过期，请重新进入');
+        }
+        if (!res.ok) throw new Error(data.error || ('请求失败 ' + res.status));
+        return data;
+      });
+    });
+  }
+
+  function fmtTime(s) {
+    if (!s) return '—';
+    var d = new Date(String(s).replace(' ', 'T') + 'Z');
+    if (isNaN(d.getTime())) return String(s);
+    var p = function (n) { return String(n).padStart(2, '0'); };
+    return (d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function num(n) {
+    return Number(n || 0).toLocaleString('zh-CN');
+  }
+
+  /* ---------- 通用弹窗 ---------- */
+  var modalResolve = null;
+  function ask(opt) {
+    $('#mTitle').textContent = opt.title || '确认';
+    $('#mDesc').textContent = opt.desc || '';
+    var input = $('#mInput');
+    if (opt.input) {
+      input.classList.remove('hidden');
+      input.value = opt.value || '';
+      input.placeholder = opt.placeholder || '';
+      input.type = opt.type || 'text';
+    } else {
+      input.classList.add('hidden');
+    }
+    var ok = $('#mOk');
+    ok.textContent = opt.okText || '确定';
+    ok.className = 'btn ' + (opt.danger ? 'danger solid' : 'primary');
+    $('#mask').classList.remove('hidden');
+    if (opt.input) setTimeout(function () { input.focus(); input.select(); }, 30);
+    else setTimeout(function () { ok.focus(); }, 30);
+
+    return new Promise(function (resolve) {
+      modalResolve = function (val) {
+        $('#mask').classList.add('hidden');
+        modalResolve = null;
+        resolve(val);
+      };
+    });
+  }
+
+  $('#mCancel').onclick = function () { if (modalResolve) modalResolve(null); };
+  $('#mOk').onclick = function () {
+    if (!modalResolve) return;
+    var input = $('#mInput');
+    if (input.classList.contains('hidden')) modalResolve(true);
+    else modalResolve(input.value);
+  };
+  $('#mInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') $('#mOk').click();
+    if (e.key === 'Escape') $('#mCancel').click();
+  });
+  $('#mask').addEventListener('click', function (e) {
+    if (e.target === this && modalResolve) modalResolve(null);
+  });
+
+  /* ---------- 登录 ---------- */
+  function doLogin() {
+    var pw = $('#pw').value;
+    var err = $('#loginErr');
+    err.textContent = '';
+    if (!pw) { err.textContent = '请输入管理密码'; return; }
+    var btn = $('#loginBtn');
+    btn.disabled = true;
+    btn.textContent = '验证中…';
+    fetch('/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pw })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (d) {
+        if (!res.ok) throw new Error(d.error || '登录失败');
+        return d;
+      });
+    }).then(function (d) {
+      token = d.token;
+      sessionStorage.setItem('adminToken', token);
+      $('#pw').value = '';
+      enterApp();
+    }).catch(function (e) {
+      err.textContent = e.message;
+    }).finally(function () {
+      btn.disabled = false;
+      btn.textContent = '进入';
+    });
+  }
+
+  $('#loginBtn').onclick = doLogin;
+  $('#pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
+  $('#logoutBtn').onclick = function () { logout(); $('#pw').focus(); };
+
+  /* ---------- 概览 ---------- */
+  function loadOverview() {
+    api('/overview').then(function (d) {
+      $('#sUsers').textContent = num(d.users);
+      $('#sUsersToday').textContent = '今日新增 ' + num(d.usersToday) + ' · 游客 ' + num(d.guests || 0);
+      $('#sScores').textContent = num(d.scores);
+      $('#sPlayersToday').textContent = '今日活跃 ' + num(d.playersToday);
+      $('#sTotal').textContent = num(d.totalScore);
+      var box = $('#sGames');
+      box.innerHTML = '';
+      if (!d.games.length) {
+        box.textContent = '暂无记录';
+      } else {
+        d.games.slice(0, 4).forEach(function (g) {
+          var row = el('div');
+          row.style.cssText = 'display:flex;justify-content:space-between;gap:8px';
+          row.appendChild(el('span', null, g.gameKey));
+          row.appendChild(el('span', null, num(g.plays) + ' 局'));
+          box.appendChild(row);
+        });
+      }
+    }).catch(function (e) { toast(e.message, true); });
+  }
+
+  /* ---------- 用户列表 ---------- */
+  function loadUsers() {
+    var qs = '?page=' + state.page + '&limit=' + state.limit + '&sort=' + state.sort +
+      (state.q ? '&q=' + encodeURIComponent(state.q) : '');
+    api('/users' + qs).then(function (d) {
+      state.users = d.users;
+      state.total = d.total;
+      renderUsers();
+    }).catch(function (e) { toast(e.message, true); });
+  }
+
+  function renderUsers() {
+    var tbody = $('#userRows');
+    tbody.innerHTML = '';
+    if (!state.users.length) {
+      var tr = el('tr');
+      var td = el('td', 'empty', state.q ? '没有匹配的玩家' : '还没有玩家注册');
+      td.colSpan = 5;
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    }
+    state.users.forEach(function (u) {
+      var tr = el('tr');
+      if (state.current && state.current.id === u.id) tr.className = 'on';
+      tr.appendChild(el('td', 'num', '#' + u.id));
+      var nameTd = el('td');
+      if (u.isGuest) {
+        nameTd.appendChild(el('div', null, u.displayName || ('游客' + u.guestNo)));
+        nameTd.appendChild(el('div', 'tag', '游客 #' + (u.guestNo || u.id)));
+      } else {
+        nameTd.appendChild(el('div', null, u.username));
+        if (u.displayName && u.displayName !== u.username) {
+          nameTd.appendChild(el('div', 'tag', u.displayName));
+        }
+      }
+      tr.appendChild(nameTd);
+      tr.appendChild(el('td', 'num', num(u.totalScore)));
+      tr.appendChild(el('td', 'num', num(u.gamesPlayed)));
+      tr.appendChild(el('td', 'num', fmtTime(u.lastLoginAt)));
+      tr.onclick = function () { selectUser(u.id); };
+      tbody.appendChild(tr);
+    });
+
+    var pages = Math.max(1, Math.ceil(state.total / state.limit));
+    $('#pageInfo').textContent = '共 ' + state.total + ' 名玩家 · 第 ' + state.page + '/' + pages + ' 页';
+    $('#prevPage').disabled = state.page <= 1;
+    $('#nextPage').disabled = state.page >= pages;
+  }
+
+  $('#prevPage').onclick = function () {
+    if (state.page > 1) { state.page--; loadUsers(); }
+  };
+  $('#nextPage').onclick = function () {
+    var pages = Math.max(1, Math.ceil(state.total / state.limit));
+    if (state.page < pages) { state.page++; loadUsers(); }
+  };
+
+  var qTimer = null;
+  $('#q').addEventListener('input', function () {
+    var v = this.value;
+    clearTimeout(qTimer);
+    qTimer = setTimeout(function () {
+      state.q = v.trim();
+      state.page = 1;
+      loadUsers();
+    }, 320);
+  });
+  $('#sort').onchange = function () {
+    state.sort = this.value;
+    state.page = 1;
+    loadUsers();
+  };
+
+  /* ---------- 详情 ---------- */
+  function selectUser(id) {
+    api('/users/' + id).then(function (d) {
+      state.current = d.user;
+      renderDetail(d);
+      renderUsers();
+    }).catch(function (e) { toast(e.message, true); });
+  }
+
+  function renderDetail(d) {
+    var u = d.user;
+    $('#detailHint').textContent = '#' + u.id + ' · ' + u.username;
+    var body = $('#detailBody');
+    body.innerHTML = '';
+
+    body.appendChild(el('div', 'section-title', '账号信息'));
+    [
+      ['用户名', u.username],
+      ['身份', u.isGuest ? ('游客 #' + (u.guestNo || u.id) + '（未注册）') : '正式账号'],
+      ['显示名', u.displayName || '—'],
+      ['注册时间', fmtTime(u.createdAt)],
+      ['最近登录', fmtTime(u.lastLoginAt)],
+      ['总分 / 局数', num(u.totalScore) + ' / ' + num(u.gamesPlayed)]
+    ].forEach(function (pair) {
+      var row = el('div', 'kv');
+      row.appendChild(el('span', 'k', pair[0]));
+      row.appendChild(el('span', 'v', pair[1]));
+      body.appendChild(row);
+    });
+
+    body.appendChild(el('div', 'section-title', '编辑'));
+    var f1 = el('div', 'field');
+    f1.appendChild(el('label', null, '显示名（游戏内看到的名字）'));
+    var r1 = el('div', 'rows');
+    var nameInput = el('input');
+    nameInput.value = u.displayName || '';
+    nameInput.maxLength = 20;
+    var saveName = el('button', 'btn tiny', '保存');
+    saveName.onclick = function () {
+      var v = nameInput.value.trim();
+      if (!v) return toast('显示名不能为空', true);
+      saveName.disabled = true;
+      api('/users/' + u.id, { method: 'PATCH', body: { displayName: v } })
+        .then(function () { toast('显示名已更新'); selectUser(u.id); })
+        .catch(function (e) { toast(e.message, true); })
+        .finally(function () { saveName.disabled = false; });
+    };
+    r1.appendChild(nameInput);
+    r1.appendChild(saveName);
+    f1.appendChild(r1);
+    body.appendChild(f1);
+
+    var f2 = el('div', 'field');
+    f2.appendChild(el('label', null, '重置密码（至少 6 位）'));
+    var r2 = el('div', 'rows');
+    var pwInput = el('input');
+    pwInput.type = 'text';
+    pwInput.placeholder = '新密码';
+    var savePw = el('button', 'btn tiny', '重置');
+    savePw.onclick = function () {
+      var v = pwInput.value;
+      if (v.length < 6) return toast('密码至少 6 位', true);
+      savePw.disabled = true;
+      api('/users/' + u.id, { method: 'PATCH', body: { password: v } })
+        .then(function () { pwInput.value = ''; toast('密码已重置'); })
+        .catch(function (e) { toast(e.message, true); })
+        .finally(function () { savePw.disabled = false; });
+    };
+    r2.appendChild(pwInput);
+    r2.appendChild(savePw);
+    f2.appendChild(r2);
+    body.appendChild(f2);
+
+    /* 分数记录 */
+    body.appendChild(el('div', 'section-title', '分数记录 · ' + d.scores.length + ' 条'));
+    if (!d.scores.length) {
+      body.appendChild(el('div', 'empty', '暂无分数记录'));
+    } else {
+      var table = el('table');
+      var thead = el('thead');
+      var hr = el('tr');
+      ['ID', '游戏', '分数', '关卡', '时间', ''].forEach(function (h) { hr.appendChild(el('th', null, h)); });
+      thead.appendChild(hr);
+      table.appendChild(thead);
+      var tbody = el('tbody');
+      d.scores.forEach(function (s) {
+        var tr = el('tr');
+        tr.appendChild(el('td', 'num', '#' + s.id));
+        tr.appendChild(el('td', null, s.game_key));
+        tr.appendChild(el('td', 'num', num(s.score)));
+        tr.appendChild(el('td', 'num', s.level));
+        tr.appendChild(el('td', 'num', fmtTime(s.created_at)));
+        var act = el('td');
+        act.style.whiteSpace = 'nowrap';
+
+        var edit = el('button', 'btn tiny', '改');
+        edit.onclick = function (e) {
+          e.stopPropagation();
+          ask({ title: '修改分数', desc: '记录 #' + s.id + ' · ' + s.game_key, input: true, value: s.score, type: 'number', okText: '保存' })
+            .then(function (val) {
+              if (val === null) return;
+              var n = Number(val);
+              if (!isFinite(n) || n < 0) return toast('请输入非负数字', true);
+              return api('/scores/' + s.id, { method: 'PATCH', body: { score: n } })
+                .then(function () { toast('已修改'); selectUser(u.id); loadOverview(); });
+            })
+            .catch(function (err) { toast(err.message, true); });
+        };
+
+        var del = el('button', 'btn tiny danger', '删');
+        del.style.marginLeft = '5px';
+        del.onclick = function (e) {
+          e.stopPropagation();
+          ask({ title: '删除这条记录？', desc: s.game_key + ' · ' + s.score + ' 分，删除后不可恢复', danger: true, okText: '删除' })
+            .then(function (ok) {
+              if (!ok) return;
+              return api('/scores/' + s.id, { method: 'DELETE' })
+                .then(function () { toast('已删除'); selectUser(u.id); loadOverview(); loadUsers(); });
+            })
+            .catch(function (err) { toast(err.message, true); });
+        };
+
+        act.appendChild(edit);
+        act.appendChild(del);
+        tr.appendChild(act);
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      body.appendChild(table);
+    }
+
+    /* 进度 */
+    if (d.progress.length) {
+      body.appendChild(el('div', 'section-title', '进度存档'));
+      d.progress.forEach(function (p) {
+        var row = el('div', 'kv');
+        var left = el('span', 'k', p.game_key);
+        var right = el('span', 'v', '最高 ' + p.highest_level + ' 关 · ' + num(p.best_score) + ' 分');
+        var reset = el('button', 'btn tiny danger', '重置');
+        reset.style.marginLeft = '8px';
+        reset.onclick = function () {
+          ask({ title: '重置这条进度？', desc: p.game_key + ' 的解锁关卡和最好成绩会被清零', danger: true, okText: '重置' })
+            .then(function (ok) {
+              if (!ok) return;
+              return api('/progress/' + u.id + '/' + encodeURIComponent(p.game_key), { method: 'DELETE' })
+                .then(function () { toast('已重置'); selectUser(u.id); });
+            })
+            .catch(function (err) { toast(err.message, true); });
+        };
+        row.appendChild(left);
+        var rbox = el('span');
+        rbox.appendChild(right);
+        rbox.appendChild(reset);
+        row.appendChild(rbox);
+        body.appendChild(row);
+      });
+    }
+
+    /* 危险区 */
+    body.appendChild(el('div', 'section-title', '危险操作'));
+    var dz = el('div', 'danger-zone');
+
+    var p1 = el('p', null, '清空该玩家的全部分数记录，账号保留。');
+    var b1 = el('button', 'btn tiny danger', '清空分数');
+    b1.onclick = function () {
+      ask({ title: '清空全部分数？', desc: u.username + ' 的 ' + d.scores.length + ' 条记录会被删除，账号不受影响', danger: true, okText: '清空' })
+        .then(function (ok) {
+          if (!ok) return;
+          return api('/scores?userId=' + u.id, { method: 'DELETE' })
+            .then(function () { toast('分数已清空'); selectUser(u.id); loadOverview(); loadUsers(); });
+        })
+        .catch(function (err) { toast(err.message, true); });
+    };
+    dz.appendChild(p1);
+    dz.appendChild(b1);
+
+    var p2 = el('p', null, '删除账号会连同分数和进度一起移除，不可恢复。');
+    p2.style.marginTop = '12px';
+    var b2 = el('button', 'btn tiny danger', '删除玩家');
+    b2.onclick = function () {
+      ask({ title: '删除玩家 ' + u.username + '？', desc: '账号、全部分数、进度都会被永久删除', danger: true, okText: '永久删除' })
+        .then(function (ok) {
+          if (!ok) return;
+          return api('/users/' + u.id, { method: 'DELETE' })
+            .then(function () {
+              toast('已删除');
+              state.current = null;
+              $('#detailBody').innerHTML = '';
+              $('#detailBody').appendChild(el('div', 'empty', '点击左侧任意一行查看并管理该玩家'));
+              $('#detailHint').textContent = '从左侧选择一名玩家';
+              loadUsers(); loadOverview();
+            });
+        })
+        .catch(function (err) { toast(err.message, true); });
+    };
+    dz.appendChild(p2);
+    dz.appendChild(b2);
+
+    body.appendChild(dz);
+  }
+
+  /* ---------- 启动 ---------- */
+  function enterApp() {
+    $('#loginView').classList.add('hidden');
+    $('#appView').classList.remove('hidden');
+    loadOverview();
+    loadUsers();
+  }
+
+  if (token) {
+    api('/overview').then(enterApp).catch(function () {
+      logout();
+    });
+  } else {
+    $('#loginView').classList.remove('hidden');
+  }
+})();
+</script>
+</body>
+</html>
