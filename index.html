@@ -281,6 +281,75 @@
     #admin-link{font-size:10px;padding:5px 9px;}
     #music-btn{width:38px;height:38px;}
   }
+
+  /* ---------- side nav ---------- */
+  #nav-btn{
+    position:fixed;z-index:60;
+    left:max(14px,env(safe-area-inset-left));
+    top:calc(max(14px,env(safe-area-inset-top)) + 30px);
+    display:flex;align-items:center;gap:6px;height:28px;padding:0 12px;
+    border-radius:999px;border:1px solid rgba(255,255,255,.13);
+    background:rgba(12,18,32,.74);color:#93a7cc;cursor:pointer;font-family:inherit;
+    font-size:11px;font-weight:700;letter-spacing:.09em;line-height:1;
+    -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
+    transition:color .18s ease,border-color .18s ease,background .18s ease;
+  }
+  #nav-btn:hover{color:#fff;border-color:rgba(255,190,80,.5);background:rgba(20,28,46,.9);}
+  #nav-btn svg{width:13px;height:13px;display:block;}
+
+  #nav-mask{position:fixed;inset:0;z-index:89;background:rgba(2,4,8,.5);
+    opacity:0;pointer-events:none;transition:opacity .28s ease;}
+  #nav-mask.show{opacity:1;pointer-events:auto;}
+
+  #nav-drawer{
+    position:fixed;z-index:90;left:0;top:0;bottom:0;width:min(272px,80vw);
+    display:flex;flex-direction:column;
+    background:rgba(10,15,27,.94);
+    -webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1);
+    border-right:1px solid rgba(255,255,255,.1);
+    box-shadow:24px 0 60px -30px rgba(0,0,0,.95);
+    transform:translateX(-102%);
+    transition:transform .28s cubic-bezier(.4,0,.2,1);
+    padding:max(18px,env(safe-area-inset-top)) 0 18px;
+  }
+  #nav-drawer.show{transform:none;}
+  @media (prefers-reduced-motion:reduce){
+    #nav-drawer{transition:none;}
+    #nav-mask{transition:none;}
+  }
+  .nav-hd{display:flex;align-items:center;padding:0 16px 12px;border-bottom:1px solid rgba(255,255,255,.08);}
+  .nav-hd b{font-size:13px;font-weight:800;letter-spacing:.16em;color:#f2f6ff;}
+  .nav-hd span{margin-left:8px;font-size:11px;color:#7f93b8;}
+  .nav-hd button{margin-left:auto;width:26px;height:26px;border-radius:50%;border:none;
+    background:rgba(255,255,255,.07);color:#a8badd;font-size:16px;line-height:1;
+    cursor:pointer;font-family:inherit;}
+  .nav-hd button:hover{background:rgba(255,255,255,.15);color:#fff;}
+  #nav-list{flex:1;overflow-y:auto;padding:8px 0;}
+  .nav-item{
+    display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+    padding:11px 16px;border:none;background:none;color:#dbe6ff;
+    font-family:inherit;font-size:13px;cursor:pointer;
+    border-left:2px solid transparent;
+    transition:background .16s ease,border-color .16s ease;
+  }
+  .nav-item:hover{background:rgba(255,255,255,.06);border-left-color:rgba(255,190,80,.65);}
+  .nav-item:active{background:rgba(255,255,255,.1);}
+  .nav-idx{width:18px;flex:0 0 auto;font-size:11px;color:#6f83a8;font-variant-numeric:tabular-nums;}
+  .nav-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .nav-tag{flex:0 0 auto;font-size:10px;padding:1px 6px;border-radius:5px;
+    background:rgba(255,255,255,.07);color:#8fa3c8;letter-spacing:.04em;}
+  .nav-foot{padding:12px 16px 0;border-top:1px solid rgba(255,255,255,.08);
+    font-size:11px;color:#6f83a8;}
+  .nav-foot a{color:#8ca8e0;text-decoration:none;}
+  .nav-foot a:hover{text-decoration:underline;}
+
+  @keyframes flashCard{
+    0%,100%{box-shadow:0 18px 40px -18px rgba(0,0,0,.9),0 0 0 0 rgba(255,190,80,0),
+      inset 0 1px 0 rgba(255,255,255,.08);}
+    35%{box-shadow:0 18px 40px -18px rgba(0,0,0,.9),0 0 0 3px rgba(255,190,80,.72),
+      inset 0 1px 0 rgba(255,255,255,.12);}
+  }
+  .card.flash{animation:flashCard 1.3s ease;}
 </style>
 </head>
 <body>
@@ -296,6 +365,14 @@
 
 <a id="admin-link" href="/admin" target="_blank" rel="noopener" title="进入管理后台">管理</a>
 
+<button id="nav-btn" type="button" aria-label="打开页面导航" aria-expanded="false" aria-controls="nav-drawer">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+       stroke-linecap="round" aria-hidden="true">
+    <path d="M4 7h16M4 12h16M4 17h16"/>
+  </svg>
+  导航
+</button>
+
 <button id="music-btn" type="button" aria-label="背景音乐" aria-pressed="false" title="背景音乐">
   <span class="pulse"></span>
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -306,6 +383,16 @@
   </svg>
 </button>
 <audio id="bgm" src="/assets/music.mp3" loop preload="none"></audio>
+
+<div id="nav-mask"></div>
+<aside id="nav-drawer" aria-hidden="true" aria-label="页面导航">
+  <div class="nav-hd">
+    <b>导航</b><span id="nav-count"></span>
+    <button id="nav-close" type="button" aria-label="关闭导航">&#215;</button>
+  </div>
+  <div id="nav-list"></div>
+  <div class="nav-foot"><a href="/admin" target="_blank" rel="noopener">管理后台</a> · 梁天注の神秘网站</div>
+</aside>
 
 <div id="home">
   <div class="brand">
@@ -569,6 +656,95 @@
     playMusic();
     syncMusic();
   }
+})();
+
+/* ---------- 侧边栏导航 ---------- */
+(function () {
+  var btn = document.getElementById('nav-btn');
+  var drawer = document.getElementById('nav-drawer');
+  var mask = document.getElementById('nav-mask');
+  var list = document.getElementById('nav-list');
+  var closeBtn = document.getElementById('nav-close');
+  if (!btn || !drawer || !mask || !list) return;
+
+  var cards = document.querySelectorAll('#home .card');
+  var countEl = document.getElementById('nav-count');
+  if (countEl) countEl.textContent = '共 ' + cards.length + ' 个';
+
+  function openNav() {
+    drawer.className = 'show';
+    mask.className = 'show';
+    drawer.setAttribute('aria-hidden', 'false');
+    btn.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeNav() {
+    drawer.className = '';
+    mask.className = '';
+    drawer.setAttribute('aria-hidden', 'true');
+    btn.setAttribute('aria-expanded', 'false');
+  }
+
+  function jumpTo(card) {
+    setTimeout(function () {
+      var home = document.getElementById('home');
+      if (home) {
+        var target = card.offsetTop - (home.clientHeight - card.offsetHeight) / 2;
+        var max = home.scrollHeight - home.clientHeight;
+        if (target > max) target = max;
+        if (target < 0) target = 0;
+        try { home.scrollTo({ top: target, behavior: 'smooth' }); }
+        catch (e) { home.scrollTop = target; }
+        setTimeout(function () {
+          if (Math.abs(home.scrollTop - target) > 4) home.scrollTop = target;
+        }, 420);
+      }
+      card.classList.remove('flash');
+      void card.offsetWidth;
+      card.classList.add('flash');
+      setTimeout(function () { card.classList.remove('flash'); }, 1400);
+    }, 220);
+  }
+
+  Array.prototype.forEach.call(cards, function (card, i) {
+    var nameEl = card.querySelector('.name');
+    var label = nameEl ? nameEl.textContent : ('页面 ' + (i + 1));
+    var isExt = card.hasAttribute('data-url');
+
+    var item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'nav-item';
+
+    var idx = document.createElement('span');
+    idx.className = 'nav-idx';
+    idx.textContent = (i < 9 ? '0' : '') + (i + 1);
+
+    var nm = document.createElement('span');
+    nm.className = 'nav-name';
+    nm.textContent = label;
+
+    var tag = document.createElement('span');
+    tag.className = 'nav-tag';
+    tag.textContent = isExt ? '网页' : '游戏';
+
+    item.appendChild(idx);
+    item.appendChild(nm);
+    item.appendChild(tag);
+    item.addEventListener('click', function () { closeNav(); jumpTo(card); });
+    list.appendChild(item);
+  });
+
+  btn.addEventListener('click', function (ev) {
+    ev.stopPropagation();
+    if (drawer.className.indexOf('show') >= 0) closeNav(); else openNav();
+  });
+  closeBtn.addEventListener('click', closeNav);
+  mask.addEventListener('click', closeNav);
+  document.addEventListener('keydown', function (ev) {
+    if ((ev.key === 'Escape' || ev.key === 'Esc') && drawer.className.indexOf('show') >= 0) {
+      closeNav();
+    }
+  });
 })();
 </script>
 <script>
