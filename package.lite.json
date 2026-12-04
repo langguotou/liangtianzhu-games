@@ -1,0 +1,18 @@
+{
+  "name": "liangtianzhu-games-api-lite",
+  "version": "1.0.0",
+  "description": "Backend with SQLite instead of MongoDB",
+  "main": "src/server-lite.js",
+  "scripts": {
+    "start": "node src/server-lite.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "sqlite3": "^5.1.0",
+    "better-sqlite3": "^9.0.0",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "cors": "^2.8.5",
+    "helmet": "^7.0.0"
+  }
+}
