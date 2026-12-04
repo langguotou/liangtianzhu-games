@@ -231,5 +231,171 @@
   if (start && GAMES[start]) launch(start);
 })();
 </script>
+<script>
+/* ---------- API 客户端与登录界面 ---------- */
+(function () {
+  var token = localStorage.getItem('token') || null;
+  var currentUser = null;
+
+  var api = {
+    request: function (method, path, data) {
+      var opts = { method: method, headers: { 'Content-Type': 'application/json' } };
+      if (token) opts.headers.Authorization = 'Bearer ' + token;
+      if (data) opts.body = JSON.stringify(data);
+      return fetch('/api' + path, opts).then(function (res) {
+        if (!res.ok) {
+          return res.json().then(function (err) { return Promise.reject(err); });
+        }
+        return res.json();
+      });
+    },
+    register: function (u, p) { return api.request('POST', '/auth/register', { username: u, password: p }); },
+    login: function (u, p) {
+      return api.request('POST', '/auth/login', { username: u, password: p }).then(function (res) {
+        token = res.token;
+        localStorage.setItem('token', token);
+        return res;
+      });
+    },
+    getMe: function () {
+      if (!token) return Promise.resolve(null);
+      return api.request('GET', '/auth/me')
+        .then(function (res) { currentUser = res.user; return res.user; })
+        .catch(function () { localStorage.removeItem('token'); token = null; return null; });
+    },
+    logout: function () {
+      token = null;
+      currentUser = null;
+      localStorage.removeItem('token');
+      location.reload();
+    },
+    submitScore: function (gameKey, score, level, metadata) {
+      return api.request('POST', '/scores', {
+        gameKey: gameKey, score: score, level: level || 1, metadata: metadata || {}
+      });
+    },
+    leaderboard: function (gameKey, limit) {
+      return api.request('GET', '/scores/leaderboard/' + encodeURIComponent(gameKey) + '?limit=' + (limit || 20));
+    },
+    saveProgress: function (gameKey, data) {
+      return api.request('PUT', '/progress/' + encodeURIComponent(gameKey), data);
+    },
+    loadProgress: function (gameKey) {
+      return api.request('GET', '/progress/' + encodeURIComponent(gameKey))
+        .then(function (res) { return res.progress; });
+    }
+  };
+
+  window.GameAPI = api;
+
+  function el(id) { return document.getElementById(id); }
+
+  function injectPanel() {
+    var brand = document.querySelector('.brand');
+    if (!brand || el('auth-panel')) return;
+
+    var box = document.createElement('div');
+    box.id = 'auth-panel';
+    box.style.cssText = 'margin-top:16px;padding:12px 18px;border:1px solid rgba(255,255,255,.12);' +
+      'border-radius:12px;background:rgba(18,25,44,.55);text-align:center;max-width:420px;font-size:13px;';
+    box.innerHTML =
+      '<div id="auth-status" style="color:#a0b4dc;">加载中…</div>' +
+      '<div id="auth-form" style="display:none;margin-top:8px;">' +
+        '<div style="display:flex;gap:8px;justify-content:center;">' +
+          '<input id="auth-username" type="text" placeholder="用户名" autocomplete="username" ' +
+            'style="flex:1;min-width:0;padding:8px 12px;border-radius:6px;border:1px solid rgba(255,255,255,.2);' +
+            'background:rgba(30,40,60,.6);color:#fff;font-size:13px;">' +
+          '<input id="auth-password" type="password" placeholder="密码" autocomplete="current-password" ' +
+            'style="flex:1;min-width:0;padding:8px 12px;border-radius:6px;border:1px solid rgba(255,255,255,.2);' +
+            'background:rgba(30,40,60,.6);color:#fff;font-size:13px;">' +
+          '<button id="auth-submit" type="button" ' +
+            'style="padding:8px 14px;border-radius:6px;border:none;background:linear-gradient(180deg,#4a6bc5,#2a48a5);' +
+            'color:#fff;font-weight:600;cursor:pointer;white-space:nowrap;">登录</button>' +
+        '</div>' +
+        '<div style="margin-top:8px;">' +
+          '<button id="auth-toggle" type="button" ' +
+            'style="background:none;border:none;color:#8ca8e0;cursor:pointer;text-decoration:underline;font-size:11px;">' +
+            '新用户注册</button>' +
+        '</div>' +
+      '</div>' +
+      '<div id="auth-user" style="display:none;">' +
+        '<div style="color:#c0d4ff;">你好，<span id="auth-name"></span>！' +
+          '<button id="auth-logout" type="button" ' +
+            'style="margin-left:12px;padding:4px 10px;border:1px solid rgba(255,255,255,.3);border-radius:6px;' +
+            'background:rgba(255,100,100,.15);color:#ff9e9e;font-size:11px;cursor:pointer;">退出</button>' +
+        '</div>' +
+        '<div style="margin-top:6px;color:#93a7cc;font-size:12px;">' +
+          '总分 <span id="auth-total">0</span> · 游玩 <span id="auth-plays">0</span> 次</div>' +
+      '</div>';
+
+    brand.parentNode.insertBefore(box, brand.nextSibling);
+
+    var statusEl = el('auth-status'), formEl = el('auth-form'), userEl = el('auth-user');
+    var isRegister = false;
+
+    function showUser(u) {
+      currentUser = u;
+      el('auth-name').textContent = u.displayName || u.username;
+      el('auth-total').textContent = u.totalScore;
+      el('auth-plays').textContent = u.gamesPlayed;
+      statusEl.style.display = 'none';
+      formEl.style.display = 'none';
+      userEl.style.display = 'block';
+    }
+
+    function showForm(msg) {
+      statusEl.style.display = 'block';
+      statusEl.textContent = msg;
+      formEl.style.display = 'block';
+      userEl.style.display = 'none';
+    }
+
+    el('auth-submit').addEventListener('click', function () {
+      var u = el('auth-username').value.trim();
+      var p = el('auth-password').value;
+      if (!u || !p) { alert('请输入用户名和密码'); return; }
+      var run = isRegister ? api.register(u, p) : api.login(u, p);
+      run.then(function (res) { showUser(res.user); })
+         .catch(function (err) { alert(err.error || '请求失败'); });
+    });
+
+    el('auth-toggle').addEventListener('click', function () {
+      isRegister = !isRegister;
+      el('auth-submit').textContent = isRegister ? '注册' : '登录';
+      el('auth-toggle').textContent = isRegister ? '返回登录' : '新用户注册';
+    });
+
+    el('auth-logout').addEventListener('click', function () { api.logout(); });
+
+    api.getMe().then(function (u) {
+      if (u) showUser(u); else showForm('登录后可保存分数和进度');
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', injectPanel);
+  } else {
+    injectPanel();
+  }
+
+  // 游戏开始时记录时间，供计算时长
+  document.addEventListener('click', function (ev) {
+    var card = ev.target.closest && ev.target.closest('.card');
+    if (card) window._gameStartTime = Date.now();
+  }, true);
+
+  // 游戏结束后调用：window.submitGameScore('a', 分数, 关卡, 附加数据)
+  window.submitGameScore = function (gameKey, score, level, metadata) {
+    if (!currentUser) return Promise.resolve(null);
+    var meta = metadata || {};
+    if (window._gameStartTime) meta.durationMs = Date.now() - window._gameStartTime;
+    return api.submitScore(gameKey, score, level, meta).catch(function (err) {
+      console.error('提交分数失败', err);
+      return null;
+    });
+  };
+})();
+
+</script>
 </body>
 </html>
