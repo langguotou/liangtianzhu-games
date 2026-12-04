@@ -42,8 +42,10 @@
   }
   .card{
     position:relative;display:flex;flex-direction:column;text-align:left;
-    border:1px solid rgba(255,255,255,.13);border-radius:clamp(14px,1.8vw,22px);
-    background:linear-gradient(180deg,rgba(30,41,68,.96),rgba(14,19,33,.98));
+    border:1px solid rgba(255,255,255,.16);border-radius:clamp(14px,1.8vw,22px);
+    background:linear-gradient(180deg,rgba(26,36,60,.58),rgba(10,15,26,.72));
+    -webkit-backdrop-filter:blur(14px) saturate(1.15);
+    backdrop-filter:blur(14px) saturate(1.15);
     box-shadow:0 18px 40px -18px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.08);
     overflow:hidden;cursor:pointer;color:inherit;font-family:inherit;
     transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
@@ -86,9 +88,15 @@
   @supports (color:color-mix(in srgb,red,blue)){#back{opacity:.5;}}
 
   @media (max-width:640px){
-    .grid{grid-template-columns:1fr;width:min(460px,100%);}
-    .thumb{aspect-ratio:16/9;}
-    #home{gap:16px;justify-content:flex-start;padding-top:max(26px,env(safe-area-inset-top));}
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:10px;}
+    #home{gap:16px;padding-top:max(30px,env(safe-area-inset-top));}
+    .meta{padding:8px 9px 10px;gap:3px;}
+    .name{font-size:12.5px;line-height:1.25;}
+    .desc{font-size:10.5px;line-height:1.45;
+      display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+    .play{font-size:10px;padding:4px 9px;letter-spacing:.06em;box-shadow:0 3px 0 #a56100;}
+    .thumb.art svg{width:46%;height:46%;}
+    .art-heart svg{width:44%;height:44%;}
   }
   @media (max-height:620px) and (orientation:landscape){
     #home{justify-content:center;gap:10px;}
@@ -247,7 +255,7 @@
 
   /* ---------- external card art ---------- */
   .thumb.art{display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;
-    background:#0a1020;border-bottom:1px solid rgba(255,255,255,.07);}
+    background:rgba(10,16,32,.55);border-bottom:1px solid rgba(255,255,255,.07);}
   .thumb.art svg{width:34%;height:34%;max-width:118px;display:block;}
   .thumb.art::after{content:'';position:absolute;inset:0;pointer-events:none;
     background:radial-gradient(circle at 50% 46%,rgba(80,120,220,.18),transparent 68%);}
@@ -361,7 +369,7 @@
 
   </div>
 
-  <div class="tip">点击卡片进入游戏 &nbsp;·&nbsp; 右下角可随时 <b>返回合集</b>（电脑按 Esc）&nbsp;·&nbsp; 手机横屏体验更佳 &nbsp;·&nbsp; 音乐点右下角可关</div>
+  <div class="tip">点击卡片进入游戏 &nbsp;·&nbsp; 右下角可 <b>返回合集</b>（电脑 Esc）&nbsp;·&nbsp; 音符按钮开关音乐</div>
 </div>
 
 <div id="player" aria-hidden="true">
@@ -384,6 +392,22 @@
   var frame  = document.getElementById('frame');
   var back   = document.getElementById('back');
   var extLink = document.getElementById('open-ext');
+  var musicWantPlay = false;
+
+  function pauseMusic() {
+    var a = document.getElementById('bgm');
+    if (a && !a.paused) { musicWantPlay = true; a.pause(); }
+  }
+
+  function resumeMusic() {
+    var a = document.getElementById('bgm');
+    if (a && musicWantPlay) {
+      musicWantPlay = false;
+      var p = a.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+  }
+
   var current = null;
   var cache = {};
 
@@ -411,6 +435,7 @@
     if (!game) return;
     if (extLink) extLink.className = '';
     if (current === key && player.className.indexOf('show') >= 0) return;
+    pauseMusic();
     current = key;
     if (!cache[key]) cache[key] = b64ToText(game.payload);
     home.style.display = 'none';
@@ -430,6 +455,7 @@
   }
 
   function launchExternal(url, label) {
+    pauseMusic();
     current = null;
     if (!cache[url]) cache[url] = true;
     home.style.display = 'none';
@@ -448,6 +474,7 @@
   function close() {
     if (!current && !frame.src) return;
     current = null;
+    resumeMusic();
     if (extLink) extLink.className = '';
     player.className = '';
     player.setAttribute('aria-hidden', 'true');
