@@ -1,15 +1,12 @@
-const Database = require('better-sqlite3');
+const { DatabaseSync } = require('node:sqlite');
 const path = require('path');
 const fs = require('fs');
 
 const dataDir = path.join(__dirname, '..', 'data');
 fs.mkdirSync(dataDir, { recursive: true });
 
-const db = new Database(path.join(dataDir, 'games.db'), {
-  fileMustExist: false
-});
+const db = new DatabaseSync(path.join(dataDir, 'games.db'));
 
-// Initialize tables
 db.exec(`
   CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -48,8 +45,8 @@ db.exec(`
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
   );
 
-  CREATE INDEX idx_scores_game_key ON scores(game_key);
-  CREATE INDEX idx_scores_user ON scores(user_id);
+  CREATE INDEX IF NOT EXISTS idx_scores_game_key ON scores(game_key);
+  CREATE INDEX IF NOT EXISTS idx_scores_user ON scores(user_id);
 `);
 
 module.exports = db;
