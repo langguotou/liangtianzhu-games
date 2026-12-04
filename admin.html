@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>管理后台 · 梁天注游戏合集</title>
+<title>管理后台 · 梁天注の神秘网站</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   :root{
@@ -127,7 +127,7 @@
 <div id="loginView" class="login-wrap">
   <div class="login-card">
     <h1>管理后台</h1>
-    <p>梁天注游戏合集 · 仅限站长使用</p>
+    <p>梁天注の神秘网站 · 仅限站长使用</p>
     <input id="pw" type="password" placeholder="管理密码" autocomplete="current-password">
     <button class="btn primary" id="loginBtn">进入</button>
     <div class="err" id="loginErr"></div>
@@ -136,7 +136,7 @@
 
 <div id="appView" class="hidden">
   <div class="top">
-    <div class="brand">管理后台<span>梁天注游戏合集</span></div>
+    <div class="brand">管理后台<span>梁天注の神秘网站</span></div>
     <div class="spacer"></div>
     <div class="who" id="who">已登录</div>
     <button class="btn tiny" id="logoutBtn">退出</button>
@@ -383,7 +383,7 @@
     tbody.innerHTML = '';
     if (!state.users.length) {
       var tr = el('tr');
-      var td = el('td', 'empty', state.q ? '没有匹配的玩家' : '还没有玩家注册');
+      var td = el('td', 'empty', state.q ? '没有匹配の玩家' : '还没有玩家注册');
       td.colSpan = 5;
       tr.appendChild(td);
       tbody.appendChild(tr);
@@ -472,7 +472,7 @@
 
     body.appendChild(el('div', 'section-title', '编辑'));
     var f1 = el('div', 'field');
-    f1.appendChild(el('label', null, '显示名（游戏内看到的名字）'));
+    f1.appendChild(el('label', null, '显示名（游戏内看到の名字）'));
     var r1 = el('div', 'rows');
     var nameInput = el('input');
     nameInput.value = u.displayName || '';
@@ -581,7 +581,7 @@
         var reset = el('button', 'btn tiny danger', '重置');
         reset.style.marginLeft = '8px';
         reset.onclick = function () {
-          ask({ title: '重置这条进度？', desc: p.game_key + ' 的解锁关卡和最好成绩会被清零', danger: true, okText: '重置' })
+          ask({ title: '重置这条进度？', desc: p.game_key + ' の解锁关卡和最好成绩会被清零', danger: true, okText: '重置' })
             .then(function (ok) {
               if (!ok) return;
               return api('/progress/' + u.id + '/' + encodeURIComponent(p.game_key), { method: 'DELETE' })
@@ -602,10 +602,10 @@
     body.appendChild(el('div', 'section-title', '危险操作'));
     var dz = el('div', 'danger-zone');
 
-    var p1 = el('p', null, '清空该玩家的全部分数记录，账号保留。');
+    var p1 = el('p', null, '清空该玩家の全部分数记录，账号保留。');
     var b1 = el('button', 'btn tiny danger', '清空分数');
     b1.onclick = function () {
-      ask({ title: '清空全部分数？', desc: u.username + ' 的 ' + d.scores.length + ' 条记录会被删除，账号不受影响', danger: true, okText: '清空' })
+      ask({ title: '清空全部分数？', desc: u.username + ' の ' + d.scores.length + ' 条记录会被删除，账号不受影响', danger: true, okText: '清空' })
         .then(function (ok) {
           if (!ok) return;
           return api('/scores?userId=' + u.id, { method: 'DELETE' })
