@@ -24,14 +24,14 @@ function signToken(user) {
   return jwt.sign({ id: user.id }, JWT_SECRET, { expiresIn: '30d' });
 }
 
-function requireAuth(req, res, next) {
+async function requireAuth(req, res, next) {
   const header = req.headers.authorization || '';
   if (!header.startsWith('Bearer ')) {
     return res.status(401).json({ error: '请先登录' });
   }
   try {
     const payload = jwt.verify(header.slice(7), JWT_SECRET);
-    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(payload.id);
+    const user = await db.prepare('SELECT * FROM users WHERE id = ?').get(payload.id);
     if (!user) return res.status(401).json({ error: '用户不存在' });
     req.user = user;
     next();
@@ -67,14 +67,14 @@ app.post('/api/auth/register', async (req, res, next) => {
     if (!password || password.length < 6) {
       return res.status(400).json({ error: '密码至少 6 位' });
     }
-    const exists = db.prepare('SELECT id FROM users WHERE username = ?').get(username);
+    const exists = await db.prepare('SELECT id FROM users WHERE username = ?').get(username);
     if (exists) return res.status(409).json({ error: '用户名已被占用' });
 
     const hash = await bcrypt.hash(password, 10);
-    const info = db
+    const info = await db
       .prepare('INSERT INTO users (username, password_hash, display_name) VALUES (?, ?, ?)')
       .run(username, hash, username);
-    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(info.lastInsertRowid);
+    const user = await db.prepare('SELECT * FROM users WHERE id = ?').get(info.lastInsertRowid);
 
     res.status(201).json({ token: signToken(user), user: publicUser(user) });
   } catch (err) {
@@ -85,18 +85,18 @@ app.post('/api/auth/register', async (req, res, next) => {
 app.post('/api/auth/login', async (req, res, next) => {
   try {
     const { username, password } = req.body || {};
-    const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username);
+    const user = await db.prepare('SELECT * FROM users WHERE username = ?').get(username);
     if (!user || !(await bcrypt.compare(password || '', user.password_hash))) {
       return res.status(401).json({ error: '用户名或密码错误' });
     }
-    db.prepare('UPDATE users SET last_login_at = CURRENT_TIMESTAMP WHERE id = ?').run(user.id);
+    await db.prepare('UPDATE users SET last_login_at = CURRENT_TIMESTAMP WHERE id = ?').run(user.id);
     res.json({ token: signToken(user), user: publicUser(user) });
   } catch (err) {
     next(err);
   }
 });
 
-app.get('/api/auth/me', requireAuth, (req, res) => {
+app.get('/api/auth/me', requireAuth, async (req, res) => {
   res.json({ user: publicUser(req.user) });
 });
 
@@ -124,9 +124,9 @@ app.post('/api/auth/guest', async (req, res, next) => {
     if (header.startsWith('Bearer ')) {
       try {
         const payload = jwt.verify(header.slice(7), JWT_SECRET);
-        const known = db.prepare('SELECT * FROM users WHERE id = ?').get(payload.id);
+        const known = await db.prepare('SELECT * FROM users WHERE id = ?').get(payload.id);
         if (known) {
-          db.prepare('UPDATE users SET last_login_at = CURRENT_TIMESTAMP WHERE id = ?').run(known.id);
+          await db.prepare('UPDATE users SET last_login_at = CURRENT_TIMESTAMP WHERE id = ?').run(known.id);
           return res.json({ token: signToken(known), user: publicUser(known) });
         }
       } catch (e) {
@@ -138,17 +138,15 @@ app.post('/api/auth/guest', async (req, res, next) => {
       return res.status(429).json({ error: '游客创建过于频繁，请稍后再试' });
     }
 
-    const no = db
-      .prepare('SELECT COALESCE(MAX(guest_no), 0) + 1 AS n FROM users WHERE is_guest = 1')
-      .get().n;
+    const no = (await db.prepare('SELECT COALESCE(MAX(guest_no), 0) + 1 AS n FROM users WHERE is_guest = 1').get()).n;
     const uname = 'guest_' + crypto.randomBytes(5).toString('hex');
     const hash = await bcrypt.hash(crypto.randomBytes(24).toString('hex'), 10);
-    const info = db
+    const info = await db
       .prepare(
         'INSERT INTO users (username, password_hash, display_name, is_guest, guest_no) VALUES (?, ?, ?, 1, ?)'
       )
       .run(uname, hash, '游客' + no, no);
-    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(info.lastInsertRowid);
+    const user = await db.prepare('SELECT * FROM users WHERE id = ?').get(info.lastInsertRowid);
     res.status(201).json({ token: signToken(user), user: publicUser(user) });
   } catch (err) {
     next(err);
@@ -157,7 +155,7 @@ app.post('/api/auth/guest', async (req, res, next) => {
 
 // ---------- scores ----------
 
-app.post('/api/scores', requireAuth, (req, res, next) => {
+app.post('/api/scores', requireAuth, async (req, res, next) => {
   try {
     const { gameKey, score, level, durationMs, metadata } = req.body || {};
     if (!gameKey || typeof gameKey !== 'string') {
@@ -167,10 +165,9 @@ app.post('/api/scores', requireAuth, (req, res, next) => {
       return res.status(400).json({ error: 'score 必须是非负数字' });
     }
 
-    const insert = db.prepare(
+    const info = await db.prepare(
       'INSERT INTO scores (user_id, game_key, score, level, duration_ms, metadata) VALUES (?, ?, ?, ?, ?, ?)'
-    );
-    const info = insert.run(
+    ).run(
       req.user.id,
       gameKey,
       score,
@@ -179,28 +176,28 @@ app.post('/api/scores', requireAuth, (req, res, next) => {
       JSON.stringify(metadata || {})
     );
 
-    db.prepare(
+    await db.prepare(
       'UPDATE users SET total_score = total_score + ?, games_played = games_played + 1 WHERE id = ?'
     ).run(score, req.user.id);
 
-    db.prepare(
+    await db.prepare(
       `INSERT INTO progress (user_id, game_key, best_score) VALUES (?, ?, ?)
        ON CONFLICT(user_id, game_key) DO UPDATE SET
          best_score = MAX(best_score, excluded.best_score),
          updated_at = CURRENT_TIMESTAMP`
     ).run(req.user.id, gameKey, score);
 
-    const row = db.prepare('SELECT * FROM scores WHERE id = ?').get(info.lastInsertRowid);
+    const row = await db.prepare('SELECT * FROM scores WHERE id = ?').get(info.lastInsertRowid);
     res.status(201).json({ score: row });
   } catch (err) {
     next(err);
   }
 });
 
-app.get('/api/scores/leaderboard/:gameKey', (req, res, next) => {
+app.get('/api/scores/leaderboard/:gameKey', async (req, res, next) => {
   try {
     const limit = Math.min(Number(req.query.limit) || 20, 100);
-    const rows = db
+    const rows = await db
       .prepare(
         `SELECT u.username,
                 COALESCE(NULLIF(u.display_name, ''), u.username) AS display_name,
@@ -232,7 +229,7 @@ app.get('/api/scores/leaderboard/:gameKey', (req, res, next) => {
   }
 });
 
-app.get('/api/scores/me', requireAuth, (req, res, next) => {
+app.get('/api/scores/me', requireAuth, async (req, res, next) => {
   try {
     const filter = ['s.user_id = ?'];
     const params = [req.user.id];
@@ -241,7 +238,7 @@ app.get('/api/scores/me', requireAuth, (req, res, next) => {
       params.push(req.query.gameKey);
     }
     const limit = Math.min(Number(req.query.limit) || 50, 200);
-    const rows = db
+    const rows = await db
       .prepare(
         `SELECT s.* FROM scores s WHERE ${filter.join(' AND ')}
          ORDER BY s.created_at DESC LIMIT ?`
@@ -253,9 +250,9 @@ app.get('/api/scores/me', requireAuth, (req, res, next) => {
   }
 });
 
-app.get('/api/scores/rank/:gameKey', requireAuth, (req, res, next) => {
+app.get('/api/scores/rank/:gameKey', requireAuth, async (req, res, next) => {
   try {
-    const mine = db
+    const mine = await db
       .prepare('SELECT MAX(score) AS best FROM scores WHERE user_id = ? AND game_key = ?')
       .get(req.user.id, req.params.gameKey);
 
@@ -263,7 +260,7 @@ app.get('/api/scores/rank/:gameKey', requireAuth, (req, res, next) => {
       return res.json({ rank: null, score: null, totalPlayers: 0 });
     }
 
-    const better = db
+    const better = await db
       .prepare(
         `SELECT COUNT(*) AS n FROM (
            SELECT user_id, MAX(score) AS best FROM scores
@@ -272,7 +269,7 @@ app.get('/api/scores/rank/:gameKey', requireAuth, (req, res, next) => {
       )
       .get(req.params.gameKey, mine.best);
 
-    const total = db
+    const total = await db
       .prepare(
         'SELECT COUNT(DISTINCT user_id) AS n FROM scores WHERE game_key = ?'
       )
@@ -286,9 +283,9 @@ app.get('/api/scores/rank/:gameKey', requireAuth, (req, res, next) => {
 
 // ---------- progress ----------
 
-app.get('/api/progress', requireAuth, (req, res, next) => {
+app.get('/api/progress', requireAuth, async (req, res, next) => {
   try {
-    const rows = db
+    const rows = await db
       .prepare('SELECT * FROM progress WHERE user_id = ? ORDER BY updated_at DESC')
       .all(req.user.id);
     res.json({ progress: rows });
@@ -297,9 +294,9 @@ app.get('/api/progress', requireAuth, (req, res, next) => {
   }
 });
 
-app.get('/api/progress/:gameKey', requireAuth, (req, res, next) => {
+app.get('/api/progress/:gameKey', requireAuth, async (req, res, next) => {
   try {
-    const row = db
+    const row = await db
       .prepare('SELECT * FROM progress WHERE user_id = ? AND game_key = ?')
       .get(req.user.id, req.params.gameKey);
     res.json({ progress: row || null });
@@ -308,12 +305,12 @@ app.get('/api/progress/:gameKey', requireAuth, (req, res, next) => {
   }
 });
 
-app.put('/api/progress/:gameKey', requireAuth, (req, res, next) => {
+app.put('/api/progress/:gameKey', requireAuth, async (req, res, next) => {
   try {
     const { unlockedLevel, highestLevel, bestScore, state, playCount } = req.body || {};
     const gameKey = req.params.gameKey;
 
-    db.prepare(
+    await db.prepare(
       `INSERT INTO progress (user_id, game_key, unlocked_level, highest_level, best_score, state, play_count)
        VALUES (?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(user_id, game_key) DO UPDATE SET
@@ -333,7 +330,7 @@ app.put('/api/progress/:gameKey', requireAuth, (req, res, next) => {
       playCount || 0
     );
 
-    const row = db
+    const row = await db
       .prepare('SELECT * FROM progress WHERE user_id = ? AND game_key = ?')
       .get(req.user.id, gameKey);
     res.json({ progress: row });
@@ -399,8 +396,8 @@ function adminUserRow(u) {
 }
 
 // 改过分数记录后，把用户的汇总字段按明细重算，避免统计漂移
-function recalcUser(userId) {
-  db.prepare(
+async function recalcUser(userId) {
+  await db.prepare(
     `UPDATE users SET
        total_score = (SELECT COALESCE(SUM(score), 0) FROM scores WHERE user_id = ?),
        games_played = (SELECT COUNT(*) FROM scores WHERE user_id = ?)
@@ -408,7 +405,7 @@ function recalcUser(userId) {
   ).run(userId, userId, userId);
 }
 
-app.post('/api/admin/login', (req, res) => {
+app.post('/api/admin/login', async (req, res) => {
   if (!ADMIN_PASSWORD) {
     return res.status(503).json({ error: '服务端未配置 ADMIN_PASSWORD，管理后台已禁用' });
   }
@@ -423,19 +420,15 @@ app.post('/api/admin/login', (req, res) => {
   res.json({ token: jwt.sign({ role: 'admin' }, JWT_SECRET, { expiresIn: ADMIN_TOKEN_TTL }) });
 });
 
-app.get('/api/admin/overview', requireAdmin, (req, res, next) => {
+app.get('/api/admin/overview', requireAdmin, async (req, res, next) => {
   try {
-    const users = db.prepare('SELECT COUNT(*) AS n FROM users').get().n;
-    const guests = db.prepare('SELECT COUNT(*) AS n FROM users WHERE is_guest = 1').get().n;
-    const scores = db.prepare('SELECT COUNT(*) AS n FROM scores').get().n;
-    const totalScore = db.prepare('SELECT COALESCE(SUM(score), 0) AS n FROM scores').get().n;
-    const usersToday = db
-      .prepare("SELECT COUNT(*) AS n FROM users WHERE date(created_at) = date('now')")
-      .get().n;
-    const playersToday = db
-      .prepare("SELECT COUNT(DISTINCT user_id) AS n FROM scores WHERE date(created_at) = date('now')")
-      .get().n;
-    const games = db
+    const users = (await db.prepare('SELECT COUNT(*) AS n FROM users').get()).n;
+    const guests = (await db.prepare('SELECT COUNT(*) AS n FROM users WHERE is_guest = 1').get()).n;
+    const scores = (await db.prepare('SELECT COUNT(*) AS n FROM scores').get()).n;
+    const totalScore = (await db.prepare('SELECT COALESCE(SUM(score), 0) AS n FROM scores').get()).n;
+    const usersToday = (await db.prepare("SELECT COUNT(*) AS n FROM users WHERE date(created_at) = date('now')").get()).n;
+    const playersToday = (await db.prepare("SELECT COUNT(DISTINCT user_id) AS n FROM scores WHERE date(created_at) = date('now')").get()).n;
+    const games = await db
       .prepare(
         `SELECT game_key AS gameKey, COUNT(*) AS plays, COUNT(DISTINCT user_id) AS players,
                 COALESCE(MAX(score), 0) AS best
@@ -448,7 +441,7 @@ app.get('/api/admin/overview', requireAdmin, (req, res, next) => {
   }
 });
 
-app.get('/api/admin/users', requireAdmin, (req, res, next) => {
+app.get('/api/admin/users', requireAdmin, async (req, res, next) => {
   try {
     const q = String(req.query.q || '').trim();
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
@@ -469,8 +462,8 @@ app.get('/api/admin/users', requireAdmin, (req, res, next) => {
       params.push('%' + q + '%', '%' + q + '%');
     }
 
-    const total = db.prepare(`SELECT COUNT(*) AS n FROM users u ${where}`).get(...params).n;
-    const rows = db
+    const total = (await db.prepare(`SELECT COUNT(*) AS n FROM users u ${where}`).get(...params)).n;
+    const rows = await db
       .prepare(
         `SELECT u.*,
                 (SELECT COUNT(*) FROM scores s WHERE s.user_id = u.id) AS score_count,
@@ -485,14 +478,14 @@ app.get('/api/admin/users', requireAdmin, (req, res, next) => {
   }
 });
 
-app.get('/api/admin/users/:id', requireAdmin, (req, res, next) => {
+app.get('/api/admin/users/:id', requireAdmin, async (req, res, next) => {
   try {
-    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(Number(req.params.id));
+    const user = await db.prepare('SELECT * FROM users WHERE id = ?').get(Number(req.params.id));
     if (!user) return res.status(404).json({ error: '用户不存在' });
-    const scores = db
+    const scores = await db
       .prepare('SELECT * FROM scores WHERE user_id = ? ORDER BY id DESC LIMIT 200')
       .all(user.id);
-    const progress = db
+    const progress = await db
       .prepare('SELECT * FROM progress WHERE user_id = ? ORDER BY updated_at DESC')
       .all(user.id);
     res.json({ user: adminUserRow(user), scores, progress });
@@ -504,7 +497,7 @@ app.get('/api/admin/users/:id', requireAdmin, (req, res, next) => {
 app.patch('/api/admin/users/:id', requireAdmin, async (req, res, next) => {
   try {
     const id = Number(req.params.id);
-    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+    const user = await db.prepare('SELECT * FROM users WHERE id = ?').get(id);
     if (!user) return res.status(404).json({ error: '用户不存在' });
 
     const { displayName, avatar, password } = req.body || {};
@@ -514,11 +507,11 @@ app.patch('/api/admin/users/:id', requireAdmin, async (req, res, next) => {
       if (!name || name.length > 20) {
         return res.status(400).json({ error: '显示名需为 1-20 个字符' });
       }
-      db.prepare('UPDATE users SET display_name = ? WHERE id = ?').run(name, id);
+      await db.prepare('UPDATE users SET display_name = ? WHERE id = ?').run(name, id);
     }
 
     if (avatar !== undefined) {
-      db.prepare('UPDATE users SET avatar = ? WHERE id = ?').run(String(avatar).slice(0, 300), id);
+      await db.prepare('UPDATE users SET avatar = ? WHERE id = ?').run(String(avatar).slice(0, 300), id);
     }
 
     if (password !== undefined && password !== '') {
@@ -526,31 +519,31 @@ app.patch('/api/admin/users/:id', requireAdmin, async (req, res, next) => {
         return res.status(400).json({ error: '新密码至少 6 位' });
       }
       const hash = await bcrypt.hash(String(password), 10);
-      db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, id);
+      await db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, id);
     }
 
-    const fresh = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+    const fresh = await db.prepare('SELECT * FROM users WHERE id = ?').get(id);
     res.json({ user: adminUserRow(fresh) });
   } catch (err) {
     next(err);
   }
 });
 
-app.delete('/api/admin/users/:id', requireAdmin, (req, res, next) => {
+app.delete('/api/admin/users/:id', requireAdmin, async (req, res, next) => {
   try {
     const id = Number(req.params.id);
-    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+    const user = await db.prepare('SELECT * FROM users WHERE id = ?').get(id);
     if (!user) return res.status(404).json({ error: '用户不存在' });
-    db.prepare('DELETE FROM scores WHERE user_id = ?').run(id);
-    db.prepare('DELETE FROM progress WHERE user_id = ?').run(id);
-    db.prepare('DELETE FROM users WHERE id = ?').run(id);
+    await db.prepare('DELETE FROM scores WHERE user_id = ?').run(id);
+    await db.prepare('DELETE FROM progress WHERE user_id = ?').run(id);
+    await db.prepare('DELETE FROM users WHERE id = ?').run(id);
     res.json({ ok: true, deleted: adminUserRow(user) });
   } catch (err) {
     next(err);
   }
 });
 
-app.get('/api/admin/scores', requireAdmin, (req, res, next) => {
+app.get('/api/admin/scores', requireAdmin, async (req, res, next) => {
   try {
     const filters = [];
     const params = [];
@@ -571,10 +564,8 @@ app.get('/api/admin/scores', requireAdmin, (req, res, next) => {
     const limit = Math.min(200, Math.max(1, parseInt(req.query.limit, 10) || 50));
     const offset = (page - 1) * limit;
 
-    const total = db
-      .prepare(`SELECT COUNT(*) AS n FROM scores s JOIN users u ON u.id = s.user_id ${where}`)
-      .get(...params).n;
-    const rows = db
+    const total = (await db.prepare(`SELECT COUNT(*) AS n FROM scores s JOIN users u ON u.id = s.user_id ${where}`).get(...params)).n;
+    const rows = await db
       .prepare(
         `SELECT s.*, u.username FROM scores s JOIN users u ON u.id = s.user_id
          ${where} ORDER BY s.id DESC LIMIT ? OFFSET ?`
@@ -587,32 +578,32 @@ app.get('/api/admin/scores', requireAdmin, (req, res, next) => {
   }
 });
 
-app.post('/api/admin/scores', requireAdmin, (req, res, next) => {
+app.post('/api/admin/scores', requireAdmin, async (req, res, next) => {
   try {
     const { userId, gameKey, score, level, durationMs } = req.body || {};
-    const user = db.prepare('SELECT id FROM users WHERE id = ?').get(Number(userId));
+    const user = await db.prepare('SELECT id FROM users WHERE id = ?').get(Number(userId));
     if (!user) return res.status(404).json({ error: '用户不存在' });
     if (!gameKey) return res.status(400).json({ error: '缺少 gameKey' });
     const value = Number(score);
     if (!Number.isFinite(value) || value < 0) {
       return res.status(400).json({ error: 'score 必须是非负数字' });
     }
-    const info = db
+    const info = await db
       .prepare(
         'INSERT INTO scores (user_id, game_key, score, level, duration_ms, metadata) VALUES (?, ?, ?, ?, ?, ?)'
       )
       .run(user.id, String(gameKey), Math.round(value), Number(level) || 1, Number(durationMs) || 0, '{}');
-    recalcUser(user.id);
-    res.status(201).json({ score: db.prepare('SELECT * FROM scores WHERE id = ?').get(info.lastInsertRowid) });
+    await recalcUser(user.id);
+    res.status(201).json({ score: await db.prepare('SELECT * FROM scores WHERE id = ?').get(info.lastInsertRowid) });
   } catch (err) {
     next(err);
   }
 });
 
-app.patch('/api/admin/scores/:id', requireAdmin, (req, res, next) => {
+app.patch('/api/admin/scores/:id', requireAdmin, async (req, res, next) => {
   try {
     const id = Number(req.params.id);
-    const row = db.prepare('SELECT * FROM scores WHERE id = ?').get(id);
+    const row = await db.prepare('SELECT * FROM scores WHERE id = ?').get(id);
     if (!row) return res.status(404).json({ error: '记录不存在' });
     const { score, level, gameKey } = req.body || {};
     if (score !== undefined) {
@@ -620,58 +611,58 @@ app.patch('/api/admin/scores/:id', requireAdmin, (req, res, next) => {
       if (!Number.isFinite(value) || value < 0) {
         return res.status(400).json({ error: 'score 必须是非负数字' });
       }
-      db.prepare('UPDATE scores SET score = ? WHERE id = ?').run(Math.round(value), id);
+      await db.prepare('UPDATE scores SET score = ? WHERE id = ?').run(Math.round(value), id);
     }
     if (level !== undefined) {
-      db.prepare('UPDATE scores SET level = ? WHERE id = ?').run(Number(level) || 1, id);
+      await db.prepare('UPDATE scores SET level = ? WHERE id = ?').run(Number(level) || 1, id);
     }
     if (gameKey !== undefined && gameKey !== '') {
-      db.prepare('UPDATE scores SET game_key = ? WHERE id = ?').run(String(gameKey), id);
+      await db.prepare('UPDATE scores SET game_key = ? WHERE id = ?').run(String(gameKey), id);
     }
-    recalcUser(row.user_id);
-    db.prepare(
+    await recalcUser(row.user_id);
+    await db.prepare(
       `UPDATE progress SET best_score = (SELECT COALESCE(MAX(score), 0) FROM scores WHERE user_id = ? AND game_key = ?)
        WHERE user_id = ? AND game_key = ?`
     ).run(row.user_id, row.game_key, row.user_id, row.game_key);
-    res.json({ score: db.prepare('SELECT * FROM scores WHERE id = ?').get(id) });
+    res.json({ score: await db.prepare('SELECT * FROM scores WHERE id = ?').get(id) });
   } catch (err) {
     next(err);
   }
 });
 
-app.delete('/api/admin/scores/:id', requireAdmin, (req, res, next) => {
+app.delete('/api/admin/scores/:id', requireAdmin, async (req, res, next) => {
   try {
     const id = Number(req.params.id);
-    const row = db.prepare('SELECT * FROM scores WHERE id = ?').get(id);
+    const row = await db.prepare('SELECT * FROM scores WHERE id = ?').get(id);
     if (!row) return res.status(404).json({ error: '记录不存在' });
-    db.prepare('DELETE FROM scores WHERE id = ?').run(id);
-    recalcUser(row.user_id);
+    await db.prepare('DELETE FROM scores WHERE id = ?').run(id);
+    await recalcUser(row.user_id);
     res.json({ ok: true });
   } catch (err) {
     next(err);
   }
 });
 
-app.delete('/api/admin/scores', requireAdmin, (req, res, next) => {
+app.delete('/api/admin/scores', requireAdmin, async (req, res, next) => {
   try {
     const userId = Number(req.query.userId);
     if (!userId) return res.status(400).json({ error: '缺少 userId' });
-    const info = db.prepare('DELETE FROM scores WHERE user_id = ?').run(userId);
-    recalcUser(userId);
+    const info = await db.prepare('DELETE FROM scores WHERE user_id = ?').run(userId);
+    await recalcUser(userId);
     res.json({ ok: true, removed: info.changes });
   } catch (err) {
     next(err);
   }
 });
 
-app.put('/api/admin/progress/:userId/:gameKey', requireAdmin, (req, res, next) => {
+app.put('/api/admin/progress/:userId/:gameKey', requireAdmin, async (req, res, next) => {
   try {
     const userId = Number(req.params.userId);
     const gameKey = String(req.params.gameKey);
-    const user = db.prepare('SELECT id FROM users WHERE id = ?').get(userId);
+    const user = await db.prepare('SELECT id FROM users WHERE id = ?').get(userId);
     if (!user) return res.status(404).json({ error: '用户不存在' });
     const { unlockedLevel, highestLevel, bestScore, playCount } = req.body || {};
-    db.prepare(
+    await db.prepare(
       `INSERT INTO progress (user_id, game_key, unlocked_level, highest_level, best_score, play_count, state)
        VALUES (?, ?, ?, ?, ?, ?, '{}')
        ON CONFLICT(user_id, game_key) DO UPDATE SET
@@ -688,15 +679,15 @@ app.put('/api/admin/progress/:userId/:gameKey', requireAdmin, (req, res, next) =
       Number(bestScore) || 0,
       Number(playCount) || 0
     );
-    res.json({ progress: db.prepare('SELECT * FROM progress WHERE user_id = ? AND game_key = ?').get(userId, gameKey) });
+    res.json({ progress: await db.prepare('SELECT * FROM progress WHERE user_id = ? AND game_key = ?').get(userId, gameKey) });
   } catch (err) {
     next(err);
   }
 });
 
-app.delete('/api/admin/progress/:userId/:gameKey', requireAdmin, (req, res, next) => {
+app.delete('/api/admin/progress/:userId/:gameKey', requireAdmin, async (req, res, next) => {
   try {
-    db.prepare('DELETE FROM progress WHERE user_id = ? AND game_key = ?').run(
+    await db.prepare('DELETE FROM progress WHERE user_id = ? AND game_key = ?').run(
       Number(req.params.userId),
       String(req.params.gameKey)
     );
@@ -708,17 +699,17 @@ app.delete('/api/admin/progress/:userId/:gameKey', requireAdmin, (req, res, next
 
 // ---------- health ----------
 
-app.get('/health', (req, res) => {
+app.get('/health', async (req, res) => {
   res.json({ ok: true, db: 'sqlite', time: new Date().toISOString() });
 });
 
 // 管理后台页面
-app.get(['/admin', '/admin/'], (req, res) => {
+app.get(['/admin', '/admin/'], async (req, res) => {
   res.sendFile(require('path').join(__dirname, '..', 'admin.html'));
 });
 
 // SPA fallback
-app.get('*', (req, res) => {
+app.get('*', async (req, res) => {
   res.sendFile(require('path').join(__dirname, '..', 'index.html'));
 });
 
@@ -728,4 +719,11 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: '服务器错误' });
 });
 
-app.listen(PORT, () => console.log(`API listening on port ${PORT}`));
+db.ready
+  .then(() => {
+    app.listen(PORT, () => console.log(`API listening on port ${PORT}`));
+  })
+  .catch((e) => {
+    console.error('数据库初始化失败，服务未启动:', e && e.message ? e.message : e);
+    process.exit(1);
+  });

@@ -1,14 +1,54 @@
-const { DatabaseSync } = require('node:sqlite');
 const path = require('path');
 const fs = require('fs');
+const { createClient } = require('@libsql/client');
 
 const dataDir = path.join(__dirname, '..', 'data');
-fs.mkdirSync(dataDir, { recursive: true });
+try { fs.mkdirSync(dataDir, { recursive: true }); } catch (e) { /* 只读文件系统时忽略 */ }
 
-const db = new DatabaseSync(path.join(dataDir, 'games.db'));
+const REMOTE_URL = (process.env.TURSO_DATABASE_URL || '').trim();
+const REMOTE_TOKEN = (process.env.TURSO_AUTH_TOKEN || '').trim();
+const localFile = path.join(dataDir, 'games.db');
+const localUrl = 'file:' + localFile.replace(/\\/g, '/');
 
-db.exec(`
-  CREATE TABLE IF NOT EXISTS users (
+const client = createClient({
+  url: REMOTE_URL || localUrl,
+  authToken: REMOTE_TOKEN || undefined
+});
+
+function toArgs(args) {
+  const arr = (args.length === 1 && Array.isArray(args[0]))
+    ? args[0]
+    : Array.prototype.slice.call(args);
+  // libsql 不接受 undefined，统一按 SQL NULL 处理
+  return arr.map(function (v) { return v === undefined ? null : v; });
+}
+
+// 保持 prepare().get/run/all 的调用形状，只是改为返回 Promise
+function prepare(sql) {
+  return {
+    get: function () {
+      return client.execute({ sql: sql, args: toArgs(arguments) })
+        .then(function (r) { return r.rows[0]; });
+    },
+    all: function () {
+      return client.execute({ sql: sql, args: toArgs(arguments) })
+        .then(function (r) { return r.rows; });
+    },
+    run: function () {
+      return client.execute({ sql: sql, args: toArgs(arguments) })
+        .then(function (r) {
+          return {
+            changes: Number(r.rowsAffected || 0),
+            lastInsertRowid: r.lastInsertRowid === undefined || r.lastInsertRowid === null
+              ? 0 : Number(r.lastInsertRowid)
+          };
+        });
+    }
+  };
+}
+
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT UNIQUE NOT NULL,
     password_hash TEXT NOT NULL,
@@ -20,9 +60,8 @@ db.exec(`
     guest_no INTEGER,
     last_login_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-  );
-
-  CREATE TABLE IF NOT EXISTS scores (
+  )`,
+  `CREATE TABLE IF NOT EXISTS scores (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
     game_key TEXT NOT NULL,
@@ -32,9 +71,8 @@ db.exec(`
     metadata TEXT DEFAULT '{}',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-  );
-
-  CREATE TABLE IF NOT EXISTS progress (
+  )`,
+  `CREATE TABLE IF NOT EXISTS progress (
     user_id INTEGER NOT NULL,
     game_key TEXT NOT NULL,
     unlocked_level INTEGER DEFAULT 1,
@@ -45,20 +83,31 @@ db.exec(`
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (user_id, game_key),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-  );
+  )`,
+  'CREATE INDEX IF NOT EXISTS idx_scores_game_key ON scores(game_key)',
+  'CREATE INDEX IF NOT EXISTS idx_scores_user ON scores(user_id)'
+];
 
-  CREATE INDEX IF NOT EXISTS idx_scores_game_key ON scores(game_key);
-  CREATE INDEX IF NOT EXISTS idx_scores_user ON scores(user_id);
-`);
+const ready = (async function () {
+  await client.batch(SCHEMA, 'write');
 
-// 旧库补字段：之前没有游客概念，这里做一次性迁移
-const userColumns = db.prepare('PRAGMA table_info(users)').all().map((c) => c.name);
-if (!userColumns.includes('is_guest')) {
-  db.exec('ALTER TABLE users ADD COLUMN is_guest INTEGER DEFAULT 0');
-}
-if (!userColumns.includes('guest_no')) {
-  db.exec('ALTER TABLE users ADD COLUMN guest_no INTEGER');
-}
-db.exec('CREATE INDEX IF NOT EXISTS idx_users_guest ON users(is_guest, guest_no)');
+  // 旧库补字段：之前没有游客概念，这里做一次性迁移
+  const pr = await client.execute('PRAGMA table_info(users)');
+  const names = pr.rows.map(function (c) { return c.name; });
+  if (names.indexOf('is_guest') < 0) {
+    await client.execute('ALTER TABLE users ADD COLUMN is_guest INTEGER DEFAULT 0');
+  }
+  if (names.indexOf('guest_no') < 0) {
+    await client.execute('ALTER TABLE users ADD COLUMN guest_no INTEGER');
+  }
+  await client.execute('CREATE INDEX IF NOT EXISTS idx_users_guest ON users(is_guest, guest_no)');
 
-module.exports = db;
+  console.log(REMOTE_URL
+    ? '[db] 使用 Turso 远程数据库'
+    : '[db] 使用本地 SQLite 文件: ' + localFile);
+})().catch(function (e) {
+  console.error('[db] 初始化失败:', e && e.message ? e.message : e);
+  throw e;
+});
+
+module.exports = { prepare: prepare, ready: ready, isRemote: !!REMOTE_URL };
