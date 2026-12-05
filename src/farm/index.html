@@ -1200,17 +1200,33 @@ var KEY = 'naiwa_farm_v1';
 
   var realSet = Storage.prototype.setItem;
   var pending = null, timer = null;
+  var farmRev = 0;
+  var stale = false;
 
   function push() {
     var t = getToken(), d = pending;
-    if (!t || !d) return;
+    if (!t || !d || stale) return;
     pending = null;
     try {
       fetch('/api/farm/save', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
-        body: JSON.stringify({ data: d }),
+        body: JSON.stringify({ data: d, rev: farmRev }),
         keepalive: true
+      }).then(function (r) {
+        if (r.status === 409) {
+          stale = true;
+          return r.json().then(function (j) {
+            if (j && j.data) realSet.call(localStorage, KEY, j.data);
+            if (j && typeof j.rev === 'number') farmRev = j.rev;
+            alert('存档已在后台更新，请刷新页面同步最新数据');
+          }).catch(function () {});
+        }
+        if (r.ok) {
+          return r.json().then(function (j) {
+            if (j && typeof j.rev === 'number') farmRev = j.rev;
+          }).catch(function () {});
+        }
       }).catch(function () {});
     } catch (e) {}
   }
@@ -1237,11 +1253,105 @@ var KEY = 'naiwa_farm_v1';
           realSet.call(localStorage, KEY, res.data);
           window.__FARM_RESTORED__ = true;
         }
+        if (res && typeof res.rev === 'number') farmRev = res.rev;
       }
     } catch (e) {}
   }
-})();
-</script>
+
+  /* ---------- 兑换码 UI（不改游戏内部代码，独立悬浮层） ---------- */
+  function buildRedeemUI() {
+    if (document.getElementById('ltz-redeem-btn')) return;
+    var style = document.createElement('style');
+    style.textContent = [
+      '#ltz-redeem-btn{position:fixed;top:8px;right:8px;z-index:99999;font:700 12px/1 system-ui,sans-serif;color:#3a2430;background:#ffd84a;border:2px solid #3a2430;border-radius:999px;padding:7px 12px;cursor:pointer;box-shadow:0 3px 0 #b8881f;}',
+      '#ltz-redeem-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b8881f;}',
+      '#ltz-redeem-mask{position:fixed;inset:0;z-index:100000;background:rgba(20,14,8,.55);display:none;align-items:center;justify-content:center;padding:16px;}',
+      '#ltz-redeem-mask.on{display:flex;}',
+      '#ltz-redeem-panel{width:min(340px,92vw);background:#fff3d6;border:3px solid #3a2430;border-radius:16px;padding:16px;font-family:system-ui,"Microsoft YaHei",sans-serif;color:#3a2430;box-shadow:0 10px 30px rgba(0,0,0,.4);}',
+      '#ltz-redeem-panel h3{margin:0 0 10px;font-size:17px;text-align:center;}',
+      '#ltz-code{width:100%;box-sizing:border-box;padding:9px 10px;border:2px solid #3a2430;border-radius:9px;font:inherit;font-size:15px;background:#fff;text-align:center;letter-spacing:.1em;}',
+      '#ltz-kinds{display:flex;flex-direction:column;gap:7px;margin-top:10px;}',
+      '#ltz-kinds button{padding:10px;border:2px solid #3a2430;border-radius:9px;background:#fff;font:700 13px/1 system-ui,sans-serif;cursor:pointer;}',
+      '#ltz-kinds button:active{transform:translateY(2px);}',
+      '#ltz-msg{margin:10px 0 0;font-size:12px;min-height:16px;text-align:center;color:#7a6062;}',
+      '#ltz-msg.err{color:#c0405e;}',
+      '#ltz-msg.ok{color:#3f7a2e;}',
+      '#ltz-close{margin-top:10px;width:100%;padding:9px;border:2px solid #3a2430;border-radius:9px;background:#f2d9a8;font:700 13px/1 system-ui,sans-serif;cursor:pointer;}'
+    ].join('\n');
+    document.head.appendChild(style);
+
+    var btn = document.createElement('button');
+    btn.id = 'ltz-redeem-btn';
+    btn.type = 'button';
+    btn.textContent = '兑换码';
+
+    var mask = document.createElement('div');
+    mask.id = 'ltz-redeem-mask';
+    mask.innerHTML = '<div id="ltz-redeem-panel">' +
+      '<h3>兑换码</h3>' +
+      '<input id="ltz-code" placeholder="输入兑换码" autocomplete="off">' +
+      '<div id="ltz-kinds">' +
+        '<button type="button" data-kind="gems">10000 钻石</button>' +
+        '<button type="button" data-kind="coins">10 万金币</button>' +
+        '<button type="button" data-kind="xp">500 经验</button>' +
+      '</div>' +
+      '<p id="ltz-msg"></p>' +
+      '<button type="button" id="ltz-close">关闭</button>' +
+      '</div>';
+
+    document.body.appendChild(btn);
+    document.body.appendChild(mask);
+
+    var input = mask.querySelector('#ltz-code');
+    var msg = mask.querySelector('#ltz-msg');
+
+    function say(t, cls) { msg.textContent = t; msg.className = cls || ''; }
+
+    btn.onclick = function () {
+      var t = localStorage.getItem('token') || localStorage.getItem('guestToken');
+      if (!t) { alert('请先回首页登录，再来兑换'); return; }
+      mask.classList.add('on');
+      setTimeout(function () { input.focus(); }, 50);
+    };
+    mask.querySelector('#ltz-close').onclick = function () { mask.classList.remove('on'); };
+    mask.onclick = function (e) { if (e.target === mask) mask.classList.remove('on'); };
+
+    var kinds = mask.querySelectorAll('#ltz-kinds button');
+    Array.prototype.forEach.call(kinds, function (b) {
+      b.onclick = function () {
+        var t = localStorage.getItem('token') || localStorage.getItem('guestToken');
+        var code = (input.value || '').trim();
+        if (!code) return say('请先输入兑换码', 'err');
+        var kind = b.getAttribute('data-kind');
+        b.disabled = true;
+        say('兑换中…');
+        fetch('/api/farm/redeem', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
+          body: JSON.stringify({ code: code, kind: kind })
+        }).then(function (r) {
+          return r.json().then(function (j) { return { s: r.status, j: j }; });
+        }).then(function (x) {
+          if (x.s === 200 && x.j && x.j.ok) {
+            stale = true;
+            say('兑换成功！刷新页面后到账', 'ok');
+          } else {
+            say((x.j && x.j.error) || '兑换失败', 'err');
+          }
+        }).catch(function () {
+          say('网络异常，请重试', 'err');
+        }).then(function () { b.disabled = false; });
+      };
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', buildRedeemUI);
+  } else {
+    buildRedeemUI();
+  }
+
+})();</script>
 </head>
 <body>
 <div id="boot"><canvas id="btCv"></canvas><div class="bt-txt"><b>奶蛙农场</b><span id="btTip">大巴正开往农场……</span><div class="bt-bar"><i></i></div></div></div>

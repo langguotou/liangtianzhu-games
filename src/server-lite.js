@@ -159,10 +159,11 @@ app.post('/api/auth/guest', async (req, res, next) => {
 
 app.get('/api/farm/save', requireAuth, async (req, res, next) => {
   try {
-    const row = await db.prepare('SELECT data, updated_at FROM farm_saves WHERE user_id = ?')
+    const row = await db.prepare('SELECT data, rev, updated_at FROM farm_saves WHERE user_id = ?')
       .get(req.user.id);
     res.json({
       data: row ? row.data : null,
+      rev: row ? (row.rev || 0) : 0,
       updatedAt: row ? row.updated_at : null
     });
   } catch (err) {
@@ -172,18 +173,93 @@ app.get('/api/farm/save', requireAuth, async (req, res, next) => {
 
 app.post('/api/farm/save', requireAuth, async (req, res, next) => {
   try {
-    const data = (req.body || {}).data;
+    const body = req.body || {};
+    const data = body.data;
     if (typeof data !== 'string' || !data.trim()) {
       return res.status(400).json({ error: 'data 无效' });
     }
     if (data.length > 512 * 1024) {
       return res.status(413).json({ error: '存档过大' });
     }
+
+    const cur = await db.prepare('SELECT rev FROM farm_saves WHERE user_id = ?').get(req.user.id);
+    const serverRev = cur ? (cur.rev || 0) : 0;
+
+    // 带了版本号且落后于服务端：说明管理员刚改过，拒绝覆盖并把最新存档交回去
+    if (body.rev !== undefined && Number(body.rev) < serverRev) {
+      const latest = await db.prepare('SELECT data, rev FROM farm_saves WHERE user_id = ?')
+        .get(req.user.id);
+      return res.status(409).json({
+        error: '存档已被更新，以云端为准',
+        data: latest ? latest.data : null,
+        rev: serverRev
+      });
+    }
+
+    const nextRev = serverRev + 1;
     await db.prepare(
-      `INSERT INTO farm_saves (user_id, data, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP)
-       ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated_at = CURRENT_TIMESTAMP`
-    ).run(req.user.id, data);
-    res.json({ ok: true, size: data.length });
+      `INSERT INTO farm_saves (user_id, data, rev, updated_at) VALUES (?, ?, 1, CURRENT_TIMESTAMP)
+       ON CONFLICT(user_id) DO UPDATE SET
+         data = excluded.data,
+         rev = excluded.rev,
+         updated_at = CURRENT_TIMESTAMP`
+    ).run(req.user.id, data, nextRev);
+
+    res.json({ ok: true, size: data.length, rev: nextRev });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// 兑换码：可选奖励，每用户每码一次
+const FARM_REDEEM_CODES = {
+  ltznb: { gems: 10000, coins: 100000, xp: 500 }
+};
+
+app.post('/api/farm/redeem', requireAuth, async (req, res, next) => {
+  try {
+    const body = req.body || {};
+    const code = String(body.code || '').trim().toLowerCase();
+    const kind = String(body.kind || '').trim();
+
+    const cfg = FARM_REDEEM_CODES[code];
+    if (!cfg) return res.status(400).json({ error: '兑换码无效' });
+    if (['gems', 'coins', 'xp'].indexOf(kind) < 0) {
+      return res.status(400).json({ error: '请选择要兑换的奖励' });
+    }
+
+    const used = await db.prepare('SELECT 1 AS n FROM farm_redeems WHERE user_id = ? AND code = ?')
+      .get(req.user.id, code);
+    if (used) return res.status(400).json({ error: '这个兑换码你已经用过了' });
+
+    const row = await db.prepare('SELECT data FROM farm_saves WHERE user_id = ?').get(req.user.id);
+    if (!row) return res.status(400).json({ error: '请先进入一次农场，再回来兑换' });
+
+    let o;
+    try { o = JSON.parse(row.data); } catch (e) {
+      return res.status(400).json({ error: '存档格式异常' });
+    }
+
+    const add = cfg[kind];
+    o[kind] = (Number(o[kind]) || 0) + add;
+
+    await db.prepare(
+      'UPDATE farm_saves SET data = ?, rev = COALESCE(rev, 0) + 1, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?'
+    ).run(JSON.stringify(o), req.user.id);
+    await db.prepare('INSERT INTO farm_redeems (user_id, code, kind) VALUES (?, ?, ?)')
+      .run(req.user.id, code, kind);
+
+    res.json({
+      ok: true,
+      kind: kind,
+      added: add,
+      farm: {
+        coins: Number(o.coins) || 0,
+        gems: Number(o.gems) || 0,
+        xp: Number(o.xp) || 0,
+        lvl: Number(o.lvl) || 1
+      }
+    });
   } catch (err) {
     next(err);
   }
@@ -637,8 +713,9 @@ app.patch('/api/admin/farm/:userId', requireAdmin, async (req, res, next) => {
       o.lvl = Number.isFinite(v) ? Math.max(1, v) : 1;
     }
 
-    await db.prepare('UPDATE farm_saves SET data = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
-      .run(JSON.stringify(o), uid);
+    await db.prepare(
+      'UPDATE farm_saves SET data = ?, rev = COALESCE(rev, 0) + 1, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?'
+    ).run(JSON.stringify(o), uid);
 
     res.json({
       ok: true,

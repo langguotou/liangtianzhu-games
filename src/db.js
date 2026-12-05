@@ -90,7 +90,15 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS farm_saves (
     user_id INTEGER PRIMARY KEY,
     data TEXT NOT NULL,
+    rev INTEGER DEFAULT 0,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`,
+  `CREATE TABLE IF NOT EXISTS farm_redeems (
+    user_id INTEGER NOT NULL,
+    code TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, code)
   )`
 ];
 
@@ -108,6 +116,13 @@ const ready = (async function () {
   }
   if (names.indexOf('play_seconds') < 0) {
     await client.execute('ALTER TABLE users ADD COLUMN play_seconds INTEGER DEFAULT 0');
+  }
+
+  // 农场存档加版本号：防止玩家页面还开着时用旧内存值覆盖管理员改动
+  const farmCols = await client.execute('PRAGMA table_info(farm_saves)');
+  const farmNames = farmCols.rows.map(function (c) { return c.name; });
+  if (farmNames.indexOf('rev') < 0) {
+    await client.execute('ALTER TABLE farm_saves ADD COLUMN rev INTEGER DEFAULT 0');
   }
   await client.execute('CREATE INDEX IF NOT EXISTS idx_users_guest ON users(is_guest, guest_no)');
 

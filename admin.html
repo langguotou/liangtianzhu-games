@@ -522,9 +522,14 @@
         });
         saveFarm.disabled = true;
         api('/farm/' + u.id, { method: 'PATCH', body: payload })
-          .then(function () {
-            toast('农场数值已保存，玩家重新进入游戏后生效');
-            selectUser(u.id);
+          .then(function (r) {
+            if (r && r.farm) {
+              Array.prototype.forEach.call(fRow.querySelectorAll('input'), function (i) {
+                var k = i.getAttribute('data-key');
+                if (r.farm[k] !== undefined) i.value = r.farm[k];
+              });
+            }
+            toast('已保存，玩家重新进入农场后生效');
           })
           .catch(function (e) { toast(e.message, true); })
           .finally(function () { saveFarm.disabled = false; });
