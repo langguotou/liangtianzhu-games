@@ -478,6 +478,72 @@
       body.appendChild(row);
     });
 
+    body.appendChild(el('div', 'section-title', '农场数据'));
+    if (!d.farm) {
+      var fEmpty = el('div', 'kv');
+      fEmpty.appendChild(el('span', 'k', '状态'));
+      fEmpty.appendChild(el('span', 'v', '该玩家还没有农场存档（还没打开过奶蛙农场）'));
+      body.appendChild(fEmpty);
+    } else if (d.farm.error) {
+      var fErr = el('div', 'kv');
+      fErr.appendChild(el('span', 'k', '状态'));
+      fErr.appendChild(el('span', 'v', d.farm.error));
+      body.appendChild(fErr);
+    } else {
+      var F = d.farm;
+      var fBox = el('div', 'field');
+      var fRow = el('div', 'rows');
+      fRow.style.flexWrap = 'wrap';
+      fRow.style.gap = '8px';
+      var mkNum = function (label, val, key) {
+        var wrap = el('div');
+        wrap.style.flex = '1 1 44%';
+        wrap.appendChild(el('label', null, label));
+        var inp = el('input');
+        inp.type = 'number';
+        inp.min = '0';
+        inp.value = val;
+        inp.setAttribute('data-key', key);
+        wrap.appendChild(inp);
+        return wrap;
+      };
+      fRow.appendChild(mkNum('金币', F.coins, 'coins'));
+      fRow.appendChild(mkNum('钻石', F.gems, 'gems'));
+      fRow.appendChild(mkNum('经验', F.xp, 'xp'));
+      fRow.appendChild(mkNum('等级', F.lvl, 'lvl'));
+      fBox.appendChild(fRow);
+
+      var saveFarm = el('button', 'btn tiny', '保存农场数值');
+      saveFarm.style.marginTop = '8px';
+      saveFarm.onclick = function () {
+        var payload = {};
+        Array.prototype.forEach.call(fRow.querySelectorAll('input'), function (i) {
+          payload[i.getAttribute('data-key')] = Number(i.value);
+        });
+        saveFarm.disabled = true;
+        api('/farm/' + u.id, { method: 'PATCH', body: payload })
+          .then(function () {
+            toast('农场数值已保存，玩家重新进入游戏后生效');
+            selectUser(u.id);
+          })
+          .catch(function (e) { toast(e.message, true); })
+          .finally(function () { saveFarm.disabled = false; });
+      };
+      fBox.appendChild(saveFarm);
+      body.appendChild(fBox);
+
+      var fMeta = el('div', 'kv');
+      fMeta.appendChild(el('span', 'k', '存档 / 更新时间'));
+      fMeta.appendChild(el('span', 'v',
+        (F.size ? F.size + ' 字符' : '—') + ' · ' + fmtTime(F.updatedAt)));
+      body.appendChild(fMeta);
+
+      var fTip = el('div', 'kv');
+      fTip.appendChild(el('span', 'k', '提示'));
+      fTip.appendChild(el('span', 'v', '玩家正在玩时读の是内存中的数值，需重新进入农场才看到新数值'));
+      body.appendChild(fTip);
+    }
+
     body.appendChild(el('div', 'section-title', '编辑'));
     var f1 = el('div', 'field');
     f1.appendChild(el('label', null, '显示名（游戏内看到の名字）'));

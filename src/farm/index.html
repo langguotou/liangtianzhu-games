@@ -1164,7 +1164,11 @@ body[data-monetization-busy] button[data-act="offer-buy"]{pointer-events:none;op
 
 <script id="LTZ_FARM_BRIDGE">
 (function(){
-  var KEY = 'naiwa_farm_v1';
+    // 233 敏感词 SDK 已移除；本地词库(name-check.js)仍会先过滤，这里放行
+  if (!window.SensitiveWord233) {
+    window.SensitiveWord233 = { validate: function () { return { ok: true }; } };
+  }
+var KEY = 'naiwa_farm_v1';
   var OWNER_KEY = 'ltz_farm_owner';
   var TOKEN_KEYS = ['token', 'guestToken'];
 
@@ -1292,7 +1296,7 @@ requestAnimationFrame(draw);
       <button class="chip" id="wxChip" data-act="wx" type="button" aria-label="季节活动"><img class="px" id="icWx" alt=""><img class="px" id="icTok" alt=""><span id="tokN">0</span><span class="trial-season-label">节日</span></button>
       <div class="chip" id="coinChip"><img class="px" id="icCoin" alt="金币"><span id="coins">0</span></div>
       <button class="chip" id="gemChip" data-act="open" data-s="shop" type="button" aria-label="商店"><img class="px" id="icGem" alt="钻石"><span id="gems">0</span><b class="plus">+</b></button>
-      <button class="chip" id="trialEntry" data-act="trial" type="button">下载领礼包</button>
+      
     </div>
     <div class="row"><button id="goal" data-act="goal" type="button"></button><button class="chip" id="dailyBtn" data-act="open" data-s="daily" type="button"><img class="px" id="icDaily" alt="">每日<em class="badge" id="db"></em></button><button class="chip" id="techBtn" data-act="tk-open" type="button" hidden><img class="px" id="icTech" alt="">农书<em class="badge tdot"></em></button></div>
   </header>
@@ -1360,7 +1364,7 @@ requestAnimationFrame(draw);
 <div id="flash"></div>
 <div id="tutRing" hidden></div><img class="px" id="hand" alt="" hidden><div id="tutTip" hidden></div><button id="tutSkip" class="btn sm ghost" data-act="tut-skip" type="button" hidden>跳过引导</button>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="https://wstatic-01-ali.233leyuan.com/common/skills/sensitive-word/sdk.js"></script>
+
 <script src="assets/name-check.js"></script>
 <script src="assets/trial-handoff.js"></script>
 <script src="assets/frog-energy.js"></script>
@@ -1710,7 +1714,7 @@ const VILL=[
 const VSTAGE_REW=[{c:150,g:1},{c:300,g:2},{c:600,g:4}];
 const OFFLINE_CAP_H=2;
 const OFFLINE_RATE=.06;  // 农场离线每分钟攒的金币 = 这个 × 等级 ×（1 + 星级×0.3）；月卡翻倍
-/* 广告与内购采用 233 乐园官方 H5 SDK。 */
+
 const AD_DAILY=20;       // 每天最多看几次激励广告
 const SKUS={
   first:{name:'首充礼包',   price:'¥6', once:1,tag:'超值',desc:'60 钻石、2000 金币、星星果种子×5、樱花树一棵'},
@@ -2941,7 +2945,7 @@ function levelUp(ups){
   showModal(`<div class="lvrays"></div><div class="lvup">升级啦！</div><div class="lvbig">Lv ${S.lvl}</div><div class="rw">${coinTag(c)}${gemTag(g)}</div>${un.length?`<div class="sub">新解锁</div><div class="unl">${un.map(([s,n])=>`<div><img class="px" src="${s}" alt="">${n}</div>`).join('')}</div>`:''}${(()=>{const nx=nextUnlocks(S.lvl+1);return nx.length?`<div class="sub">下一级 Lv${S.lvl+1} 还会解锁</div><div class="unl nx">${nx.map(([s,n])=>`<div><img class="px" src="${s}" alt="">${n}</div>`).join('')}</div>`:'';})()}<button class="btn big green" data-act="close-modal" type="button">好耶</button>`,null,{fest:1,big:1,fly:{c,g},k:'lv'});
 }
 function plantPlot(i,id,auto){
-  if (Object.prototype.hasOwnProperty.call(WILD_CROPS, id)) { if (!auto) toast('这类野外种子到 233 继续种，种子已保留'); return false; }
+  if (Object.prototype.hasOwnProperty.call(WILD_CROPS, id)) { if (!auto) toast('这类野外种子暂时不能种，种子已保留'); return false; }
   const p=S.plots[i],c=CROPS[id];
   if(p.s!=='empty')return false;
   if(c.explore){
@@ -3034,7 +3038,7 @@ function deliver(i,dbl){
   if(bonus)floatTxt(bx,by-20,'加成+'+bonus,'#ff9fc0',null,.3);
   floatTxt(bx,by,'+'+base,'#ffd84a',SPR.coin);flyCoins(bx,by,dbl?10:6);if(o.gem)floatTxt(bx,by-10,'+'+o.gem,'#9fd8ff',SPR.gem,.2);
   burst(bx,by+10,['#ffd84a','#fff'],14);sfx('coin');gainXP(Math.round(o.xp*(1+mgEl('earth'))));tokAdd(o.rush?3:2,bx,by-28);affUp(o.who);orderWalker(o);save();
-  if(S.stats.orders===1)toast('首单完成！点「完整版」，去 233 乐园继续玩',4200);
+  if(S.stats.orders===1)toast('首单完成！',4200);
 }
 function sell(id,n){
   n=Math.min(n,have(id));if(n<=0)return;
@@ -5088,9 +5092,9 @@ function awayReport(ms){
   const estimateOfflineCoins=seconds=>Math.round(coinsPerSecond*seconds*(hasMonth()?2:1)*(1+cfBonus()));
   AWAY=estimateOfflineCoins(secs);
   const extra=Math.max(0,estimateOfflineCoins(Math.min(ms/1000,8*3600))-AWAY);
-  if(extra) rows.push([icon('coin'),`按 233 新版的 8 小时上限估算，这段时间的基础离线收益可多 <b>${num(extra)}</b> 金币`]);
+  if(extra) rows.push([icon('coin'),`按 8 小时上限估算，这段时间的基础离线收益可多 <b>${num(extra)}</b> 金币`]);
   if(cfBonus()>0)rows.push([icon('f_bed'),`小屋很${CF_TIERS[cfTier()][1]}，离线收益 +${Math.round(cfBonus()*100)}%`]);
-  showModal(`<div class="paperh"><b>奶蛙日报</b><small>${paperDate()} · 你不在的这 ${fmtAway(ms)}</small></div><div class="away">${rows.map(([s,txt])=>`<div><img class="px" src="${s}" alt=""><span>${txt}</span></div>`).join('')}</div>${AWAY?`<div class="rw">${coinTag(AWAY)}</div><p class="sub">你不在的时候，农场替你攒的${S.pals.some(p=>p.el==='gold')?'（金系伙伴也出了力）':''}</p>`:''}<p class="sub">试玩基础上限 2 小时。当前 233 基础上限 4 小时，新版将提高到 8 小时。</p><button class="btn big green" data-act="away-claim" type="button">${ripe?'全部收下':'收下'}</button>`,null,{fest:1,fly:{c:AWAY+sa.c},k:'away'});
+  showModal(`<div class="paperh"><b>奶蛙日报</b><small>${paperDate()} · 你不在的这 ${fmtAway(ms)}</small></div><div class="away">${rows.map(([s,txt])=>`<div><img class="px" src="${s}" alt=""><span>${txt}</span></div>`).join('')}</div>${AWAY?`<div class="rw">${coinTag(AWAY)}</div><p class="sub">你不在的时候，农场替你攒的${S.pals.some(p=>p.el==='gold')?'（金系伙伴也出了力）':''}</p>`:''}<button class="btn big green" data-act="away-claim" type="button">${ripe?'全部收下':'收下'}</button>`,null,{fest:1,fly:{c:AWAY+sa.c},k:'away'});
 }
 
 /* ================= 每日任务 ================= */
@@ -5128,7 +5132,7 @@ function chestClaim(i){
 function rDaily(){
   const tm=new Date();tm.setHours(24,0,0,0);
   const PP=passS(),PL=passLv(),pn=passCanClaim();
-  let h=`<section class="card col"><div class="row"><img class="px ic" src="${outfitURL(PP.paid?'wings':'halo')}" alt=""><div class="grow"><b>奶蛙手账 ${PL} 级</b> <span class="mini">完成任务也攒手账经验</span><div class="bar"><i style="width:${PL>=PASS_LV?100:(PP.xp-PL*PASS_STEP)/PASS_STEP*100}%"></i></div></div><button class="btn sm ${pn?'green':'ghost'}" data-act="open" data-s="pass" type="button">${pn?`领奖励 ${pn}`:'去看看'}</button></div></section>`+`<section class="card col"><div class="row"><div class="grow"><b>今日活跃度 ${S.daily.pts}</b><div class="bar"><i style="width:${Math.min(100,S.daily.pts/CHEST_AT[2]*100)}%"></i></div></div></div><div class="chests">${CHEST_AT.map((a,i)=>{const st=S.daily.chest[i]?'got':S.daily.pts>=a?'ready':'';return `<button class="chest ${st}" data-act="d-chest" data-i="${i}" type="button"${st==='ready'?'':' disabled'}><img class="px" src="${icon('chestic')}" alt="">${st==='got'?'已开':a+' 分'}</button>`;}).join('')}</div><small>任务每天 0 点刷新，还剩 <b data-end="${tm.getTime()}" data-done="马上"></b></small><div class="gap">${(S.ads.d===today()&&S.ads.k.dpts)?'<span class="mini">今天的额外活跃度领过了</span>':`<button class="btn blue sm ${adFree()?'':'adbtn'}" data-act="d-ad" type="button">${adFree()?'特权 · 活跃度 +10':'看激励视频 · 活跃度 +10'}</button>`}${hasMonth()?'<button class="btn sm" data-act="month-claim" type="button">到 233 领取月卡奖励</button>':''}</div></section><section class="card col">`;
+  let h=`<section class="card col"><div class="row"><img class="px ic" src="${outfitURL(PP.paid?'wings':'halo')}" alt=""><div class="grow"><b>奶蛙手账 ${PL} 级</b> <span class="mini">完成任务也攒手账经验</span><div class="bar"><i style="width:${PL>=PASS_LV?100:(PP.xp-PL*PASS_STEP)/PASS_STEP*100}%"></i></div></div><button class="btn sm ${pn?'green':'ghost'}" data-act="open" data-s="pass" type="button">${pn?`领奖励 ${pn}`:'去看看'}</button></div></section>`+`<section class="card col"><div class="row"><div class="grow"><b>今日活跃度 ${S.daily.pts}</b><div class="bar"><i style="width:${Math.min(100,S.daily.pts/CHEST_AT[2]*100)}%"></i></div></div></div><div class="chests">${CHEST_AT.map((a,i)=>{const st=S.daily.chest[i]?'got':S.daily.pts>=a?'ready':'';return `<button class="chest ${st}" data-act="d-chest" data-i="${i}" type="button"${st==='ready'?'':' disabled'}><img class="px" src="${icon('chestic')}" alt="">${st==='got'?'已开':a+' 分'}</button>`;}).join('')}</div><small>任务每天 0 点刷新，还剩 <b data-end="${tm.getTime()}" data-done="马上"></b></small><div class="gap">${(S.ads.d===today()&&S.ads.k.dpts)?'<span class="mini">今天的额外活跃度领过了</span>':`<button class="btn blue sm ${adFree()?'':'adbtn'}" data-act="d-ad" type="button">${adFree()?'特权 · 活跃度 +10':'看激励视频 · 活跃度 +10'}</button>`}${''}</div></section><section class="card col">`;
   S.daily.tasks.forEach((d,i)=>{const q=dTask(i);if(!q)return;const pr=dProg(i),ok=pr>=q.n;
     h+=`<div class="dtask${d.done?' done':''}"><div class="grow"><b>${q.t}</b><small>${pr}/${q.n} · 活跃度 +${q.p}</small><div class="bar"><i style="width:${pr/q.n*100}%"></i></div></div>${d.done?'<span class="mini">已领</span>':`<button class="btn sm ${ok?'green':'ghost'}" data-act="d-claim" data-i="${i}" type="button"${ok?'':' disabled'}>领取</button>`}</div>`;});
   return ['每日任务',h+'</section>'];
@@ -5303,9 +5307,9 @@ function gemBuy(id){
 }
 function rShop(){
   const I=S.iap;
-  let h='<p class="hint">网页试玩使用游戏内钻石兑换道具。</p><button class="btn ghost sm" data-act="trial" data-t="pay" type="button">去 233 乐园购买</button>';
+  let h='';
   const perks=[hasMonth()?'月卡生效中':'',vipLv()>0?'VIP '+vipLv():''].filter(Boolean);
-  if(perks.length)h+=`<p class="hint">${perks.join(' · ')}。每日权益请到 233 版领取。</p>`;
+  if(perks.length)h+=`<p class="hint">${perks.join(' · ')}。</p>`;
   h+='<p class="subh" id="gshopH">用钻石买</p><div class="gshop">';
   const GI={coins:'coinbag',cap:'barn',slot:'palic',star:'starfruit',deco:'gift',tok:SEA.tok,b_bh10:'bh10',b_bh30:'bh30',egg3:'egg',egg10:'egg',b_bh60:'bh60',b_bh240:'bh240',b_bhall:'bhall'};
   for(const it of GEM_SHOP){if(it.id==='tok'||it.egg&&!mgOn())continue;const used=(I.gs&&I.gs[it.id])||0,full=it.lim&&used>=it.lim,nm=it.id==='coins'?`${gemCoin()} 金币`:it.id==='tok'?`${SEA.tn}×10`:it.name;
@@ -11016,7 +11020,7 @@ const ACTS=[
   {k:'race', n:'萌宠运动会',ic:()=>raceIco(),on:()=>typeof raceOn==='function'&&raceOn(),dot:()=>raceLeft()>0,sub:()=>`今天还能跑 ${raceLeft()} 场`,go:()=>raceOpen()},
   {k:'shake',n:'摇树接果子',ic:()=>icon('apple'),on:()=>typeof shkOn==='function'&&shkOn(),dot:()=>shkLeft()>0,sub:()=>`今天还能摇 ${shkLeft()} 次`,go:()=>shkGo()},
   {k:'movie',n:'露天电影',  ic:()=>icon('ticket'),on:()=>false,dot:()=>movieLeft()>0,sub:()=>movieLeft()?`今天还能看 ${movieLeft()} 场`:'明天再来',go:()=>movieOpen()},
-  {k:'gacha',n:'奶蛙扭蛋机',ic:()=>icon('capsule'),on:()=>S.lvl>=FEAT.gacha,dot:()=>false,sub:()=> '233 版开放',go:()=>openSheet('gacha')},
+  {k:'gacha',n:'奶蛙扭蛋机',ic:()=>icon('capsule'),on:()=>S.lvl>=FEAT.gacha,dot:()=>false,sub:()=> '暂未开放',go:()=>openSheet('gacha')},
   {k:'offer',n:'限时礼包',  ic:()=>{const id=offerOn();return icon(id?OFFERS[id].ic:'gift');},on:()=>!!offerOn(),dot:()=>false,sub:()=>{const O=offerS();return '还剩 '+fmt((O.until-Date.now())/1000);},go:()=>offerOpen()},
 ];
 const actList=()=>ACTS.filter(a=>{try{return a.on();}catch(e){return false;}});
@@ -12163,16 +12167,16 @@ const nameH=p=>`<b class="nm nc-${esc((p.av&&p.av.ncol)||'')}">${esc(p.name||'')
 const ttlH=id=>{const T=id&&(COSM.title[id]||b1DynTitle(id));return T?`<i class="ttl t-${T.r||'n'}">${esc(T.n)}</i>`:'';};
 /* —— 社交装扮目录：钻石买 / VIP 送 / 达成成就 / 公会币换 / 礼包 —— */
 const COSM={
-  frame:{p233:{n:'233 派对框',ch:1},sakura:{n:'樱花框',g:80},wheat:{n:'麦穗框',g:60},star:{n:'星光框',g:150},gold:{n:'黄金框',sku:'soc'},rainbow:{n:'彩虹框',vip:3},vip:{n:'紫金框',vip:5},guild:{n:'公会徽框',gc:200}},
+  frame:{p233:{n:'派对框',ch:1},sakura:{n:'樱花框',g:80},wheat:{n:'麦穗框',g:60},star:{n:'星光框',g:150},gold:{n:'黄金框',sku:'soc'},rainbow:{n:'彩虹框',vip:3},vip:{n:'紫金框',vip:5},guild:{n:'公会徽框',gc:200}},
   bubble:{pink:{n:'草莓牛奶',g:60},cloud:{n:'软软云朵',g:80},cookie:{n:'曲奇饼干',g:100},gold:{n:'黄金气泡',sku:'soc'},vip:{n:'紫金气泡',vip:3},guild:{n:'公会气泡',gc:150}},
   ncol:{pink:{n:'樱花粉',g:50},blue:{n:'天空蓝',g:50},gold:{n:'闪耀金',g:120},rainbow:{n:'彩虹色',g:800}},
-  title:{t_new:{n:'新来的邻居',free:1},t_233:{n:'233 元老',ch:1,r:'y'},t_steal1:{n:'偷菜新手',st:10},t_steal2:{n:'偷菜大王',st:200,r:'r'},t_help:{n:'热心邻居',hp:50,r:'g'},t_guard:{n:'看门狗训练师',ca:10,r:'b'},t_cute:{n:'可爱担当',g:100,r:'p'},t_gstar:{n:'公会之星',gc:300,r:'g'},t_rich:{n:'土豪农场主',vip:5,r:'y'},t_first:{n:'首充纪念',sku:'first',r:'y'}},
+  title:{t_new:{n:'新来的邻居',free:1},t_233:{n:'元老',ch:1,r:'y'},t_steal1:{n:'偷菜新手',st:10},t_steal2:{n:'偷菜大王',st:200,r:'r'},t_help:{n:'热心邻居',hp:50,r:'g'},t_guard:{n:'看门狗训练师',ca:10,r:'b'},t_cute:{n:'可爱担当',g:100,r:'p'},t_gstar:{n:'公会之星',gc:300,r:'g'},t_rich:{n:'土豪农场主',vip:5,r:'y'},t_first:{n:'首充纪念',sku:'first',r:'y'}},
   skin:{shiba:{n:'柴柴',free:1},husky:{n:'哈士奇',g:120},spot:{n:'斑点狗',g:120},black:{n:'小黑',g:120},pink:{n:'粉粉',vip:2}},
 };
 const CK={frame:'头像框',bubble:'聊天气泡',ncol:'名字颜色',title:'称号',skin:'看门狗'};
 function cOwn(k,id){const C=COSM[k][id],o=socS();if(!C)return false;if(C.free)return true;if(o.own[k+':'+id])return true;if(C.ch)return CH233();
   if(C.vip)return vipHas(C.vip);if(C.sku)return !!S.iap[C.sku];if(C.st)return o.stat.steal>=C.st;if(C.hp)return o.stat.help>=C.hp;if(C.ca)return o.stat.caught>=C.ca;return false;}
-function cHow(k,id){const C=COSM[k][id],o=socS();if(C.ch)return '233 专属';if(C.vip)return `VIP${C.vip} 解锁`;if(C.sku)return C.sku==='first'?'首充送':'礼包送';if(C.st)return `偷菜 ${o.stat.steal}/${C.st}`;if(C.hp)return `帮忙 ${o.stat.help}/${C.hp}`;if(C.ca)return `抓小偷 ${o.stat.caught}/${C.ca}`;if(C.gc)return `公会币 ${C.gc}`;return '';}
+function cHow(k,id){const C=COSM[k][id],o=socS();if(C.ch)return '专属';if(C.vip)return `VIP${C.vip} 解锁`;if(C.sku)return C.sku==='first'?'首充送':'礼包送';if(C.st)return `偷菜 ${o.stat.steal}/${C.st}`;if(C.hp)return `帮忙 ${o.stat.help}/${C.hp}`;if(C.ca)return `抓小偷 ${o.stat.caught}/${C.ca}`;if(C.gc)return `公会币 ${C.gc}`;return '';}
 const cKey=k=>k==='skin'?'skin':k;
 
 /* —— 看门狗：建了狗屋以后喂狗粮就能看门（月卡自动吃饱） —— */
@@ -12649,7 +12653,7 @@ function rNb(set){
   const me=compatCardEntries()+farmPlayerToolEntries()+`<section class="card row mecard">${avH(myAv(),54,NET.uid||'me')}<div class="grow"><div>${nameH(myProf())} ${ttlH(o.title)}</div><small>Lv${S.lvl}${o.gname?' · '+esc(o.gname):''} · 偷菜 ${o.stat.steal} · 帮忙 ${o.stat.help}</small>
     <small>今天还能偷 <b>${Math.max(0,stealLeft())}</b> 个、帮忙 <b>${Math.max(0,helpLeft())}</b> 次</small></div><button class="btn sm ghost" data-act="soc-name" type="button">改名</button></section>
     <section class="card row dogcard"><img class="px ic" src="${(dogSkinSpr('dog0')||SPR.dog0).toDataURL()}" alt=""><div class="grow"><b>看门狗</b><small>${!fbLv('dog')?'农场 7 级可以建狗屋，小狗会帮你看门、抓小偷。':g?(hasMonth()?'月卡期间一直吃得饱饱的，正在看门':`吃饱了，还能看门 ${fmt(fd/1000)}`):'饿着肚子不想看门……喂点狗粮吧'}</small></div>
-    ${fbLv('dog')&&!hasMonth()?`<div class="col2"><button class="btn sm" data-act="soc-feed" data-k="coin" type="button">${coinImg()}200</button><button class="btn sm blue" data-act="soc-feed" data-k="ad" type="button">233 版广告</button></div>`:''}</section>`;
+    ${fbLv('dog')&&!hasMonth()?`<div class="col2"><button class="btn sm" data-act="soc-feed" data-k="coin" type="button">${coinImg()}200</button></div>`:''}</section>`;
   const log=o.log.slice(0,4);
   const lh=log.length?`<section class="card col"><b>最近动态</b>${log.map(e=>`<div class="evr">${avH(e.by.av,30,e.by.uid)}<div class="grow"><small>${evTxt(e)} · ${ago(e.t)}</small></div>${farmNoteReportButton(e)}${revBtn(e)}</div>`).join('')}<small class="sub" style="margin:2px 0 0">被偷后 10 分钟内去小偷家偷回来，不会被狗咬</small></section>`:'';
   const list=L=>L.map(n=>`<div class="card row nbr">${avH(n.av,44,n.uid)}<div class="grow"><div>${nameH(n)} ${ttlH(n.av&&n.av.title)}</div><small>Lv${n.lvl}${n.g?' · '+esc(n.g):''}</small>
@@ -12875,7 +12879,7 @@ function compatCardBalances(wallet) {
   const blocked=wallet.available===false ? '<small>账号满 15 分钟后可送礼。</small>' : '';
   return '<div class="card col compat-card-balances"><div>免费送礼钻 <b>'+free+'</b>，今日还能用 '+remaining+'/'+limit+
     '</div><div>付费送礼钻 <b>'+paid+'</b>'+(wallet.paidEnabled||paid ? '，无每日消费额度' : '')+'</div>'+
-    '<small>送礼钻与农场余额分开。付费额度来自已核验的 233 钻石充值，网页可使用已到账额度。</small>'+
+    '<small>送礼钻与农场余额分开。付费额度来自已到账钻石，网页可使用。</small>'+
     (wallet.paidEnabled===false&&!paid?'<small>付费额度暂未开放。</small>':'')+blocked+'</div>';
 }
 
@@ -12984,7 +12988,7 @@ function ccOwn(kind,id,ed) {
 function ccHow(kind,id) {
   const C=ccItem(kind,id);if(!C)return '';
   if(C.lv)return C.lv+' 级解锁';if(C.pop)return '人气 '+C.pop+' 解锁';if(C.g)return gemTag(C.g);
-  if(C.gc)return '公会币 '+C.gc;if(C.vip)return 'VIP'+C.vip;if(C.ch)return '233 专属';if(C.rank)return '周榜第 1 名';return '';
+  if(C.gc)return '公会币 '+C.gc;if(C.vip)return 'VIP'+C.vip;if(C.ch)return '专属';if(C.rank)return '周榜第 1 名';return '';
 }
 const ccMe=()=>Object.assign({lvl:S.lvl,g:socS().gname||''},myProf(),{av:myAv()});
 
@@ -13171,7 +13175,7 @@ function ccPick(kind,id) {
   if(C.lv){toast(`${C.lv} 级解锁，现在 Lv${S.lvl}`);return;}
   if(C.pop){toast(`历史总人气到 ${C.pop} 自动解锁（现在 ${CE.allTime}）`);return;}
   if(C.rank){toast('拿到一次周人气榜第 1 名就能用');return;}
-  if(C.ch){if(WEB_TRIAL&&typeof showTrial==='function'){showTrial('outfit');return;}if(!CE.styleProof.can233){toast('需要已验证绑定的 233 农场账号');return;}void ccUnlock(kind,id,'ch');return;}
+  if(C.ch){if(WEB_TRIAL&&typeof showTrial==='function'){showTrial('outfit');return;}if(!CE.styleProof.can233){toast('该装扮暂未开放');return;}void ccUnlock(kind,id,'ch');return;}
   if(C.vip){if(!CE.styleProof['canVip'+C.vip]){toast(`需要服务器核对 VIP${C.vip} 订单权益`);return;}void ccUnlock(kind,id,'vip');return;}
   if(C.gc){const o=socS();if(!o.gid){toast('加入公会后，可以用公会币兑换');return;}if((o.gc|0)<C.gc){toast(`公会币不够（${o.gc|0}/${C.gc}）`);return;}
     if(CE.buy!==key){CE.buy=key;ccEdRender();return;}void ccUnlock(kind,id,'gc');return;}
@@ -13244,7 +13248,7 @@ function compatCardRank() {
     return `${ccPodium(players)}
       ${rest?`<div class="rkl">${rest}</div>`:''}
       <div class="rkr me"><span class="rk">${me.rank?compatCardNumber(me.rank):'—'}</span>${avH(myAv(),30)}<span class="grow">我${me.rank&&me.rank<=10?'':' · 还没进前 10'}</span><b>${compatCardNumber(me.pop)}</b></div>
-      <p class="sub cc-tip">每周一 0 点（北京时间）结算。试玩可查看榜单，到 233 版参与并领取奖励。</p><button class="btn ghost sm" data-act="trial" data-t="socialCap" type="button">在 233 参与人气榜</button>
+      <p class="sub cc-tip">每周一 0 点（北京时间）结算。</p>
       <div class="nc-acts"><button class="btn green" data-act="compat-card-mine" type="button">我的名片</button></div>`;
   });
   void fill(compatCardRequest('card/rank'));
@@ -13452,7 +13456,7 @@ function cTap(k,id){
   if(cOwn(k,id)){if(o[cKey(k)]===id&&k!=='skin'){o[cKey(k)]='';save();socLogin().then(()=>NET.call('me/update',{av:myAv()})).catch(()=>{});socRender();return;}cUse(k,id);return;}
   if(C.g){if(S.gems<C.g){toast('钻石不够了');offerTrig('nogem');sfx('err');return;}
     showModal(`<h3>${CK[k]}「${C.n}」</h3><p class="sub">买下以后永久拥有，邻居们都看得到</p><button class="btn big green" data-act="soc-cbuy" data-k="${k}" data-id="${id}" type="button">买下 ${gemTag(C.g)}</button>`);return;}
-  if(C.ch){if(WEB_TRIAL)showTrial('outfit');else toast('233 乐园专属，只有从 233 下载才有');return;}
+  if(C.ch){if(WEB_TRIAL)showTrial('outfit');else toast('该装扮暂未开放');return;}
   if(C.sku){if(C.sku==='soc'){buySku('soc');return;}toast('首充就送这个称号');return;}
   if(C.gc){toast('在公会商店里用公会币换');return;}
   toast(cHow(k,id));
@@ -13578,7 +13582,7 @@ const WEB_TRIAL=true;
 const CHANNEL='233';   // 这个包发在哪个平台。'233'：一进游戏就送 233 专属装扮；网页版会引导去 233 乐园下载
 const PROMO={kw:'88奶蛙农场',app:'233乐园'};   // 兑换码就用搜索关键词，玩家只要记一个词
 /* —— 233 专属装扮：派对帽 + 派对头像框 + 称号，只有从 233 下载的完整版才有 —— */
-OUTFITS.p233={n:'233 派对帽',src:'ch233',at:[3,-12],head:1,pat:["....y.......","...yYy.ww...","....y.wwww..","......wwww..",".......Pp...","......ppy...",".....uuyy...","....yyuupp..","...ppyyuuy..","..uuppyyuup.","..yyuuppyyu.","wtwtwtwtwtwt"]};
+OUTFITS.p233={n:'派对帽',src:'ch233',at:[3,-12],head:1,pat:["....y.......","...yYy.ww...","....y.wwww..","......wwww..",".......Pp...","......ppy...",".....uuyy...","....yyuupp..","...ppyyuuy..","..uuppyyuup.","..yyuuppyyu.","wtwtwtwtwtwt"]};
 const CH233=()=>!!(S&&S.ch233);
 {const _os=outfitSrc;outfitSrc=function(id){return id==='p233'?'233 乐园专属：从 233 下载就送':_os(id);};}
 function webAct(action){
@@ -13890,7 +13894,7 @@ function trialComparison(){
     <tbody>${rows.map(([name,web,full])=>`<tr><th scope="row">${name}</th><td>${web}</td><td>${full}</td></tr>`).join('')}</tbody></table>`;
 }
 
-function showTrial(feature,{replace=false,silent=false}={}) {
+function showTrial(feature,{replace=false,silent=false}={}) { return false;
   if(!S||reloadingFarmSave||document.hidden)return false;
   const group=TRIAL_MOMENT[feature],manual=feature==null||feature==='compare';
   const notice=TRIAL_NOTICES[feature];

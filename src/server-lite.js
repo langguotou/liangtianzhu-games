@@ -553,7 +553,26 @@ app.get('/api/admin/users/:id', requireAdmin, async (req, res, next) => {
     const progress = await db
       .prepare('SELECT * FROM progress WHERE user_id = ? ORDER BY updated_at DESC')
       .all(user.id);
-    res.json({ user: adminUserRow(user), scores, progress });
+    const farmRow = await db
+      .prepare('SELECT data, updated_at FROM farm_saves WHERE user_id = ?')
+      .get(user.id);
+    let farm = null;
+    if (farmRow) {
+      try {
+        const o = JSON.parse(farmRow.data);
+        farm = {
+          coins: Number(o.coins) || 0,
+          gems: Number(o.gems) || 0,
+          xp: Number(o.xp) || 0,
+          lvl: Number(o.lvl) || 1,
+          size: farmRow.data.length,
+          updatedAt: farmRow.updated_at
+        };
+      } catch (e) {
+        farm = { error: '存档解析失败', size: farmRow.data.length, updatedAt: farmRow.updated_at };
+      }
+    }
+    res.json({ user: adminUserRow(user), scores, progress, farm });
   } catch (err) {
     next(err);
   }
@@ -594,6 +613,47 @@ app.patch('/api/admin/users/:id', requireAdmin, async (req, res, next) => {
   }
 });
 
+// 修改某玩家的农场存档数值（金币/钻石/经验/等级）
+app.patch('/api/admin/farm/:userId', requireAdmin, async (req, res, next) => {
+  try {
+    const uid = Number(req.params.userId);
+    const row = await db.prepare('SELECT data FROM farm_saves WHERE user_id = ?').get(uid);
+    if (!row) return res.status(404).json({ error: '该玩家还没有农场存档' });
+
+    let o;
+    try { o = JSON.parse(row.data); } catch (e) {
+      return res.status(400).json({ error: '存档格式异常，无法编辑' });
+    }
+
+    const body = req.body || {};
+    ['coins', 'gems', 'xp'].forEach((k) => {
+      if (body[k] !== undefined) {
+        const v = Math.floor(Number(body[k]));
+        o[k] = Number.isFinite(v) ? Math.max(0, v) : 0;
+      }
+    });
+    if (body.lvl !== undefined) {
+      const v = Math.floor(Number(body.lvl));
+      o.lvl = Number.isFinite(v) ? Math.max(1, v) : 1;
+    }
+
+    await db.prepare('UPDATE farm_saves SET data = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?')
+      .run(JSON.stringify(o), uid);
+
+    res.json({
+      ok: true,
+      farm: {
+        coins: Number(o.coins) || 0,
+        gems: Number(o.gems) || 0,
+        xp: Number(o.xp) || 0,
+        lvl: Number(o.lvl) || 1
+      }
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 app.delete('/api/admin/users/:id', requireAdmin, async (req, res, next) => {
   try {
     const id = Number(req.params.id);
@@ -601,6 +661,7 @@ app.delete('/api/admin/users/:id', requireAdmin, async (req, res, next) => {
     if (!user) return res.status(404).json({ error: '用户不存在' });
     await db.prepare('DELETE FROM scores WHERE user_id = ?').run(id);
     await db.prepare('DELETE FROM progress WHERE user_id = ?').run(id);
+    await db.prepare('DELETE FROM farm_saves WHERE user_id = ?').run(id);
     await db.prepare('DELETE FROM users WHERE id = ?').run(id);
     res.json({ ok: true, deleted: adminUserRow(user) });
   } catch (err) {
