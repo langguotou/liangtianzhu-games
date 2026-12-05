@@ -48,7 +48,6 @@ function publicUser(u) {
     avatar: u.avatar || '',
     totalScore: u.total_score,
     gamesPlayed: u.games_played,
-    points: u.play_seconds || 0,
     isGuest: !!u.is_guest,
     guestNo: u.guest_no || null
   };
@@ -166,10 +165,19 @@ app.post('/api/points', requireAuth, async (req, res, next) => {
     }
     // 单次最多计 1 小时，避免脚本刷分
     const seconds = Math.min(Math.floor(raw), 3600);
-    await db.prepare('UPDATE users SET play_seconds = COALESCE(play_seconds, 0) + ? WHERE id = ?')
-      .run(seconds, req.user.id);
-    const row = await db.prepare('SELECT play_seconds FROM users WHERE id = ?').get(req.user.id);
-    res.json({ points: (row && row.play_seconds) || 0, added: seconds });
+    // 时长积分与游戏分数累计进同一个 total_score；play_seconds 单列存时长，便于后台区分
+    await db.prepare(
+      `UPDATE users SET
+         play_seconds = COALESCE(play_seconds, 0) + ?,
+         total_score = COALESCE(total_score, 0) + ?
+       WHERE id = ?`
+    ).run(seconds, seconds, req.user.id);
+    const row = await db.prepare('SELECT total_score, play_seconds FROM users WHERE id = ?').get(req.user.id);
+    res.json({
+      points: (row && row.total_score) || 0,
+      seconds: (row && row.play_seconds) || 0,
+      added: seconds
+    });
   } catch (err) {
     next(err);
   }
@@ -406,7 +414,7 @@ function adminUserRow(u) {
     avatar: u.avatar || '',
     totalScore: u.total_score,
     gamesPlayed: u.games_played,
-    points: u.play_seconds || 0,
+    playSeconds: u.play_seconds || 0,
     lastLoginAt: u.last_login_at,
     createdAt: u.created_at,
     isGuest: !!u.is_guest,
@@ -417,10 +425,12 @@ function adminUserRow(u) {
 }
 
 // 改过分数记录后，把用户的汇总字段按明细重算，避免统计漂移
+// 注意：total_score = 游戏分数明细之和 + 时长积分（play_seconds），否则会把时长积分抹掉
 async function recalcUser(userId) {
   await db.prepare(
     `UPDATE users SET
-       total_score = (SELECT COALESCE(SUM(score), 0) FROM scores WHERE user_id = ?),
+       total_score = (SELECT COALESCE(SUM(score), 0) FROM scores WHERE user_id = ?)
+                     + COALESCE(play_seconds, 0),
        games_played = (SELECT COUNT(*) FROM scores WHERE user_id = ?)
      WHERE id = ?`
   ).run(userId, userId, userId);

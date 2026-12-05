@@ -876,7 +876,7 @@
       '<div class="am-tag" id="auth-guest-tip">游客身份 · 成绩已计入排行榜</div>',
       '</div>',
       '</div>',
-      '<div class="am-stats">总分 <b id="auth-total">0</b> · 游玩 <b id="auth-plays">0</b> 次 · 积分 <b id="auth-points">0</b></div>',
+      '<div class="am-stats">总积分 <b id="auth-total">0</b> · 游玩 <b id="auth-plays">0</b> 次</div>',
       '<button id="auth-upgrade" class="am-primary" type="button">注册正式账号</button>',
       '<button id="auth-logout" class="am-link danger" type="button">退出登录</button>',
       '</div>',
@@ -928,9 +928,13 @@
         pts.className = showPts ? 'pts show' : 'pts';
         if (showPts) {
           var pb = pts.querySelector('b');
-          if (pb) pb.textContent = fmtPoints(currentUser.points || 0);
+          if (pb) pb.textContent = fmtPoints(currentUser.totalScore || 0);
         }
       }
+    }
+
+    function fmtFull(n) {
+      return (Math.max(0, Number(n) || 0)).toLocaleString('zh-CN');
     }
 
     function fmtPoints(n) {
@@ -959,10 +963,10 @@
       }).then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) {
           if (d && currentUser && typeof d.points === 'number') {
-            currentUser.points = d.points;
+            currentUser.totalScore = d.points;
             paintBtn();
-            var ape = document.getElementById('auth-points');
-            if (ape) ape.textContent = fmtPoints(d.points);
+            var ae = document.getElementById('auth-total');
+            if (ae) ae.textContent = fmtFull(d.points);
           }
         })
         .catch(function () { playSent -= delta; });
@@ -994,10 +998,8 @@
       var name = u.displayName || u.username;
       document.getElementById('auth-av').textContent = firstChar(name);
       document.getElementById('auth-name').textContent = name;
-      document.getElementById('auth-total').textContent = u.totalScore;
+      document.getElementById('auth-total').textContent = fmtFull(u.totalScore || 0);
       document.getElementById('auth-plays').textContent = u.gamesPlayed;
-      var ape = document.getElementById('auth-points');
-      if (ape) ape.textContent = fmtPoints(u.points || 0);
       document.getElementById('auth-guest-tip').className = guest ? 'am-tag show' : 'am-tag';
       document.getElementById('auth-upgrade').style.display = guest ? 'block' : 'none';
       document.getElementById('auth-logout').style.display = guest ? 'none' : 'block';
