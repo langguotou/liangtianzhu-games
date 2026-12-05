@@ -34,7 +34,22 @@
     -webkit-background-clip:text;background-clip:text;color:transparent;
     filter:drop-shadow(0 6px 22px rgba(255,168,32,.38));
   }
-  .brand p{margin-top:9px;color:#93a7cc;font-size:clamp(12px,2.5vw,15px);letter-spacing:.14em;}
+  .marquee-wrap{
+    margin:10px auto 0;width:min(430px,92vw);overflow:hidden;pointer-events:auto;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
+  }
+  .marquee-track{display:flex;width:max-content;animation:marq 16s linear infinite;}
+  .marquee-wrap:hover .marquee-track{animation-play-state:paused;}
+  .mtext{
+    display:flex;align-items:center;gap:.05em;padding-right:2.6em;
+    font-size:clamp(11px,2.2vw,14px);font-weight:800;letter-spacing:.1em;white-space:nowrap;
+  }
+  .mtext > span{text-shadow:0 0 10px currentColor,0 0 22px currentColor;filter:saturate(1.15);}
+  @keyframes marq{from{transform:translateX(0)}to{transform:translateX(-33.3333%)}}
+  @media (prefers-reduced-motion:reduce){
+    .marquee-track{animation:none;}
+  }
   .grid{
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
     gap:clamp(12px,2.4vw,28px);
@@ -111,7 +126,7 @@
   @media (max-height:620px) and (orientation:landscape){
     #home{justify-content:center;gap:10px;}
     .brand h1{font-size:clamp(20px,3.6vw,30px);}
-    .brand p{display:none;}
+    .marquee-wrap{display:none;}
     .grid{width:min(880px,100%);}
     .desc{display:none;}
     .thumb{aspect-ratio:16/6.5;}
@@ -415,7 +430,24 @@
 <div id="home">
   <div class="brand">
     <h1>梁天注の神秘网站</h1>
-    <p>梁天注不能死 &nbsp;·&nbsp; 雪夜跑酷</p>
+    <div class="marquee-wrap" role="marquee" aria-label="该网站由霸总梁天注开发">
+      <div class="marquee-track">
+        <span class="mtext"><span style="color:#ff5f6d">该</span><span style="color:#ff9f43">网</span><span style="color:#ffd93d">站</span><span style="color:#6bd968">由</span><span style="color:#3ddad7">霸</span><span style="color:#4d9fff">总</span><span style="color:#b57bff">梁</span><span style="color:#ff7ab6">天</span><span style="color:#ffb347">注</span><span style="color:#7ee787">开</span><span style="color:#ffe066">发</span></span>
+        <span class="mtext" aria-hidden="true"><span style="color:#ff5f6d">该</span><span style="color:#ff9f43">网</span><span style="color:#ffd93d">站</span><span style="color:#6bd968">由</span><span style="color:#3ddad7">霸</span><span style="color:#4d9fff">总</span><span style="color:#b57bff">梁</span><span style="color:#ff7ab6">天</span><span style="color:#ffb347">注</span><span style="color:#7ee787">开</span><span style="color:#ffe066">发</span></span>
+      </div>
+    </div>
+    <script>
+    (function () {
+      var t = document.querySelector('.marquee-track');
+      if (!t || !t.firstElementChild) return;
+      var base = t.firstElementChild;
+      while (t.children.length < 3) {
+        var c = base.cloneNode(true);
+        c.setAttribute('aria-hidden', 'true');
+        t.appendChild(c);
+      }
+    })();
+    </script>
   </div>
 
   <div class="grid">
@@ -469,6 +501,33 @@
         <span class="name">梁天注神秘表白网站</span>
         <span class="desc">一个只写给某个人の页面，点开前先深呼吸。</span>
         <span class="play">▶ 打开看看</span>
+      </span>
+    </button>
+
+    <button class="card" type="button" data-url="/farm/" aria-label="打开：奶蛙农场">
+      <span class="thumb art art-farm" aria-hidden="true">
+        <svg viewBox="0 0 60 60">
+          <rect x="0" y="0" width="60" height="34" fill="#7ccf5c"/>
+          <circle cx="14" cy="10" r="5" fill="#ffd84a" opacity=".75"/>
+          <rect x="0" y="34" width="60" height="26" fill="#5aa83f"/>
+          <rect x="5" y="38" width="17" height="11" rx="1.5" fill="#8a5a2b"/>
+          <rect x="38" y="38" width="17" height="11" rx="1.5" fill="#8a5a2b"/>
+          <ellipse cx="13.5" cy="43.5" rx="4" ry="1.6" fill="#6fd04f"/>
+          <ellipse cx="46.5" cy="43.5" rx="4" ry="1.6" fill="#6fd04f"/>
+          <circle cx="30" cy="27" r="12.5" fill="#8fd06a" stroke="#3f7a2e" stroke-width="1.4"/>
+          <circle cx="25.5" cy="23" r="2.6" fill="#2c3a1f"/>
+          <circle cx="34.5" cy="23" r="2.6" fill="#2c3a1f"/>
+          <circle cx="26.2" cy="22.3" r=".8" fill="#ffffff"/>
+          <circle cx="35.2" cy="22.3" r=".8" fill="#ffffff"/>
+          <path d="M26 31.5 Q30 34.5 34 31.5" stroke="#2c3a1f" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <circle cx="20" cy="29" r="1.8" fill="#ff9ec8" opacity=".8"/>
+          <circle cx="40" cy="29" r="1.8" fill="#ff9ec8" opacity=".8"/>
+        </svg>
+      </span>
+      <span class="meta">
+        <span class="name">奶蛙农场</span>
+        <span class="desc">像素风农场养成，种地、养牛、慢慢经营。</span>
+        <span class="play">▶ 去种地</span>
       </span>
     </button>
 

@@ -155,6 +155,40 @@ app.post('/api/auth/guest', async (req, res, next) => {
 
 // ---------- scores ----------
 
+// ---------- farm（农场存档）----------
+
+app.get('/api/farm/save', requireAuth, async (req, res, next) => {
+  try {
+    const row = await db.prepare('SELECT data, updated_at FROM farm_saves WHERE user_id = ?')
+      .get(req.user.id);
+    res.json({
+      data: row ? row.data : null,
+      updatedAt: row ? row.updated_at : null
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.post('/api/farm/save', requireAuth, async (req, res, next) => {
+  try {
+    const data = (req.body || {}).data;
+    if (typeof data !== 'string' || !data.trim()) {
+      return res.status(400).json({ error: 'data 无效' });
+    }
+    if (data.length > 512 * 1024) {
+      return res.status(413).json({ error: '存档过大' });
+    }
+    await db.prepare(
+      `INSERT INTO farm_saves (user_id, data, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP)
+       ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated_at = CURRENT_TIMESTAMP`
+    ).run(req.user.id, data);
+    res.json({ ok: true, size: data.length });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // ---------- points（游玩时长积分）----------
 
 app.post('/api/points', requireAuth, async (req, res, next) => {

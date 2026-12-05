@@ -86,7 +86,12 @@ const SCHEMA = [
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
   )`,
   'CREATE INDEX IF NOT EXISTS idx_scores_game_key ON scores(game_key)',
-  'CREATE INDEX IF NOT EXISTS idx_scores_user ON scores(user_id)'
+  'CREATE INDEX IF NOT EXISTS idx_scores_user ON scores(user_id)',
+  `CREATE TABLE IF NOT EXISTS farm_saves (
+    user_id INTEGER PRIMARY KEY,
+    data TEXT NOT NULL,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`
 ];
 
 const ready = (async function () {
