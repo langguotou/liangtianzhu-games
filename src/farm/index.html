@@ -3714,7 +3714,7 @@ function rHome(){
   h+=`<section class="card col"><b>怎么玩</b><ul class="how"><li>点成熟的作物收获，手指一路滑过去能连收。</li><li>点空地选种子，之后滑过空地连续播种。</li><li>订单板交货赚金币和经验。</li><li>点「萌宠」孵蛋：画什么就孵出什么，两只同级的拖到一起会长大，还能派去农场帮忙。</li><li>磨坊、烘焙屋、奶茶铺把庄稼加工成更值钱的东西。</li><li>长得慢的作物，点一下可以用钻石${adsAvailable()?'或看广告':''}加速。</li></ul></section>`;
   h+=`<section class="card col"><b>记录</b><small>种下 ${statVal('plant')} 块 · 收获 ${statVal('harv')} 个 · 完成订单 ${statVal('orders')} 个</small><div class="gap"><button class="btn ghost sm" data-act="hint-tog" type="button">新手提示：${S.tut>=5&&nudgeOn()?'开':'关'}</button><button class="btn ghost sm" data-act="sound" type="button">音效：${S.sound?'开':'关'}</button><button class="btn ghost sm" data-act="music" type="button">音乐：${S.music?'开':'关'}</button><button class="btn ghost sm danger" data-act="reset" type="button">重新开始</button><button class="btn ghost sm" data-act="web-code" type="button">兑换码</button><button class="btn ghost sm" data-act="copyright" type="button">版权声明</button></div></section>`;
 
-  return ['奶蛙小屋',h+farmRecoveryOptions()+farmCloudSection()+'<section class="card col"><div class="gap"><button class="btn ghost sm" data-act="trial" data-t="compare" type="button">完整版有什么</button><button class="btn ghost sm" data-act="author-open" type="button">关于作者</button></div></section>'];
+  return ['奶蛙小屋',h+farmRecoveryOptions()+farmCloudSection()+'<section class="card col"><div class="gap"><button class="btn ghost sm" data-act="trial" data-t="compare" type="button">更多内容</button><button class="btn ghost sm" data-act="author-open" type="button">关于作者</button></div></section>'];
 }
 const AUTHOR_QR = {
   author:{src:'assets/author-qr.png',alt:'萝卜的抖音二维码',hint:'打开抖音扫一扫'},
@@ -13818,7 +13818,7 @@ function refreshTrialEntry(){
   const badge=stored.gems?`${num(stored.gems)}钻`:stored.levels?`${stored.levels}级`:stored.xp?'经验':'';
   if(badge){if(button.dataset.reward!==badge)button.dataset.reward=badge;}
   else if(button.dataset.reward)delete button.dataset.reward;
-  const label=badge?`下载领礼包，待带走${badge}`:'下载领礼包';
+  const label=badge?`领取奖励，待带走${badge}`:'领取奖励';
   if(button.getAttribute('aria-label')!==label)button.setAttribute('aria-label',label);
 }
 
@@ -13913,7 +13913,7 @@ function showTrial(feature,{replace=false,silent=false}={}) { return false;
     closeModal();
     if(modalCur)return false;
   }
-  const [title,summary]=notice||[feature==='compare'?'完整版有什么':'下载领礼包','在 233 乐园搜索「88奶蛙农场」，用同一个农场账号继续玩。'];
+  const [title,summary]=notice||[feature==='compare'?'更多内容':'领取奖励','该功能暂未开放。'];
   let portrait='';
   try{portrait=frogSpr('happy','yellow','p233').toDataURL();}catch{}
   const before=modalCur;
@@ -13925,10 +13925,10 @@ function showTrial(feature,{replace=false,silent=false}={}) { return false;
     <div class="dlway dlw1"><label for="trialKeyword">搜索及兑换码</label>
       <input class="kwbig" id="trialKeyword" readonly value="${TRIAL_KEYWORD}">
       <button class="btn kwbtn" type="button" data-act="trial-copy">复制搜索词</button>
-      <p class="trial-copy-status" id="trialCopyStatus" role="status">在 233 乐园搜索，再用同一关键词兑换</p>
+      <p class="trial-copy-status" id="trialCopyStatus" role="status"></p>
     </div>
-    <a class="btn big dlbtn trial-download" href="${TRIAL_CHANNEL_URL}" target="_blank" rel="noopener">下载 233 乐园安卓版</a>`}
-    <button class="btn ghost sm dlx" data-act="trial" ${feature==='compare'?'':'data-t="compare"'} type="button">${feature==='compare'?'下载领礼包':'完整版有什么'}</button>
+    <a class="btn big dlbtn trial-download" href="${TRIAL_CHANNEL_URL}" target="_blank" rel="noopener">下载客户端</a>`}
+    <button class="btn ghost sm dlx" data-act="trial" ${feature==='compare'?'':'data-t="compare"'} type="button">${feature==='compare'?'领取奖励':'更多内容'}</button>
     <button class="btn ghost sm dlx trial-back" data-act="close-modal" type="button">继续试玩</button>
   </section>`,null,{k:'trial',returnFocus:opener});
   const opened=modalCur!==before&&modalCur?.o.k==='trial';
