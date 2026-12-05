@@ -1258,13 +1258,13 @@ var KEY = 'naiwa_farm_v1';
     } catch (e) {}
   }
 
-  /* ---------- 兑换码 UI（不改游戏内部代码，独立悬浮层） ---------- */
+  /* ---------- 兑换码 UI（入口放在商店里，弹层独立） ---------- */
   function buildRedeemUI() {
-    if (document.getElementById('ltz-redeem-btn')) return;
+    if (document.getElementById('ltz-redeem-mask')) return;
     var style = document.createElement('style');
     style.textContent = [
-      '#ltz-redeem-btn{position:fixed;top:8px;right:8px;z-index:99999;font:700 12px/1 system-ui,sans-serif;color:#3a2430;background:#ffd84a;border:2px solid #3a2430;border-radius:999px;padding:7px 12px;cursor:pointer;box-shadow:0 3px 0 #b8881f;}',
-      '#ltz-redeem-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b8881f;}',
+      '#sheetBody .ltz-redeem-shop{width:100%;margin:0 0 10px;background:#ffd84a;color:#3a2430;border-color:#3a2430;box-shadow:inset 0 -3px 0 #d6a629;font-weight:800;}',
+      '#sheetBody .ltz-redeem-shop:active{transform:translateY(2px);box-shadow:inset 0 -1px 0 #d6a629;}',
       '#ltz-redeem-mask{position:fixed;inset:0;z-index:100000;background:rgba(20,14,8,.55);display:none;align-items:center;justify-content:center;padding:16px;}',
       '#ltz-redeem-mask.on{display:flex;}',
       '#ltz-redeem-panel{width:min(340px,92vw);background:#fff3d6;border:3px solid #3a2430;border-radius:16px;padding:16px;font-family:system-ui,"Microsoft YaHei",sans-serif;color:#3a2430;box-shadow:0 10px 30px rgba(0,0,0,.4);}',
@@ -1280,11 +1280,6 @@ var KEY = 'naiwa_farm_v1';
     ].join('\n');
     document.head.appendChild(style);
 
-    var btn = document.createElement('button');
-    btn.id = 'ltz-redeem-btn';
-    btn.type = 'button';
-    btn.textContent = '兑换码';
-
     var mask = document.createElement('div');
     mask.id = 'ltz-redeem-mask';
     mask.innerHTML = '<div id="ltz-redeem-panel">' +
@@ -1299,7 +1294,6 @@ var KEY = 'naiwa_farm_v1';
       '<button type="button" id="ltz-close">关闭</button>' +
       '</div>';
 
-    document.body.appendChild(btn);
     document.body.appendChild(mask);
 
     var input = mask.querySelector('#ltz-code');
@@ -1307,12 +1301,13 @@ var KEY = 'naiwa_farm_v1';
 
     function say(t, cls) { msg.textContent = t; msg.className = cls || ''; }
 
-    btn.onclick = function () {
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest || !e.target.closest('[data-act="ltz-redeem"]')) return;
       var t = localStorage.getItem('token') || localStorage.getItem('guestToken');
       if (!t) { alert('请先回首页登录，再来兑换'); return; }
       mask.classList.add('on');
       setTimeout(function () { input.focus(); }, 50);
-    };
+    });
     mask.querySelector('#ltz-close').onclick = function () { mask.classList.remove('on'); };
     mask.onclick = function (e) { if (e.target === mask) mask.classList.remove('on'); };
 
@@ -5420,6 +5415,7 @@ function rShop(){
   let h='';
   const perks=[hasMonth()?'月卡生效中':'',vipLv()>0?'VIP '+vipLv():''].filter(Boolean);
   if(perks.length)h+=`<p class="hint">${perks.join(' · ')}。</p>`;
+  h+='<button class="btn ltz-redeem-shop" data-act="ltz-redeem" type="button">兑换码</button>';
   h+='<p class="subh" id="gshopH">用钻石买</p><div class="gshop">';
   const GI={coins:'coinbag',cap:'barn',slot:'palic',star:'starfruit',deco:'gift',tok:SEA.tok,b_bh10:'bh10',b_bh30:'bh30',egg3:'egg',egg10:'egg',b_bh60:'bh60',b_bh240:'bh240',b_bhall:'bhall'};
   for(const it of GEM_SHOP){if(it.id==='tok'||it.egg&&!mgOn())continue;const used=(I.gs&&I.gs[it.id])||0,full=it.lim&&used>=it.lim,nm=it.id==='coins'?`${gemCoin()} 金币`:it.id==='tok'?`${SEA.tn}×10`:it.name;
