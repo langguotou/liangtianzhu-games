@@ -198,7 +198,7 @@ app.post('/api/farm/save', requireAuth, async (req, res, next) => {
 
     const nextRev = serverRev + 1;
     await db.prepare(
-      `INSERT INTO farm_saves (user_id, data, rev, updated_at) VALUES (?, ?, 1, CURRENT_TIMESTAMP)
+      `INSERT INTO farm_saves (user_id, data, rev, updated_at) VALUES (?, ?, ?, CURRENT_TIMESTAMP)
        ON CONFLICT(user_id) DO UPDATE SET
          data = excluded.data,
          rev = excluded.rev,
