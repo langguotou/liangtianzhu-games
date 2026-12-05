@@ -142,6 +142,15 @@
   #auth-btn .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   #auth-btn .dot{width:6px;height:6px;border-radius:50%;flex:0 0 auto;background:#57d08a;box-shadow:0 0 6px rgba(87,208,138,.75);}
   #auth-btn .dot.warn{background:#ffb02e;box-shadow:0 0 6px rgba(255,176,46,.8);}
+  #auth-btn .pts{
+    display:none;align-items:center;gap:3px;margin-right:3px;
+    padding:3px 7px 3px 6px;border-radius:999px;
+    background:rgba(255,176,46,.16);border:1px solid rgba(255,176,46,.3);
+    color:#ffce6a;font-size:11px;font-weight:800;letter-spacing:.02em;
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  #auth-btn .pts.show{display:inline-flex;}
+  #auth-btn .pts i{font-style:normal;font-size:10px;line-height:1;opacity:.9;}
 
   #auth-mask{
     position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;
@@ -532,6 +541,7 @@
     if (extLink) extLink.className = '';
     if (current === key && player.className.indexOf('show') >= 0) return;
     pauseMusic();
+    try { window.dispatchEvent(new Event('ltz:gamestart')); } catch (e) {}
     current = key;
     if (!cache[key]) cache[key] = b64ToText(game.payload);
     home.style.display = 'none';
@@ -552,6 +562,7 @@
 
   function launchExternal(url, label) {
     pauseMusic();
+    try { window.dispatchEvent(new Event('ltz:gamestart')); } catch (e) {}
     current = null;
     if (!cache[url]) cache[url] = true;
     home.style.display = 'none';
@@ -570,6 +581,7 @@
   function close() {
     if (!current && !frame.src) return;
     current = null;
+    try { window.dispatchEvent(new Event('ltz:gameend')); } catch (e) {}
     resumeMusic();
     if (extLink) extLink.className = '';
     player.className = '';
@@ -835,7 +847,8 @@
     btn.id = 'auth-btn';
     btn.type = 'button';
     btn.setAttribute('aria-haspopup', 'dialog');
-    btn.innerHTML = '<span class="av">?</span><span class="lb">登录</span>' +
+    btn.innerHTML = '<span class="pts"><i>\u26a1</i><b>0</b></span>' +
+      '<span class="av">?</span><span class="lb">登录</span>' +
       '<span class="dot" style="display:none"></span>';
     document.body.appendChild(btn);
 
@@ -863,7 +876,7 @@
       '<div class="am-tag" id="auth-guest-tip">游客身份 · 成绩已计入排行榜</div>',
       '</div>',
       '</div>',
-      '<div class="am-stats">总分 <b id="auth-total">0</b> · 游玩 <b id="auth-plays">0</b> 次</div>',
+      '<div class="am-stats">总分 <b id="auth-total">0</b> · 游玩 <b id="auth-plays">0</b> 次 · 积分 <b id="auth-points">0</b></div>',
       '<button id="auth-upgrade" class="am-primary" type="button">注册正式账号</button>',
       '<button id="auth-logout" class="am-link danger" type="button">退出登录</button>',
       '</div>',
@@ -909,7 +922,71 @@
         btn.title = '登录或注册';
         dot.style.display = 'none';
       }
+      var pts = btn.querySelector('.pts');
+      if (pts) {
+        var showPts = !!currentUser && !currentUser.isGuest;
+        pts.className = showPts ? 'pts show' : 'pts';
+        if (showPts) {
+          var pb = pts.querySelector('b');
+          if (pb) pb.textContent = fmtPoints(currentUser.points || 0);
+        }
+      }
     }
+
+    function fmtPoints(n) {
+      n = Math.max(0, Number(n) || 0);
+      if (n >= 10000) return (n / 10000).toFixed(1).replace(/\.0$/, '') + '\u4e07';
+      if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+      return String(n);
+    }
+
+    /* ---------- 游玩计时积分 ---------- */
+    var playTimer = null;
+    var playTicks = 0;
+    var playSent = 0;
+
+    function flushPoints() {
+      var delta = playTicks - playSent;
+      if (delta <= 0) return;
+      var t = localStorage.getItem('token') || localStorage.getItem('guestToken') || token;
+      if (!t) { playSent = playTicks; return; }
+      playSent = playTicks;
+      fetch('/api/points', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
+        body: JSON.stringify({ seconds: delta }),
+        keepalive: true
+      }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (d && currentUser && typeof d.points === 'number') {
+            currentUser.points = d.points;
+            paintBtn();
+            var ape = document.getElementById('auth-points');
+            if (ape) ape.textContent = fmtPoints(d.points);
+          }
+        })
+        .catch(function () { playSent -= delta; });
+    }
+
+    function startPlayTimer() {
+      if (playTimer) return;
+      playTicks = 0;
+      playSent = 0;
+      playTimer = setInterval(function () {
+        if (document.hidden) return;
+        playTicks++;
+        if (playTicks - playSent >= 10) flushPoints();
+      }, 1000);
+    }
+
+    function stopPlayTimer() {
+      if (playTimer) { clearInterval(playTimer); playTimer = null; }
+      flushPoints();
+    }
+
+    window.addEventListener('ltz:gamestart', startPlayTimer);
+    window.addEventListener('ltz:gameend', stopPlayTimer);
+    window.addEventListener('pagehide', function () { if (playTimer) flushPoints(); });
 
     function showUser(u) {
       currentUser = u;
@@ -919,6 +996,8 @@
       document.getElementById('auth-name').textContent = name;
       document.getElementById('auth-total').textContent = u.totalScore;
       document.getElementById('auth-plays').textContent = u.gamesPlayed;
+      var ape = document.getElementById('auth-points');
+      if (ape) ape.textContent = fmtPoints(u.points || 0);
       document.getElementById('auth-guest-tip').className = guest ? 'am-tag show' : 'am-tag';
       document.getElementById('auth-upgrade').style.display = guest ? 'block' : 'none';
       document.getElementById('auth-logout').style.display = guest ? 'none' : 'block';

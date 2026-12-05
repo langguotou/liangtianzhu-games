@@ -56,6 +56,7 @@ const SCHEMA = [
     avatar TEXT DEFAULT '',
     total_score INTEGER DEFAULT 0,
     games_played INTEGER DEFAULT 0,
+    play_seconds INTEGER DEFAULT 0,
     is_guest INTEGER DEFAULT 0,
     guest_no INTEGER,
     last_login_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -99,6 +100,9 @@ const ready = (async function () {
   }
   if (names.indexOf('guest_no') < 0) {
     await client.execute('ALTER TABLE users ADD COLUMN guest_no INTEGER');
+  }
+  if (names.indexOf('play_seconds') < 0) {
+    await client.execute('ALTER TABLE users ADD COLUMN play_seconds INTEGER DEFAULT 0');
   }
   await client.execute('CREATE INDEX IF NOT EXISTS idx_users_guest ON users(is_guest, guest_no)');
 

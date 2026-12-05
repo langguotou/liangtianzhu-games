@@ -48,6 +48,7 @@ function publicUser(u) {
     avatar: u.avatar || '',
     totalScore: u.total_score,
     gamesPlayed: u.games_played,
+    points: u.play_seconds || 0,
     isGuest: !!u.is_guest,
     guestNo: u.guest_no || null
   };
@@ -154,6 +155,25 @@ app.post('/api/auth/guest', async (req, res, next) => {
 });
 
 // ---------- scores ----------
+
+// ---------- points（游玩时长积分）----------
+
+app.post('/api/points', requireAuth, async (req, res, next) => {
+  try {
+    const raw = Number((req.body || {}).seconds);
+    if (!Number.isFinite(raw) || raw <= 0) {
+      return res.status(400).json({ error: 'seconds 无效' });
+    }
+    // 单次最多计 1 小时，避免脚本刷分
+    const seconds = Math.min(Math.floor(raw), 3600);
+    await db.prepare('UPDATE users SET play_seconds = COALESCE(play_seconds, 0) + ? WHERE id = ?')
+      .run(seconds, req.user.id);
+    const row = await db.prepare('SELECT play_seconds FROM users WHERE id = ?').get(req.user.id);
+    res.json({ points: (row && row.play_seconds) || 0, added: seconds });
+  } catch (err) {
+    next(err);
+  }
+});
 
 app.post('/api/scores', requireAuth, async (req, res, next) => {
   try {
@@ -386,6 +406,7 @@ function adminUserRow(u) {
     avatar: u.avatar || '',
     totalScore: u.total_score,
     gamesPlayed: u.games_played,
+    points: u.play_seconds || 0,
     lastLoginAt: u.last_login_at,
     createdAt: u.created_at,
     isGuest: !!u.is_guest,
