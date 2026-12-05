@@ -1263,16 +1263,16 @@ var KEY = 'naiwa_farm_v1';
     if (document.getElementById('ltz-redeem-mask')) return;
     var style = document.createElement('style');
     style.textContent = [
-      '#sheetBody .ltz-redeem-shop{width:100%;margin:0 0 10px;background:#ffd84a;color:#3a2430;border-color:#3a2430;box-shadow:inset 0 -3px 0 #d6a629;font-weight:800;}',
-      '#sheetBody .ltz-redeem-shop:active{transform:translateY(2px);box-shadow:inset 0 -1px 0 #d6a629;}',
+      '#sheetBody .ltz-redeem-grid{margin-bottom:8px}',
+      '#sheetBody .ltz-redeem-card{background:#fff6dc;border-color:#3a2430}',
+      '#sheetBody .ltz-redeem-card small{color:#b0711f;font-weight:800}',
       '#ltz-redeem-mask{position:fixed;inset:0;z-index:100000;background:rgba(20,14,8,.55);display:none;align-items:center;justify-content:center;padding:16px;}',
       '#ltz-redeem-mask.on{display:flex;}',
       '#ltz-redeem-panel{width:min(340px,92vw);background:#fff3d6;border:3px solid #3a2430;border-radius:16px;padding:16px;font-family:system-ui,"Microsoft YaHei",sans-serif;color:#3a2430;box-shadow:0 10px 30px rgba(0,0,0,.4);}',
       '#ltz-redeem-panel h3{margin:0 0 10px;font-size:17px;text-align:center;}',
       '#ltz-code{width:100%;box-sizing:border-box;padding:9px 10px;border:2px solid #3a2430;border-radius:9px;font:inherit;font-size:15px;background:#fff;text-align:center;letter-spacing:.1em;}',
-      '#ltz-kinds{display:flex;flex-direction:column;gap:7px;margin-top:10px;}',
-      '#ltz-kinds button{padding:10px;border:2px solid #3a2430;border-radius:9px;background:#fff;font:700 13px/1 system-ui,sans-serif;cursor:pointer;}',
-      '#ltz-kinds button:active{transform:translateY(2px);}',
+      '#ltz-redeem-submit{width:100%;margin-top:10px;padding:10px;border:2px solid #3a2430;border-radius:9px;background:#ffd84a;font:800 13px/1 system-ui,sans-serif;cursor:pointer;}',
+      '#ltz-redeem-submit:active{transform:translateY(2px);}',
       '#ltz-msg{margin:10px 0 0;font-size:12px;min-height:16px;text-align:center;color:#7a6062;}',
       '#ltz-msg.err{color:#c0405e;}',
       '#ltz-msg.ok{color:#3f7a2e;}',
@@ -1283,13 +1283,9 @@ var KEY = 'naiwa_farm_v1';
     var mask = document.createElement('div');
     mask.id = 'ltz-redeem-mask';
     mask.innerHTML = '<div id="ltz-redeem-panel">' +
-      '<h3>兑换码</h3>' +
+      '<h3 id="ltz-redeem-title">兑换码</h3>' +
       '<input id="ltz-code" placeholder="输入兑换码" autocomplete="off">' +
-      '<div id="ltz-kinds">' +
-        '<button type="button" data-kind="gems">10000 钻石</button>' +
-        '<button type="button" data-kind="coins">10 万金币</button>' +
-        '<button type="button" data-kind="xp">500 经验</button>' +
-      '</div>' +
+      '<button type="button" id="ltz-redeem-submit">使用兑换码</button>' +
       '<p id="ltz-msg"></p>' +
       '<button type="button" id="ltz-close">关闭</button>' +
       '</div>';
@@ -1298,46 +1294,51 @@ var KEY = 'naiwa_farm_v1';
 
     var input = mask.querySelector('#ltz-code');
     var msg = mask.querySelector('#ltz-msg');
+    var title = mask.querySelector('#ltz-redeem-title');
+    var submit = mask.querySelector('#ltz-redeem-submit');
+    var labels = { coins: '10 万金币', gems: '1 万钻石', xp: '1 千经验' };
+    var currentKind = 'coins';
 
     function say(t, cls) { msg.textContent = t; msg.className = cls || ''; }
 
     document.addEventListener('click', function (e) {
-      if (!e.target.closest || !e.target.closest('[data-act="ltz-redeem"]')) return;
+      var card = e.target.closest && e.target.closest('[data-act="ltz-redeem"]');
+      if (!card) return;
       var t = localStorage.getItem('token') || localStorage.getItem('guestToken');
       if (!t) { alert('请先回首页登录，再来兑换'); return; }
+      currentKind = card.getAttribute('data-kind') || 'coins';
+      title.textContent = '兑换码 · ' + labels[currentKind];
+      input.value = '';
+      say('');
       mask.classList.add('on');
       setTimeout(function () { input.focus(); }, 50);
     });
     mask.querySelector('#ltz-close').onclick = function () { mask.classList.remove('on'); };
     mask.onclick = function (e) { if (e.target === mask) mask.classList.remove('on'); };
 
-    var kinds = mask.querySelectorAll('#ltz-kinds button');
-    Array.prototype.forEach.call(kinds, function (b) {
-      b.onclick = function () {
-        var t = localStorage.getItem('token') || localStorage.getItem('guestToken');
-        var code = (input.value || '').trim();
-        if (!code) return say('请先输入兑换码', 'err');
-        var kind = b.getAttribute('data-kind');
-        b.disabled = true;
-        say('兑换中…');
-        fetch('/api/farm/redeem', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
-          body: JSON.stringify({ code: code, kind: kind })
-        }).then(function (r) {
-          return r.json().then(function (j) { return { s: r.status, j: j }; });
-        }).then(function (x) {
-          if (x.s === 200 && x.j && x.j.ok) {
-            stale = true;
-            say('兑换成功！刷新页面后到账', 'ok');
-          } else {
-            say((x.j && x.j.error) || '兑换失败', 'err');
-          }
-        }).catch(function () {
-          say('网络异常，请重试', 'err');
-        }).then(function () { b.disabled = false; });
-      };
-    });
+    submit.onclick = function () {
+      var t = localStorage.getItem('token') || localStorage.getItem('guestToken');
+      var code = (input.value || '').trim();
+      if (!code) return say('请先输入兑换码', 'err');
+      submit.disabled = true;
+      say('兑换中…');
+      fetch('/api/farm/redeem', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
+        body: JSON.stringify({ code: code, kind: currentKind })
+      }).then(function (r) {
+        return r.json().then(function (j) { return { s: r.status, j: j }; });
+      }).then(function (x) {
+        if (x.s === 200 && x.j && x.j.ok) {
+          stale = true;
+          say('兑换成功！刷新页面后到账', 'ok');
+        } else {
+          say((x.j && x.j.error) || '兑换失败', 'err');
+        }
+      }).catch(function () {
+        say('网络异常，请重试', 'err');
+      }).then(function () { submit.disabled = false; });
+    };
   }
 
   if (document.readyState === 'loading') {
@@ -5415,7 +5416,11 @@ function rShop(){
   let h='';
   const perks=[hasMonth()?'月卡生效中':'',vipLv()>0?'VIP '+vipLv():''].filter(Boolean);
   if(perks.length)h+=`<p class="hint">${perks.join(' · ')}。</p>`;
-  h+='<button class="btn ltz-redeem-shop" data-act="ltz-redeem" type="button">兑换码</button>';
+  h+='<p class="subh">兑换码奖励</p><div class="gshop ltz-redeem-grid">';
+  h+='<button class="gs ltz-redeem-card" data-act="ltz-redeem" data-kind="coins" type="button"><img class="px big" src="'+icon('coinbag')+'" alt=""><b>10 万金币</b><small>使用兑换码</small></button>';
+  h+='<button class="gs ltz-redeem-card" data-act="ltz-redeem" data-kind="gems" type="button"><img class="px big" src="'+icon('gem')+'" alt=""><b>1 万钻石</b><small>使用兑换码</small></button>';
+  h+='<button class="gs ltz-redeem-card" data-act="ltz-redeem" data-kind="xp" type="button"><img class="px big" src="'+icon('star')+'" alt=""><b>1 千经验</b><small>使用兑换码</small></button>';
+  h+='</div>';
   h+='<p class="subh" id="gshopH">用钻石买</p><div class="gshop">';
   const GI={coins:'coinbag',cap:'barn',slot:'palic',star:'starfruit',deco:'gift',tok:SEA.tok,b_bh10:'bh10',b_bh30:'bh30',egg3:'egg',egg10:'egg',b_bh60:'bh60',b_bh240:'bh240',b_bhall:'bhall'};
   for(const it of GEM_SHOP){if(it.id==='tok'||it.egg&&!mgOn())continue;const used=(I.gs&&I.gs[it.id])||0,full=it.lim&&used>=it.lim,nm=it.id==='coins'?`${gemCoin()} 金币`:it.id==='tok'?`${SEA.tn}×10`:it.name;
