@@ -1296,7 +1296,7 @@ var KEY = 'naiwa_farm_v1';
     var msg = mask.querySelector('#ltz-msg');
     var title = mask.querySelector('#ltz-redeem-title');
     var submit = mask.querySelector('#ltz-redeem-submit');
-    var labels = { coins: '10 万金币', gems: '1 万钻石', xp: '1 千经验' };
+    var labels = { coins: '2 千金币', gems: '500 钻石', xp: '100 经验' };
     var currentKind = 'coins';
 
     function say(t, cls) { msg.textContent = t; msg.className = cls || ''; }
@@ -5417,9 +5417,9 @@ function rShop(){
   const perks=[hasMonth()?'月卡生效中':'',vipLv()>0?'VIP '+vipLv():''].filter(Boolean);
   if(perks.length)h+=`<p class="hint">${perks.join(' · ')}。</p>`;
   h+='<p class="subh">兑换码奖励</p><div class="gshop ltz-redeem-grid">';
-  h+='<button class="gs ltz-redeem-card" data-act="ltz-redeem" data-kind="coins" type="button"><img class="px big" src="'+icon('coinbag')+'" alt=""><b>10 万金币</b><small>使用兑换码</small></button>';
-  h+='<button class="gs ltz-redeem-card" data-act="ltz-redeem" data-kind="gems" type="button"><img class="px big" src="'+icon('gem')+'" alt=""><b>1 万钻石</b><small>使用兑换码</small></button>';
-  h+='<button class="gs ltz-redeem-card" data-act="ltz-redeem" data-kind="xp" type="button"><img class="px big" src="'+icon('star')+'" alt=""><b>1 千经验</b><small>使用兑换码</small></button>';
+  h+='<button class="gs ltz-redeem-card" data-act="ltz-redeem" data-kind="coins" type="button"><img class="px big" src="'+icon('coinbag')+'" alt=""><b>2 千金币</b><small>使用兑换码</small></button>';
+  h+='<button class="gs ltz-redeem-card" data-act="ltz-redeem" data-kind="gems" type="button"><img class="px big" src="'+icon('gem')+'" alt=""><b>500 钻石</b><small>使用兑换码</small></button>';
+  h+='<button class="gs ltz-redeem-card" data-act="ltz-redeem" data-kind="xp" type="button"><img class="px big" src="'+icon('star')+'" alt=""><b>100 经验</b><small>使用兑换码</small></button>';
   h+='</div>';
   h+='<p class="subh" id="gshopH">用钻石买</p><div class="gshop">';
   const GI={coins:'coinbag',cap:'barn',slot:'palic',star:'starfruit',deco:'gift',tok:SEA.tok,b_bh10:'bh10',b_bh30:'bh30',egg3:'egg',egg10:'egg',b_bh60:'bh60',b_bh240:'bh240',b_bhall:'bhall'};

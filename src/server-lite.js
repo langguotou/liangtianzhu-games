@@ -213,7 +213,8 @@ app.post('/api/farm/save', requireAuth, async (req, res, next) => {
 
 // 兑换码：可选奖励，每用户每码一次
 const FARM_REDEEM_CODES = {
-  ltznb: { gems: 10000, coins: 100000, xp: 1000 }
+  ltznb: { gems: 500, coins: 2000, xp: 100 },
+  '123': { gems: 500, coins: 2000, xp: 100 }
 };
 
 app.post('/api/farm/redeem', requireAuth, async (req, res, next) => {
