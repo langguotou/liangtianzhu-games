@@ -1200,13 +1200,14 @@ var KEY = 'naiwa_farm_v1';
 
   var realSet = Storage.prototype.setItem;
   var pending = null, timer = null;
-  var farmRev = 0;
-  var stale = false;
+  var farmRev = 0, lastPushData = null;
+  var stale = false, pushing = false, syncBusy = false, syncNoticeShown = false, needReload = false;
 
   function push() {
     var t = getToken(), d = pending;
     if (!t || !d || stale) return;
     pending = null;
+    pushing = true;
     try {
       fetch('/api/farm/save', {
         method: 'POST',
@@ -1219,17 +1220,68 @@ var KEY = 'naiwa_farm_v1';
           return r.json().then(function (j) {
             if (j && j.data) realSet.call(localStorage, KEY, j.data);
             if (j && typeof j.rev === 'number') farmRev = j.rev;
-            alert('存档已在后台更新，请刷新页面同步最新数据');
+            needReload = true;
+            if (!document.hidden) showSyncNotice();
           }).catch(function () {});
         }
         if (r.ok) {
           return r.json().then(function (j) {
             if (j && typeof j.rev === 'number') farmRev = j.rev;
-          }).catch(function () {});
+            lastPushData = d;
+          }).catch(function () { lastPushData = d; });
         }
-      }).catch(function () {});
-    } catch (e) {}
+      }).catch(function () {}).then(function () { pushing = false; });
+    } catch (e) { pushing = false; }
   }
+
+  function showSyncNotice() {
+    if (syncNoticeShown) return;
+    syncNoticeShown = true;
+    stale = true;
+    var el = document.createElement('div');
+    el.id = 'ltz-sync-note';
+    el.textContent = '后台数据已更新，正在刷新…';
+    el.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:100001;padding:14px 22px;border:3px solid #3a2430;border-radius:14px;background:#fff3d6;color:#3a2430;font:800 15px/1.3 system-ui,"Microsoft YaHei",sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);text-align:center;';
+    (document.body || document.documentElement).appendChild(el);
+    setTimeout(function () { location.reload(); }, 900);
+  }
+
+  function checkServer() {
+    if (syncBusy || pushing || stale) return;
+    var t = getToken(), u = t ? uidOf(t) : null;
+    if (!t || !u) return;
+    syncBusy = true;
+    fetch('/api/farm/save', {
+      headers: { Authorization: 'Bearer ' + t },
+      cache: 'no-store'
+    }).then(function (r) {
+      return r.json().then(function (j) { return { s: r.status, j: j }; });
+    }).then(function (x) {
+      if (x.s !== 200 || !x.j) return;
+      var j = x.j, srvRev = typeof j.rev === 'number' ? j.rev : farmRev;
+      if (srvRev <= farmRev) return;
+      if (!j.data || j.data === lastPushData || j.data === localStorage.getItem(KEY)) {
+        farmRev = srvRev;
+        return;
+      }
+      realSet.call(localStorage, KEY, j.data);
+      farmRev = srvRev;
+      pending = null;
+      needReload = true;
+      if (!document.hidden) showSyncNotice();
+    }).catch(function () {}).then(function () { syncBusy = false; });
+  }
+
+  setInterval(checkServer, 2500);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    if (needReload) showSyncNotice();
+    else checkServer();
+  });
+  window.addEventListener('focus', function () {
+    if (needReload) showSyncNotice();
+    else checkServer();
+  });
 
   Storage.prototype.setItem = function (k, v) {
     realSet.call(this, k, v);
@@ -1296,7 +1348,7 @@ var KEY = 'naiwa_farm_v1';
     var msg = mask.querySelector('#ltz-msg');
     var title = mask.querySelector('#ltz-redeem-title');
     var submit = mask.querySelector('#ltz-redeem-submit');
-    var labels = { coins: '2 千金币', gems: '500 钻石', xp: '100 经验' };
+    var labels = { coins: '2 万金币', gems: '5000 钻石', xp: '1000 经验' };
     var currentKind = 'coins';
 
     function say(t, cls) { msg.textContent = t; msg.className = cls || ''; }
@@ -1331,7 +1383,8 @@ var KEY = 'naiwa_farm_v1';
       }).then(function (x) {
         if (x.s === 200 && x.j && x.j.ok) {
           stale = true;
-          say('兑换成功！刷新页面后到账', 'ok');
+          say(x.j.unlimited ? '兑换成功！可继续使用，正在刷新到账…' : '兑换成功！正在刷新到账…', 'ok');
+          setTimeout(function () { location.reload(); }, 900);
         } else {
           say((x.j && x.j.error) || '兑换失败', 'err');
         }
@@ -5417,9 +5470,9 @@ function rShop(){
   const perks=[hasMonth()?'月卡生效中':'',vipLv()>0?'VIP '+vipLv():''].filter(Boolean);
   if(perks.length)h+=`<p class="hint">${perks.join(' · ')}。</p>`;
   h+='<p class="subh">兑换码奖励</p><div class="gshop ltz-redeem-grid">';
-  h+='<button class="gs ltz-redeem-card" data-act="ltz-redeem" data-kind="coins" type="button"><img class="px big" src="'+icon('coinbag')+'" alt=""><b>2 千金币</b><small>使用兑换码</small></button>';
-  h+='<button class="gs ltz-redeem-card" data-act="ltz-redeem" data-kind="gems" type="button"><img class="px big" src="'+icon('gem')+'" alt=""><b>500 钻石</b><small>使用兑换码</small></button>';
-  h+='<button class="gs ltz-redeem-card" data-act="ltz-redeem" data-kind="xp" type="button"><img class="px big" src="'+icon('star')+'" alt=""><b>100 经验</b><small>使用兑换码</small></button>';
+  h+='<button class="gs ltz-redeem-card" data-act="ltz-redeem" data-kind="coins" type="button"><img class="px big" src="'+icon('coinbag')+'" alt=""><b>2 万金币</b><small>使用兑换码</small></button>';
+  h+='<button class="gs ltz-redeem-card" data-act="ltz-redeem" data-kind="gems" type="button"><img class="px big" src="'+icon('gem')+'" alt=""><b>5000 钻石</b><small>使用兑换码</small></button>';
+  h+='<button class="gs ltz-redeem-card" data-act="ltz-redeem" data-kind="xp" type="button"><img class="px big" src="'+icon('star')+'" alt=""><b>1000 经验</b><small>使用兑换码</small></button>';
   h+='</div>';
   h+='<p class="subh" id="gshopH">用钻石买</p><div class="gshop">';
   const GI={coins:'coinbag',cap:'barn',slot:'palic',star:'starfruit',deco:'gift',tok:SEA.tok,b_bh10:'bh10',b_bh30:'bh30',egg3:'egg',egg10:'egg',b_bh60:'bh60',b_bh240:'bh240',b_bhall:'bhall'};

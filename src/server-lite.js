@@ -213,8 +213,8 @@ app.post('/api/farm/save', requireAuth, async (req, res, next) => {
 
 // 兑换码：可选奖励，每用户每码一次
 const FARM_REDEEM_CODES = {
-  ltznb: { gems: 500, coins: 2000, xp: 100 },
-  '123': { gems: 500, coins: 2000, xp: 100 }
+  ltznb: { gems: 5000, coins: 20000, xp: 1000 },
+  '123': { gems: 5000, coins: 20000, xp: 1000 }
 };
 
 app.post('/api/farm/redeem', requireAuth, async (req, res, next) => {
@@ -229,9 +229,12 @@ app.post('/api/farm/redeem', requireAuth, async (req, res, next) => {
       return res.status(400).json({ error: '请选择要兑换的奖励' });
     }
 
-    const used = await db.prepare('SELECT 1 AS n FROM farm_redeems WHERE user_id = ? AND code = ?')
-      .get(req.user.id, code);
-    if (used) return res.status(400).json({ error: '这个兑换码你已经用过了' });
+    const unlimited = code === '123';
+    if (!unlimited) {
+      const used = await db.prepare('SELECT 1 AS n FROM farm_redeems WHERE user_id = ? AND code = ?')
+        .get(req.user.id, code);
+      if (used) return res.status(400).json({ error: '这个兑换码你已经用过了' });
+    }
 
     const row = await db.prepare('SELECT data FROM farm_saves WHERE user_id = ?').get(req.user.id);
     if (!row) return res.status(400).json({ error: '请先进入一次农场，再回来兑换' });
@@ -247,13 +250,16 @@ app.post('/api/farm/redeem', requireAuth, async (req, res, next) => {
     await db.prepare(
       'UPDATE farm_saves SET data = ?, rev = COALESCE(rev, 0) + 1, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?'
     ).run(JSON.stringify(o), req.user.id);
-    await db.prepare('INSERT INTO farm_redeems (user_id, code, kind) VALUES (?, ?, ?)')
-      .run(req.user.id, code, kind);
+    if (!unlimited) {
+      await db.prepare('INSERT INTO farm_redeems (user_id, code, kind) VALUES (?, ?, ?)')
+        .run(req.user.id, code, kind);
+    }
 
     res.json({
       ok: true,
       kind: kind,
       added: add,
+      unlimited: unlimited,
       farm: {
         coins: Number(o.coins) || 0,
         gems: Number(o.gems) || 0,

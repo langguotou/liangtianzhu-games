@@ -529,7 +529,7 @@
                 if (r.farm[k] !== undefined) i.value = r.farm[k];
               });
             }
-            toast('已保存，玩家重新进入农场后生效');
+            toast('已保存，农场页面会在几秒内自动刷新');
           })
           .catch(function (e) { toast(e.message, true); })
           .finally(function () { saveFarm.disabled = false; });
