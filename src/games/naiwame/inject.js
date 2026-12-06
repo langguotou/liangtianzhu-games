@@ -29,6 +29,28 @@
       });
     } catch (e) {}
   }
+  // 用站点账号自动登录游戏账号（只做一次，避免反复刷新）
+  (function autoLogin() {
+    try {
+      var site = localStorage.getItem('token') || localStorage.getItem('guestToken') || '';
+      if (!site) return;
+      if (localStorage.getItem('naiwaacct:token')) return;
+      if (sessionStorage.getItem('ltz.nw.autologin')) return;
+      fetch('/mp/api/me', { headers: { 'X-LTZ-User': site } })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d || !d.ok || !d.username) return;
+          try {
+            localStorage.setItem('naiwaacct:token', site);
+            localStorage.setItem('naiwaacct:user', d.username);
+            sessionStorage.setItem('ltz.nw.autologin', '1');
+          } catch (e) {}
+          location.reload();
+        })
+        .catch(function () {});
+    } catch (e) {}
+  })();
+
   setInterval(function () { flush(120000); }, 15000);
   document.addEventListener('visibilitychange', function () { if (document.hidden) flush(10000); else last = Date.now(); });
   window.addEventListener('pagehide', function () { flush(10000); });
