@@ -1,0 +1,95 @@
+/* 奶蛙小窝 0.10.183 · 好友聊天气泡（social-*），和 bubble-skins.css / nest-bubbles.css 同一套 [data-bubble-skin] 接口
+ *
+ *   <div class="sx-msg-b" data-bubble-skin="social-egg">你好呀<i></i></div>
+ * 聊天、来访留言、拜访时好友家的台词气泡（#speech）都直接复用；小窝里的 nest-* / astral-* 气泡也能在聊天里用。
+ *   social-cream  奶油白     R    免费，干净的白底
+ *   social-egg    奶黄奶蛋   R    奶黄底，右下角趴着一只奶黄奶蛋（奶蛙农场的像素奶蛋）
+ *   social-lime   青柠奶蛋   R    青柠底，右下角一只青柠奶蛋
+ *   social-candy  糖果条纹   SR   粉白糖果条纹，柔光扫过
+ *   social-star   鎏金星语   SSR  香槟金边 + 闪烁四芒星（沿用典藏气泡的金边和扫光）
+ * 图片路径相对本文件（assets/social/）。
+ */
+[data-bubble-skin^="social-"] {
+  --bs-r: 18px;
+  --bs-ts: none;
+}
+[data-bubble-skin="social-cream"] {
+  --bs-bg: #ffffff;
+  --bs-tail: #ffffff;
+  --bs-gold: #e6e1d6;
+  --bs-gold2: rgba(0, 0, 0, 0);
+  --bs-text: #3b3226;
+  --bs-glow: rgba(0, 0, 0, 0);
+  --bs-shine: rgba(0, 0, 0, 0);
+}
+[data-bubble-skin="social-egg"] {
+  --bs-bg: linear-gradient(170deg, #fffbe9 0%, #fff1bd 62%, #ffe48a 100%);
+  --bs-tail: #ffe89a;
+  --bs-gold: #e6b53a;
+  --bs-gold2: #f7d97a;
+  --bs-text: #5a3d06;
+  --bs-glow: rgba(253, 214, 92, .3);
+  --bs-shine: rgba(255, 255, 255, .7);
+}
+[data-bubble-skin="social-lime"] {
+  --bs-bg: linear-gradient(170deg, #fbffe9 0%, #f0faa3 62%, #e2f07a 100%);
+  --bs-tail: #e6f282;
+  --bs-gold: #a9c400;
+  --bs-gold2: #d4e86a;
+  --bs-text: #3e4a06;
+  --bs-glow: rgba(189, 226, 0, .25);
+  --bs-shine: rgba(255, 255, 255, .7);
+}
+[data-bubble-skin="social-candy"] {
+  --bs-bg: repeating-linear-gradient(135deg, #fff6f9 0 10px, #ffe0ea 10px 20px);
+  --bs-tail: #ffe4ec;
+  --bs-gold: #f08aa8;
+  --bs-gold2: #ffc2d3;
+  --bs-text: #6c2238;
+  --bs-glow: rgba(255, 140, 175, .32);
+  --bs-shine: rgba(255, 255, 255, .8);
+}
+[data-bubble-skin="social-star"] {
+  --bs-bg: radial-gradient(130% 150% at 25% 0%, #fffaf0 0%, #fbefd2 55%, #f2dcaa 100%);
+  --bs-tail: #f4e0b2;
+  --bs-gold: #d6aa52;
+  --bs-gold2: #a97a32;
+  --bs-text: #4a3410;
+  --bs-glow: rgba(255, 214, 140, .45);
+  --bs-shine: rgba(255, 255, 255, .85);
+  --bs-ts: 0 1px 0 rgba(255, 255, 255, .7);
+}
+/* 里面那圈：R 是一圈细白线，不扫光 */
+[data-bubble-skin="social-cream"]::before,
+[data-bubble-skin="social-egg"]::before,
+[data-bubble-skin="social-lime"]::before {
+  border-color: rgba(255, 255, 255, .9);
+  opacity: 1;
+  animation: none;
+  background: none;
+}
+[data-bubble-skin="social-cream"]::before { border-color: transparent; }
+[data-bubble-skin="social-candy"]::before { border-color: rgba(255, 255, 255, .95); opacity: .95; }
+/* 贴纸：奶蛋趴在右下角；奶油白没有贴纸 */
+[data-bubble-skin="social-cream"]::after { display: none; }
+[data-bubble-skin="social-egg"]::after,
+[data-bubble-skin="social-lime"]::after {
+  top:auto;right:-12px;bottom:-10px;left:auto;inset: auto -12px -10px auto;
+  width: 26px; height: 26px;
+  filter: none;
+  animation: none;
+  background: url("emotes/egg-yellow-blink.webp") center / contain no-repeat;
+  image-rendering: pixelated;
+}
+[data-bubble-skin="social-lime"]::after { background-image: url("emotes/egg-green-joy.webp"); }
+[data-bubble-skin="social-candy"]::after {
+  filter: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='8.5' fill='%23fff' stroke='%23e0668b' stroke-width='1.6'/%3E%3Cpath d='M16 7.5a8.5 8.5 0 0 1 0 17' fill='none' stroke='%23ff9ab8' stroke-width='4'/%3E%3Cpath d='M7.5 16 3 12.5v7zM24.5 16l4.5-3.5v7z' fill='%23ffb1c6' stroke='%23e0668b' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") left top / 26px 26px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 14s-5.5-3.3-5.5-7A3 3 0 0 1 8 5a3 3 0 0 1 5.5 2c0 3.7-5.5 7-5.5 7z' fill='%23ffffff' stroke='%23f08aa8' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") right 9px bottom 8px / 12px 12px no-repeat;
+}
+/* social-star：沿用通用规则的鎏金月牙徽章 + 闪烁四芒星（不覆盖 ::after） */
+
+@media (prefers-reduced-motion: reduce) {
+  [data-bubble-skin^="social-"]::before, [data-bubble-skin^="social-"]::after { animation: none; }
+}

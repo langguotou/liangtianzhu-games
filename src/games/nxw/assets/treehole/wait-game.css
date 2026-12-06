@@ -1,0 +1,21 @@
+.th-wait{box-sizing:border-box;width:100%;margin:auto;padding:28px 22px 20px;overflow-y:auto;color:#52684e}
+.th-wait[hidden],.th-wait [hidden]{display:none!important}
+.th-is-waiting .th-companion{display:none!important}
+.th-wait-heading{text-align:center}.th-wait-heading h3{margin:10px 0 8px;font-size:22px;line-height:1.4;letter-spacing:.02em}
+.th-wait-heading p{min-height:42px;margin:0;font-size:13px;line-height:1.7;color:#83907b}
+.th-wait-leaf{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:18px;background:#eef2e4;color:#789363}
+.th-wait-leaf svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.th-wait-track{height:5px;border-radius:9px;background:#e7ecdd;margin:16px 0 26px;overflow:hidden}
+.th-wait-track i{display:block;height:100%;width:0;border-radius:inherit;background:#829e6d;transition:width .2s}
+.th-wait-track.is-working i{width:30%!important;animation:th-wait-work 1.5s ease-in-out infinite}
+@keyframes th-wait-work{from{transform:translateX(-100%)}to{transform:translateX(440%)}}
+.th-wait-game{border:1px solid #dce5ce;border-radius:20px;overflow:hidden;background:#eef2e5;box-shadow:0 5px 0 #e7ecde}
+.th-wait-game canvas,.nw-startup-wait canvas{display:block;width:100%;height:auto;aspect-ratio:600/220;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;outline-offset:-4px}
+.th-wait-game canvas:focus-visible,.nw-startup-wait canvas:focus-visible{outline:3px solid #759c6e}
+.th-wait-help{font-size:12px;line-height:1.7;color:#8a967d;text-align:center;margin:16px 0 22px}
+.th-wait .th-primary{margin-top:8px}.th-wait .th-secondary{width:100%;margin:8px 0;font-size:13px}.th-wait .th-link{display:block;margin:auto;min-height:40px;color:#8d967e}
+.nw-startup-wait{width:min(88%,380px);border:1px solid #dbe3ca;border-radius:17px;overflow:hidden;margin-top:8px;background:#f1f4e9;text-align:center}
+.nw-startup-wait small{display:block;font-size:10px;line-height:1.6;letter-spacing:0;color:#7e8e6c;padding:8px 5px}
+@media(min-width:650px){.th-wait{padding:35px 36px}}
+@media(max-height:560px){.th-wait{padding:12px 18px}.th-wait-leaf{display:none}.th-wait-track{margin:6px 0 12px}.th-wait-help{margin:10px 0}.th-wait-heading p{min-height:0}.th-wait-game{max-width:330px;margin:auto}}
+@media(prefers-reduced-motion:reduce){.th-wait-track.is-working i{animation:none;width:100%!important;opacity:.6}.th-wait-track i{transition:none}}

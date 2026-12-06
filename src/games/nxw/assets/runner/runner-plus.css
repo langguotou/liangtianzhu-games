@@ -1,0 +1,214 @@
+/* 奶蛙小窝 · 跑酷界面（0.10.141）：顶部计数、道具小标签、弹窗与结算页、选图页的两个按钮和小面板。
+ * 手绘素材在 ../ui/hand/，道具徽章在 props/。夸奖字（NICE!/PERFECT!/COMBO）保持游戏原来的画法，这里不动。 */
+
+/* ---------------- 顶部计数：不要大纸板，数字直接浮在画面上（描边字），左边距离、右边饼干，连击到 2 才出现 */
+html.k-theme .runner-ui .runner-hud{display:grid!important;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;gap:0 10px;
+  top:calc(8px + var(--platform-safe-top,0px))!important;left:12px!important;right:12px!important;width:auto!important;padding:0!important;
+  background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;border-radius:0!important;pointer-events:none}
+html.k-theme .runner-ui #runnerDistance{grid-column:1;grid-row:1;justify-self:start;font-size:30px!important;font-weight:900!important;line-height:1.1!important;color:#fff!important;text-shadow:var(--ol);letter-spacing:.5px;font-variant-numeric:tabular-nums}
+html.k-theme .runner-ui #runnerCoins{grid-column:2;grid-row:1;display:inline-flex!important;align-items:center;gap:6px;min-width:84px;justify-content:flex-end;padding:2px 14px 2px 6px;
+  border-style:solid;border-width:8px 14px 8px 8px;border-color:transparent;border-image:url(../ui/hand/pill.webp) 44 fill / 8px 14px 8px 8px stretch;
+  font-size:20px!important;font-weight:900!important;color:var(--ink,#3d2b1f)!important;font-variant-numeric:tabular-nums;text-shadow:none!important}
+html.k-theme .runner-ui #runnerCoins::before{content:"";width:28px;height:28px;margin:-6px 0;background:url(../ui/hand/i-cookie.webp) center/contain no-repeat;flex:none}
+html.k-theme .runner-ui .runner-hud small{grid-column:1/-1;grid-row:2;display:flex!important;align-items:center;gap:8px;margin-top:2px;font-size:13px!important;font-weight:900!important;color:#fff!important;text-shadow:var(--ol-s)}
+html.k-theme .runner-ui #runnerCombo:empty{display:none}
+html.k-theme .runner-ui #runnerCombo{padding:1px 8px;border-radius:10px;background:linear-gradient(90deg,#ff8fb1,#c38bff);border:2px solid #3d2b1f;color:#fff;text-shadow:var(--ol-s);font-style:italic}
+
+/* 道具倒计时小标签：换成徽章 */
+html.k-theme .runner-powers{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+html.k-theme .runner-powers .power-chip{display:inline-flex;align-items:center;gap:4px;padding:0 10px 0 4px!important;min-height:32px;border-style:solid!important;border-width:7px 12px 7px 7px!important;border-color:transparent!important;border-image:url(../ui/hand/pill.webp) 44 fill / 7px 12px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;font-size:12.5px!important;font-weight:900!important;color:var(--ink,#3d2b1f)!important}
+html.k-theme .runner-powers .power-chip b{width:28px;height:28px;margin:-6px 0 -6px -4px;font-size:0!important;background:center/contain no-repeat}
+html.k-theme .runner-powers .power-chip[data-p="0"] b{background-image:url(props/prop-0.webp)}
+html.k-theme .runner-powers .power-chip[data-p="1"] b{background-image:url(props/prop-1.webp)}
+html.k-theme .runner-powers .power-chip[data-p="2"] b{background-image:url(props/prop-2.webp)}
+html.k-theme .runner-powers .power-chip[data-p="3"] b{background-image:url(props/prop-3.webp)}
+html.k-theme .runner-powers .power-chip[data-p="4"] b{background-image:url(props/prop-4.webp)}
+html.k-theme .runner-powers .power-chip[data-p="5"] b{background-image:url(props/prop-5.webp)}
+html.k-theme .runner-powers .power-chip[data-p="6"] b{background-image:url(props/prop-6.webp)}
+html.k-theme .runner-powers .power-chip strong{color:#e0566e!important}
+
+/* ---------------- 弹窗（出发 / 暂停 / 结算）：纸板 + 丝带标题 */
+html.k-theme .runner-modal{display:flex!important;align-items:safe center;justify-content:center;overflow-y:auto;padding:52px 12px calc(16px + var(--safe,0px))!important;background:rgba(43,33,24,.5)!important}
+html.k-theme .runner-modal[hidden]{display:none!important}
+html.k-theme .runner-modal > section{position:relative;display:flex;flex-direction:column;width:100%;max-width:400px;margin:auto 0;padding:0!important;text-align:center;overflow:visible!important;animation:rp-pop .3s cubic-bezier(.2,1.5,.4,1)}
+@keyframes rp-pop{from{transform:scale(.86);opacity:.4}to{transform:none;opacity:1}}
+html.k-theme .runner-modal .runner-tag{display:none!important}
+html.k-theme .runner-modal > section h2{align-self:center;margin:-46px auto 8px!important;padding:9px 40px 14px!important;background:url(../ui/hand/ribbon-orange.webp) center/100% 100% no-repeat;color:#fff!important;font-size:21px!important;letter-spacing:1px;text-shadow:var(--ol);white-space:nowrap}
+html.k-theme .runner-modal .runner-panel-body{margin:0 2px 10px;font-size:14px;font-weight:700;line-height:1.7;color:var(--ink2,#6b5440)}
+html.k-theme .runner-modal section .run-primary{order:5;display:block;width:100%;min-height:56px!important;font-size:20px!important;animation:rp-breathe 1.6s ease-in-out infinite}
+@keyframes rp-breathe{50%{transform:scale(1.03)}}
+html.k-theme .runner-modal section .run-motion,html.k-theme .runner-modal section .run-home{order:7;display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-top:8px;border-style:solid!important;border-width:11px 13px!important;border-color:transparent!important;border-image:url(../ui/hand/pb-cream.webp) 40 46 46 fill / 11px 13px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;font-size:15px!important;font-weight:900!important;color:var(--ink,#3d2b1f)!important}
+
+/* 结算页：再来一局 → 看广告翻倍 → 返回小窝；不要“动态”；心愿缩成一行 */
+html.k-theme .runner-modal section.rp-result .run-motion{display:none!important}
+html.k-theme .runner-modal section.rp-result .run-home{width:100%;margin-top:10px}
+html.k-theme .runner-modal .rp-result .run-result-score{display:flex;flex-direction:column;align-items:center;margin:0 0 6px}
+html.k-theme .runner-modal .rp-result .run-result-score strong{font-size:52px;line-height:1;font-weight:900;color:#fff;text-shadow:var(--ol),0 6px 0 rgba(61,43,31,.25)}
+html.k-theme .runner-modal .rp-result .run-result-score span{margin-top:4px;font-size:14px;font-weight:900;color:var(--ink2,#6b5440)}
+html.k-theme .runner-modal .rp-result .run-result-rewards{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;margin:4px 0 8px;padding:8px 10px;border-radius:16px;background:#fff3d6;border:2.5px dashed #e8c98f;font-size:18px;font-weight:900;color:var(--ink,#3d2b1f)}
+html.k-theme .runner-modal .rp-result .run-result-rewards em{font-style:normal;color:#8a6ad6}
+html.k-theme .runner-modal .rp-result .run-reward-label{flex-basis:100%;font-size:11px;font-weight:800;color:var(--sub,#9b8064)}
+html.k-theme .runner-modal .rp-result .wish-brief{display:flex!important;align-items:center;gap:8px;width:100%;min-height:0!important;margin:0 0 6px;padding:6px 10px!important;border:2px solid #cfe5c4!important;border-radius:14px!important;background:#f1fbe9!important;box-shadow:none!important;text-align:left}
+html.k-theme .runner-modal .rp-result .wish-icon{width:28px!important;height:28px!important;flex:none}
+html.k-theme .runner-modal .rp-result .wish-brief-copy{display:flex!important;flex-wrap:wrap;align-items:baseline;gap:0 6px;flex:1;min-width:0}
+html.k-theme .runner-modal .rp-result .wish-kicker,html.k-theme .runner-modal .rp-result .wish-track{display:none!important}
+html.k-theme .runner-modal .rp-result .wish-brief-copy b{font-size:13.5px;font-weight:900;color:var(--ink,#3d2b1f)}
+html.k-theme .runner-modal .rp-result .wish-brief-copy b::before{content:"心愿 · "}
+html.k-theme .runner-modal .rp-result .wish-brief-status{font-size:12px;font-weight:800;color:#3f9a57}
+html.k-theme .runner-modal .rp-result .run-result-goal{font-size:12px;line-height:1.5;color:var(--sub,#9b8064)}
+html.k-theme .runner-modal .rp-result .run-result-detail{margin-top:6px;padding:4px 10px;border:2px dashed #e0c99e;border-radius:12px;background:#fffaf0;font-size:12px;text-align:left}
+html.k-theme .runner-modal .rp-result .run-result-detail summary{font-weight:900;color:var(--ink2,#6b5440);cursor:pointer}
+.runner-modal .rp-double{order:6;display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:8px 10px;border:3px solid #3d2b1f;border-radius:18px;background:linear-gradient(180deg,#fff6c9,#ffd76a);box-shadow:0 4px 0 #c98b2a;font:inherit;text-align:left;color:var(--ink,#3d2b1f);cursor:pointer}
+.runner-modal .rp-double:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 #c98b2a}
+.runner-modal .rp-double .rp-ad{flex:none;width:40px;height:40px;border-radius:12px;background:#ff7a59 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7l8 5-8 5z' fill='%23fff'/%3E%3C/svg%3E") center/70% no-repeat;border:2.5px solid #3d2b1f}
+.runner-modal .rp-double span{display:flex;flex-direction:column;flex:1;min-width:0}
+.runner-modal .rp-double b{font-size:15px;font-weight:900}
+.runner-modal .rp-double small{font-size:12px;font-weight:800;color:#9a5b12}
+.runner-modal .rp-double em{flex:none;padding:6px 12px;border-radius:12px;background:#4caf50;border:2.5px solid #3d2b1f;font-style:normal;font-size:15px;font-weight:900;color:#fff;text-shadow:var(--ol-s)}
+.runner-modal .rp-double.done{background:#e8f8ea;box-shadow:0 4px 0 #9bcf9f}
+.runner-modal .rp-double.done .rp-ad{background-color:#4caf50}
+.runner-modal .rp-double:disabled{cursor:default}
+@media (prefers-reduced-motion:reduce){html.k-theme .runner-modal section .run-primary,html.k-theme .runner-modal > section{animation:none}}
+
+/* ---------------- runnerwip：不是夸奖的提示（小鸟来了 / 饼干被偷），样子仿照游戏的夸奖字，不带“漂亮的操作” */
+.runner-ui .rp-say{position:absolute;left:50%;top:calc(116px + var(--platform-safe-top,0px));z-index:6;display:flex;flex-direction:column;align-items:center;gap:3px;width:max-content;max-width:calc(100% - 32px);
+  transform:translateX(-50%) scale(.6);opacity:0;pointer-events:none;text-align:center;transition:opacity .22s ease,transform .3s cubic-bezier(.2,1.6,.4,1)}
+.runner-ui .rp-say.on{opacity:1;transform:translateX(-50%) scale(1)}
+.runner-ui .rp-say b{font:900 29px/1.15 sans-serif;letter-spacing:1px;color:#fff1ba;
+  text-shadow:0 3px 0 #365b4c,3px 0 0 #365b4c,-3px 0 0 #365b4c,0 -3px 0 #365b4c,2px 2px 0 #365b4c,-2px 2px 0 #365b4c,2px -2px 0 #365b4c,-2px -2px 0 #365b4c,0 5px 0 rgba(54,91,76,.35)}
+.runner-ui .rp-say small{font:800 14px/1.3 sans-serif;color:#365b4c;
+  text-shadow:0 2px 0 #f8faef,2px 0 0 #f8faef,-2px 0 0 #f8faef,0 -2px 0 #f8faef,1px 1px 0 #f8faef,-1px 1px 0 #f8faef,1px -1px 0 #f8faef,-1px -1px 0 #f8faef}
+.runner-ui .rp-say-bad b{color:#ffd3c6;text-shadow:0 3px 0 #7a3426,3px 0 0 #7a3426,-3px 0 0 #7a3426,0 -3px 0 #7a3426,2px 2px 0 #7a3426,-2px 2px 0 #7a3426,2px -2px 0 #7a3426,-2px -2px 0 #7a3426,0 5px 0 rgba(122,52,38,.3)}
+.runner-ui .rp-say-ok b{color:#e6ffd6}
+.runner-ui .rp-say.rp-say-place{top:calc(222px + var(--platform-safe-top,0px))}
+.runner-ui .rp-say-place b{font-size:32px;color:#ffffff}
+.runner-ui .runner-modal:not([hidden]) ~ .rp-say{display:none}
+@media (prefers-reduced-motion:reduce){.runner-ui .rp-say,.runner-ui .rp-say.on{transform:translateX(-50%);transition:opacity .2s ease}}
+
+/* ---------------- runnerwip：今日挑战（选图页一张卡片、结算页一行） */
+.rp-prep .rp-day{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:3px;align-items:center;padding:7px 12px;border:2.5px solid #e8c98f;border-radius:18px;background:linear-gradient(180deg,#fffaf0,#fff0cc);color:var(--ink,#3d2b1f);text-align:left}
+.rp-prep .rp-day-ico,.runner-modal .rp-dayrow .rp-day-ico{flex:none;width:38px;height:38px;border-radius:50%;background:#ffd23f url(../ui/hand/i-star.webp) center/64% no-repeat;border:2.5px solid #3d2b1f}
+.rp-prep .rp-day-ico{grid-row:1/3}
+.rp-prep .rp-day-txt{display:flex;align-items:baseline;gap:6px;min-width:0}
+.rp-prep .rp-day-txt b{font-size:14px;font-weight:900;white-space:nowrap}
+.rp-prep .rp-day-txt small{font-size:12.5px;font-weight:800;color:#a0621b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rp-prep .rp-day-right{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rp-prep .rp-day-bar{display:block;height:9px;border-radius:6px;background:#f1e4c8;border:2px solid #3d2b1f;overflow:hidden}
+.rp-prep .rp-day-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff9f1c)}
+.rp-prep .rp-day-right small{font-size:11px;font-weight:700;color:var(--sub,#9b8064);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rp-prep .rp-day.done{background:#eefbe9;border-color:#b9e2b0}
+.rp-prep .rp-day.done .rp-day-ico{background-color:#7ed957}
+.rp-prep .rp-day-ok{font-style:normal;font-size:12.5px;font-weight:900;color:#3f9a57}
+.runner-modal .rp-dayrow{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 6px;padding:6px 10px;border:2px solid #f0d9a6;border-radius:14px;background:#fff8e6;text-align:left;color:var(--ink,#3d2b1f)}
+.runner-modal .rp-dayrow .rp-day-ico{width:30px;height:30px;border-width:2px}
+.runner-modal .rp-dayrow span{display:flex;flex-direction:column;flex:1;min-width:0}
+.runner-modal .rp-dayrow b{font-size:13.5px;font-weight:900}
+.runner-modal .rp-dayrow small{font-size:11.5px;font-weight:700;color:var(--sub,#9b8064);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.runner-modal .rp-dayrow em{flex:none;font-style:normal;font-size:13px;font-weight:900;color:#a0621b}
+.runner-modal .rp-dayrow.done{border-color:#cfe5c4;background:#f1fbe9}
+.runner-modal .rp-dayrow.done em{color:#3f9a57}
+.runner-modal .rp-dayrow.done .rp-day-ico{background-color:#7ed957}
+
+/* ---------------- 选图页：两个按钮 */
+.rp-prep{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 10px}
+.rp-prep .rp-chip{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 10px;border:2.5px solid #e0c99e;border-radius:18px;background:#fffaf0;font:inherit;text-align:left;color:var(--ink,#3d2b1f);cursor:pointer}
+.rp-prep .rp-chip:active{transform:scale(.97)}
+.rp-prep .rp-chip img{width:40px;height:40px;object-fit:contain;flex:none}
+.rp-prep .rp-chip span{display:flex;flex-direction:column;min-width:0}
+.rp-prep .rp-chip b{font-size:14px;font-weight:900;white-space:nowrap}
+.rp-prep .rp-chip small{font-size:11px;font-weight:700;color:var(--sub,#9b8064);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rp-prep .rp-paw{flex:none;width:40px;height:40px;border-radius:50%;background:#ffb7c9 url(../ui/hand/i-paw.webp) center/62% no-repeat;border:2.5px solid #3d2b1f}
+.rp-prep .rp-stack{position:relative;flex:none;width:44px;height:40px}
+.rp-prep .rp-stack img{position:absolute;width:30px;height:30px}
+.rp-prep .rp-stack img:first-child{left:0;top:0}.rp-prep .rp-stack img:last-child{right:0;bottom:0}
+
+/* 小面板（选宠物 / 道具升级） */
+.rp-pane{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:3150;display:flex;align-items:flex-end;justify-content:center;background:rgba(43,33,24,.45);font-family:var(--k-font,system-ui,sans-serif)}
+.rp-pane[hidden]{display:none}
+.rp-pane .rp-sheet{position:relative;width:min(100%,460px);max-height:82%;overflow-y:auto;padding:44px 14px calc(16px + var(--safe,0px));border-style:solid;border-width:24px 18px 0;border-color:transparent;border-image:url(../ui/hand/panel.webp) 70 64 64 fill / 24px 18px 0 stretch;color:var(--ink,#3d2b1f);animation:rp-up .28s cubic-bezier(.2,1.3,.4,1)}
+@keyframes rp-up{from{transform:translateY(40%);opacity:.5}to{transform:none;opacity:1}}
+.rp-pane h3{position:absolute;top:-6px;left:50%;transform:translateX(-50%);margin:0;padding:9px 36px 14px;background:url(../ui/hand/ribbon-pink.webp) center/100% 100% no-repeat;color:#fff;font-size:19px;font-weight:900;text-shadow:var(--ol);white-space:nowrap}
+.rp-pane .rp-x{position:absolute;top:-14px;right:-8px;width:44px;height:44px;border:0;background:url(../ui/hand/i-close.webp) center/52% no-repeat,url(../ui/hand/btn-red.webp) center/contain no-repeat;cursor:pointer}
+.rp-pane .rp-tip{margin:0 2px 10px;font-size:12.5px;font-weight:700;color:var(--ink2,#6b5440)}
+.rp-pane .rp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rp-pane .rp-card{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border:2.5px solid #e0c99e;border-radius:16px;background:#fffaf0;font:inherit;color:inherit;cursor:pointer}
+.rp-pane .rp-card.on{border-color:#3d2b1f;background:#e8f8ea;box-shadow:0 0 0 3px #9be8b4}
+.rp-pane .rp-card img{width:58px;height:58px;object-fit:contain}
+.rp-pane .rp-card .rp-none{display:grid;place-items:center;width:58px;height:58px;font-style:normal;font-size:26px;color:#c9b08a}
+.rp-pane .rp-card b{font-size:14px;font-weight:900}
+.rp-pane .rp-card b em{margin-left:3px;font-style:normal;font-size:10px;color:#c7782a}
+.rp-pane .rp-card small{font-size:10.5px;font-weight:700;line-height:1.35;color:var(--sub,#9b8064)}
+.rp-pane .rp-list{display:flex;flex-direction:column;gap:6px}
+.rp-pane .rp-row{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:16px;background:#fffaf0;border:2px solid #f0e0bf}
+.rp-pane .rp-row.up{animation:rp-flash .5s ease-out}
+@keyframes rp-flash{40%{background:#fff0b0;transform:scale(1.02)}}
+.rp-pane .rp-row img{width:46px;height:46px;flex:none}
+.rp-pane .rp-row > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rp-pane .rp-row b{font-size:14.5px;font-weight:900}
+.rp-pane .rp-row small{font-size:11px;font-weight:800;color:var(--sub,#9b8064)}
+.rp-pane .rp-bar{display:block;height:9px;border-radius:6px;background:#f1e4c8;border:2px solid #3d2b1f;overflow:hidden}
+.rp-pane .rp-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff9f1c)}
+.rp-pane .rp-row button{flex:none;display:inline-flex;align-items:center;gap:3px;min-width:74px;justify-content:center;padding:8px 10px;border:2.5px solid #3d2b1f;border-radius:14px;background:#7ed957;font:inherit;font-size:14px;font-weight:900;color:#fff;text-shadow:var(--ol-s);box-shadow:0 3px 0 #3f8a3f;cursor:pointer}
+.rp-pane .rp-row button:disabled{background:#e6dccb;color:#a8987f;text-shadow:none;box-shadow:none;cursor:default}
+.rp-pane .rp-row button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #3f8a3f}
+.rp-pane .rp-ck{width:18px;height:18px;background:url(../ui/hand/i-cookie.webp) center/contain no-repeat}
+@media (prefers-reduced-motion:reduce){.rp-pane .rp-sheet,.rp-pane .rp-row.up{animation:none}}
+
+/* ---------------------------------------------------------------- 0.10.162 开跑过渡页（干净的白色小页）
+ * 只用 transform / opacity 动画：后面建跑酷场景时主线程会忙一两秒，这类动画不受影响，奶蛋不会停。
+ * 盖上是立刻的（.snap 关掉过渡），揭开时淡出。.calm = 减少动态：不蹦，只有三个小点慢慢闪。 */
+.rp-load{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:9900;display:flex;align-items:center;justify-content:center;background:#fffdf6;opacity:0;transition:opacity .24s ease;font-family:"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei",system-ui,sans-serif;color:#3c493a;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}
+.rp-load[hidden]{display:none}
+.rp-load.on{opacity:1}
+.rp-load.snap{transition:none}
+.rp-load-box{display:flex;flex-direction:column;align-items:center;transform:translateY(-5vh)}
+.rp-load-stage{position:relative;width:228px;height:156px;margin-bottom:14px}
+.rp-load-egg{position:absolute;left:50%;bottom:24px;width:108px;height:108px;margin-left:-54px;transform-origin:50% 94%;will-change:transform;animation:rp-load-hop .64s cubic-bezier(.33,0,.4,1) infinite}
+.rp-load-egg img{display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 80%;will-change:transform;animation:rp-load-tilt 1.28s ease-in-out infinite;-webkit-user-drag:none}
+.rp-load-shadow{position:absolute;left:50%;bottom:19px;width:72px;height:12px;margin-left:-36px;border-radius:50%;background:rgba(74,96,66,.17);will-change:transform,opacity;animation:rp-load-shadow .64s cubic-bezier(.33,0,.4,1) infinite}
+.rp-load-rail{position:absolute;left:8px;right:8px;bottom:0;height:14px;overflow:hidden;border-radius:7px}
+.rp-load-rail::before{content:"";position:absolute;left:0;right:0;top:3px;height:2px;border-radius:2px;background:#cfdcc6;box-shadow:0 6px 0 #cfdcc6}
+.rp-load-rail i{position:absolute;left:0;top:0;width:calc(100% + 22px);height:14px;background:repeating-linear-gradient(90deg,#b7cbad 0 5px,transparent 5px 22px);will-change:transform;animation:rp-load-rail .42s linear infinite}
+.rp-load-box>b{font-size:20px;font-weight:850;letter-spacing:2px;color:#3c493a}
+.rp-load-box>small{display:flex;align-items:baseline;gap:5px;margin-top:6px;font-size:13px;font-weight:600;color:#7a8a70}
+.rp-load-dots{display:inline-flex;gap:3px}
+.rp-load-dots i{width:4px;height:4px;border-radius:50%;background:#8fae82;animation:rp-load-dot 1s ease-in-out infinite}
+.rp-load-dots i:nth-child(2){animation-delay:.16s}
+.rp-load-dots i:nth-child(3){animation-delay:.32s}
+@keyframes rp-load-hop{0%,100%{transform:translateY(0) scale(1.07,.92)}18%{transform:translateY(-10px) scale(.96,1.05)}50%{transform:translateY(-34px) scale(1,1)}82%{transform:translateY(-10px) scale(.97,1.04)}}
+@keyframes rp-load-tilt{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes rp-load-shadow{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.62);opacity:.55}}
+@keyframes rp-load-rail{from{transform:translateX(0)}to{transform:translateX(-22px)}}
+@keyframes rp-load-dot{0%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.rp-load.calm .rp-load-egg,.rp-load.calm .rp-load-egg img,.rp-load.calm .rp-load-shadow,.rp-load.calm .rp-load-rail i{animation:none}
+@media (prefers-reduced-motion:reduce){.rp-load-egg,.rp-load-egg img,.rp-load-shadow,.rp-load-rail i{animation:none}}
+
+/* ---------- 0.10.208 失败后复活卡：放在 body 上（跑酷模式会藏 #app 里的其他东西）；星钻购买窗 .mz-layer 9500 盖在上面 */
+.rp-rv{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:9400;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(43,33,24,0);transition:background .22s ease;font-family:"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei",system-ui,sans-serif;color:#4a3a2c;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.rp-rv[hidden]{display:none}
+.rp-rv.on{background:rgba(43,33,24,.5)}
+.rp-rv-card{position:relative;width:min(320px,100%);box-sizing:border-box;padding:46px 20px 16px;border-radius:24px;background:#fffaf0;box-shadow:0 2px 0 rgba(90,70,54,.12),0 18px 40px rgba(43,33,24,.28);text-align:center;transform:translateY(16px) scale(.94);opacity:0;transition:transform .26s cubic-bezier(.2,1.3,.4,1),opacity .2s ease}
+.rp-rv.on .rp-rv-card{transform:none;opacity:1}
+.rp-rv-ring{position:absolute;left:50%;top:-34px;width:68px;height:68px;margin-left:-34px;border-radius:50%;background:#fffaf0;box-shadow:0 4px 12px rgba(90,70,54,.18)}
+.rp-rv-ring svg{position:absolute;top:2px;right:2px;bottom:2px;left:2px;inset:2px;width:64px;height:64px;transform:rotate(-90deg)}
+.rp-rv-ring circle{fill:none;stroke-width:5;stroke-linecap:round}
+.rp-rv-ring .bg{stroke:#f1e4cc}
+.rp-rv-ring .fg{stroke:#f2a94b;stroke-dasharray:176;stroke-dashoffset:0;transition:stroke-dashoffset .1s linear}
+.rp-rv-ring b{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#c9772a}
+.rp-rv-card h3{margin:0 0 6px;font-size:20px;font-weight:800;color:#4a3a2c}
+.rp-rv-card p{margin:0 0 14px;font-size:13px;color:#8a7764}
+.rp-rv-card p b{color:#c9772a}
+.rp-rv-card .rp-rv-tip{margin:-6px 0 10px;color:#c45a3c}
+.rp-rv-card button{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:50px;margin:0 0 10px;padding:8px 14px;border:0;border-radius:16px;font:inherit;font-size:16px;font-weight:800;cursor:pointer;touch-action:manipulation}
+.rp-rv-card button small{margin-left:auto;font-size:12px;font-weight:600;opacity:.8}
+.rp-rv-card button:active{transform:translateY(1px)}
+.rp-rv-ad{background:#ffd166;color:#5a3d16;box-shadow:0 3px 0 #e0a93a}
+.rp-rv-dia{background:#b9a7e8;color:#fff;box-shadow:0 3px 0 #8f7cc9}
+.rp-rv-dia svg,.rp-rv-dia img{flex:none}
+.rp-rv-no{min-height:44px!important;background:transparent;color:#9b8770;font-size:14px!important;font-weight:600!important}
+.rp-rv-play{flex:none;width:0;height:0;border-left:11px solid currentColor;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-right:2px}
+.rp-rv-foot{display:block;font-size:11px;color:#b3a18b}
+@media (prefers-reduced-motion:reduce){.rp-rv,.rp-rv-card{transition:none}}
+
+/* 0.10.208 看广告时藏起复活卡（本机测试广告浮层在它下面） */
+.rp-rv.rv-ad{visibility:hidden}

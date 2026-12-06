@@ -1,0 +1,103 @@
+/* 奶蛙小窝 0.10.180 · 小窝气泡皮肤（R / SR），和 bubble-skins.css 的三种典藏气泡用同一套接口
+ *
+ *   <span data-bubble-skin="nest-mint">咕嘟咕嘟<i></i></span>
+ * 只换 --bs-* 变量，再把通用规则里的鎏金月牙徽章（::after）和双层金边（::before）换成各自的小贴纸。
+ * 主页台词气泡（#speech）、小窝预览气泡、抽卡卡面都直接复用。
+ *   nest-mint   薄荷汽水   R   薄荷绿 + 小气泡
+ *   nest-sky    晴空云朵   R   晴空蓝 + 小云朵
+ *   nest-berry  草莓果酱   SR  草莓粉 + 草莓徽章，柔光扫过
+ *   nest-nebula 星云絮语   SR  星云紫 + 小行星徽章，柔光扫过
+ */
+[data-bubble-skin^="nest-"] {
+  --bs-r: 20px;
+  --bs-ts: none;
+}
+[data-bubble-skin="nest-mint"] {
+  --bs-bg: linear-gradient(170deg, #f6fffb 0%, #e2f8ef 60%, #cdf1e3 100%);
+  --bs-tail: #d3f3e6;
+  --bs-gold: #6fbf9f;
+  --bs-gold2: #a9e2cb;
+  --bs-text: #24594a;
+  --bs-glow: rgba(120, 220, 180, .22);
+  --bs-shine: rgba(255, 255, 255, .7);
+}
+[data-bubble-skin="nest-sky"] {
+  --bs-bg: linear-gradient(170deg, #f7fbff 0%, #e3f0ff 60%, #d0e5ff 100%);
+  --bs-tail: #d6e8ff;
+  --bs-gold: #7aa9e0;
+  --bs-gold2: #b6d3f5;
+  --bs-text: #24476f;
+  --bs-glow: rgba(130, 180, 255, .22);
+  --bs-shine: rgba(255, 255, 255, .7);
+}
+[data-bubble-skin="nest-berry"] {
+  --bs-bg: radial-gradient(130% 150% at 25% 0%, #fff7f9 0%, #ffe1ea 48%, #ffc6d6 100%);
+  --bs-tail: #ffcbd9;
+  --bs-gold: #e87d9c;
+  --bs-gold2: #f7b3c6;
+  --bs-text: #6c2238;
+  --bs-glow: rgba(255, 140, 175, .3);
+  --bs-shine: rgba(255, 255, 255, .75);
+}
+[data-bubble-skin="nest-nebula"] {
+  --bs-bg: radial-gradient(130% 150% at 25% 0%, #a58cff 0%, #7458d8 46%, #4c3a9e 100%);
+  --bs-tail: #533fa6;
+  --bs-gold: #e6dbff;
+  --bs-gold2: #a896ea;
+  --bs-text: #fffdf7;
+  --bs-glow: rgba(180, 150, 255, .4);
+  --bs-shine: rgba(255, 240, 255, .5);
+  --bs-ts: 0 1px 0 rgba(40, 20, 90, .35);
+}
+/* 里面那圈：R 是一圈白光，不扫光；SR 保留通用的柔光扫过 */
+[data-bubble-skin="nest-mint"]::before,
+[data-bubble-skin="nest-sky"]::before {
+  border-color: rgba(255, 255, 255, .95);
+  opacity: 1;
+  animation: none;
+  background: none;
+}
+[data-bubble-skin="nest-berry"]::before { border-color: rgba(255, 255, 255, .9); opacity: .9; }
+[data-bubble-skin="nest-nebula"]::before { border-color: rgba(230, 219, 255, .55); opacity: 1; }
+
+/* 左上角小贴纸 + 右下角小点缀（和通用规则一样两层背景，闪烁动画照用） */
+[data-bubble-skin="nest-mint"]::after {
+  filter: none;
+  animation: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='13' cy='17' r='8.5' fill='%23e9fff6' stroke='%235aa98a' stroke-width='1.6'/%3E%3Ccircle cx='10.6' cy='14.4' r='2.2' fill='%23fff'/%3E%3Ccircle cx='23.5' cy='9.5' r='4.6' fill='%23e9fff6' stroke='%235aa98a' stroke-width='1.4'/%3E%3Ccircle cx='22.3' cy='8.2' r='1.2' fill='%23fff'/%3E%3C/svg%3E") left top / 26px 26px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5' fill='%23ffffff' stroke='%236fbf9f' stroke-width='1.6'/%3E%3C/svg%3E") right 9px bottom 8px / 10px 10px no-repeat;
+}
+[data-bubble-skin="nest-sky"]::after {
+  filter: none;
+  animation: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M8 22.5h15.5a4.8 4.8 0 0 0 .4-9.6A6.6 6.6 0 0 0 11.3 12 5.3 5.3 0 0 0 8 22.5z' fill='%23ffffff' stroke='%236b9bd6' stroke-width='1.6' stroke-linejoin='round'/%3E%3Ccircle cx='13' cy='18' r='1' fill='%236b9bd6'/%3E%3Ccircle cx='18.5' cy='18' r='1' fill='%236b9bd6'/%3E%3C/svg%3E") left top / 28px 28px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.5c.5 3.6 2 5.1 6.5 6.5-4.5 1.4-6 2.9-6.5 6.5-.5-3.6-2-5.1-6.5-6.5C6 6.6 7.5 5.1 8 1.5z' fill='%23ffffff' stroke='%237aa9e0' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") right 9px bottom 8px / 11px 11px no-repeat;
+}
+[data-bubble-skin="nest-berry"]::after {
+  filter: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 27c-6 0-9.5-6-9.5-10.5 0-3.3 2.5-5 5-5 1.7 0 3.4.8 4.5.8s2.8-.8 4.5-.8c2.5 0 5 1.7 5 5C25.5 21 22 27 16 27z' fill='%23ff7f9e' stroke='%23b83c5e' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M11 11.5c1.4-2.6 3-3.2 5-3.2s3.6.6 5 3.2c-1.6.6-3.2.3-5-.6-1.8.9-3.4 1.2-5 .6z' fill='%2387d39e' stroke='%233f8a58' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M16 8.3V5.5' stroke='%233f8a58' stroke-width='1.4' stroke-linecap='round'/%3E%3Cg fill='%23fff5c8'%3E%3Ccircle cx='12.5' cy='16.5' r='.9'/%3E%3Ccircle cx='16' cy='18.5' r='.9'/%3E%3Ccircle cx='19.5' cy='16.5' r='.9'/%3E%3Ccircle cx='14' cy='22' r='.9'/%3E%3Ccircle cx='18' cy='22' r='.9'/%3E%3C/g%3E%3Cellipse cx='12' cy='14.2' rx='1.8' ry='1' fill='%23fff' opacity='.7'/%3E%3C/svg%3E") left top / 27px 27px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 14s-5.5-3.3-5.5-7A3 3 0 0 1 8 5a3 3 0 0 1 5.5 2c0 3.7-5.5 7-5.5 7z' fill='%23ffffff' stroke='%23e87d9c' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") right 9px bottom 8px / 12px 12px no-repeat;
+}
+[data-bubble-skin="nest-nebula"]::after {
+  filter: drop-shadow(0 1px 1px rgba(40, 20, 90, .35));
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='p' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23ffe9ff'/%3E%3Cstop offset='.5' stop-color='%23ffb7dc'/%3E%3Cstop offset='1' stop-color='%23a67cf0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse cx='15' cy='17' rx='12' ry='3.6' fill='none' stroke='%23fff2c8' stroke-width='1.6' transform='rotate(-18 15 17)'/%3E%3Ccircle cx='15' cy='16.5' r='7' fill='url(%23p)' stroke='%23fff2c8' stroke-width='1.2'/%3E%3Cpath d='M4.6 20.6c3 1.6 15.4-2.4 20.8-6.8' fill='none' stroke='%23fff2c8' stroke-width='1.6' stroke-linecap='round'/%3E%3Ccircle cx='12.6' cy='13.8' r='1.4' fill='%23fff' opacity='.9'/%3E%3C/svg%3E") left top / 28px 28px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0C8.6 5.4 10.6 7.4 16 8 10.6 8.6 8.6 10.6 8 16 7.4 10.6 5.4 8.6 0 8 5.4 7.4 7.4 5.4 8 0z' fill='%23fff4d2'/%3E%3C/svg%3E") right 9px bottom 8px / 12px 12px no-repeat;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-bubble-skin^="nest-"]::before, [data-bubble-skin^="nest-"]::after { animation: none; }
+}
+
+/* 0.10.205 嘉年华彩带（七日嘉年华第 3 天限定） */
+[data-bubble-skin="nest-ribbon"] {
+  --bs-bg: repeating-linear-gradient(135deg, #fffaf0 0 14px, #fff1d6 14px 20px, #fffaf0 20px 34px, #ffe3e8 34px 40px);
+  --bs-tail: #fff1d6;
+  --bs-gold: #e7b260;
+  --bs-gold2: #f3cf8f;
+  --bs-text: #5a4636;
+  --bs-glow: rgba(242, 196, 80, .22);
+  --bs-shine: rgba(255, 255, 255, .7);
+}

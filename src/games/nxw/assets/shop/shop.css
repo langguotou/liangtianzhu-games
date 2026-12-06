@@ -1,0 +1,123 @@
+/* 奶蛙小窝 · 小铺 shop 1.0 —— 沿用游戏的米白底、鼠尾草绿按钮与圆角卡片 */
+.shop-entry svg{width:22px;height:22px;fill:none;stroke:#7c8c6c;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.shop-entry .shop-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;background:#d98e66;border:1.5px solid #fff;border-radius:50%}
+.shop-entry .shop-dot[hidden]{display:none}
+.shop-entry.shop-pop{animation:shop-pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes shop-pop{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
+#stage.bp-bath .shop-entry{opacity:0;pointer-events:none}
+
+.shop-backdrop{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;z-index:2100;display:flex;align-items:flex-end;background:rgba(44,59,45,.25);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.shop-backdrop[hidden]{display:none!important}
+.shop-sheet{width:100%;max-height:88%;display:flex;flex-direction:column;background:#fbfaf2;border-radius:28px 28px 0 0;box-shadow:0 -8px 50px rgba(59,70,35,.15);padding-bottom:var(--safe,0px);animation:shop-up .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes shop-up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+.shop-handle{width:34px;height:4px;border-radius:10px;margin:10px auto 3px;background:#dce1d0;flex:none}
+.shop-head{display:flex;align-items:center;gap:10px;padding:10px 18px 12px 22px;flex:none}
+.shop-head>div:first-child{flex:1;min-width:0}
+.shop-head small{display:block;font-size:8px;letter-spacing:2px;color:#b1b89d}
+.shop-head h2{margin:2px 0 0;font-size:21px;color:#344a3f}
+.shop-wallet{display:flex;gap:6px}
+.shop-wallet span{display:flex;align-items:center;gap:4px;height:30px;padding:0 10px 0 6px;border-radius:15px;background:#f0f3e8;font-size:13px;color:#4d654b;font-variant-numeric:tabular-nums}
+.shop-wallet b{font-weight:700}
+.shop-close{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:14px;background:#f0f3e8;color:#75866b}
+.shop-close svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.shop-body{overflow:auto;overscroll-behavior:contain;padding:0 18px 18px;-webkit-overflow-scrolling:touch}
+.shop-cookie{width:18px;height:18px;flex:none;vertical-align:middle}
+.shop-sand{width:17px;height:17px;flex:none;vertical-align:middle}
+.shop-h{margin:14px 2px 8px;font-size:12px;font-weight:700;letter-spacing:1px;color:#8a947a}
+.shop-list{display:flex;flex-direction:column;gap:8px}
+.shop-row{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;border-radius:18px;background:#fff;border:1px solid #e6ebdf}
+.shop-row-hot{background:linear-gradient(135deg,#fffdf4,#fff6e2);border-color:#efdcae}
+.shop-copy{flex:1;min-width:0}
+.shop-copy b{display:flex;align-items:center;gap:6px;font-size:14px;color:#344a3f}
+.shop-copy b em{font-style:normal;font-size:10px;font-weight:700;padding:2px 7px;border-radius:9px;background:#f6dfa7;color:#7d5a1d}
+.shop-copy small{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin-top:4px;font-size:11px;line-height:1.5;color:#86917b}
+.shop-copy small b{display:inline;font-size:12px;color:#4d654b}
+.shop-plus{margin:0 3px;color:#b1b89d}
+.shop-count{margin-left:6px;color:#a3aa94}
+.shop-btn{flex:none;min-width:74px;min-height:38px;padding:0 12px;border-radius:12px;background:#e9e9d9;color:#486446;font-size:13px;font-weight:700}
+.shop-btn.primary{background:#477d64;color:#fffbed;box-shadow:0 3px 0 #2d5947}
+.shop-btn.buy{background:#f3c75a;color:#5b4318;box-shadow:0 3px 0 #c99a33}
+.shop-btn:disabled{opacity:.55;box-shadow:none}
+.shop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.shop-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px 10px;border-radius:18px;background:#fff;border:1px solid #e6ebdf;color:#344a3f}
+.shop-tile b{font-size:12px}
+.shop-tile small{display:flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:#4d654b}
+.shop-tile .shop-price{margin-top:4px;width:100%;padding:6px 0;border-radius:10px;background:#f3c75a;color:#5b4318;font-size:13px;font-weight:700;box-shadow:0 2px 0 #c99a33}
+.shop-tile:disabled{opacity:.55}
+.shop-badge{position:absolute;top:-7px;right:6px;padding:2px 7px;border-radius:9px;background:#e0705f;color:#fff;font-size:9px;font-weight:700;white-space:nowrap}
+.shop-art{position:relative;flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:#f0f3e8}
+.shop-art svg{width:26px;height:26px;fill:none;stroke:#6f8a68;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.shop-art .shop-cookie{width:30px;height:30px;stroke:none}
+.shop-art-ad{background:#e8f2ec}
+.shop-art-gift{background:#fdeccc}.shop-art-gift svg{stroke:#c98a3a}
+.shop-art-perk{background:#e3f0f6}.shop-art-perk svg{stroke:#5b93ad}
+.shop-art-social{background:linear-gradient(135deg,#262b74,#3d42a0);box-shadow:inset 0 0 0 1.5px #e8cf8f}.shop-art-social svg{stroke:#f3dca2}
+.shop-art-cal{background:#fff;border:1.5px solid #9db8a0;color:#477d64;display:flex;flex-direction:column;justify-content:center;gap:0}
+.shop-art-cal span{font-size:17px;font-weight:800;line-height:1}
+.shop-art-cal small{font-size:9px;line-height:1.2}
+.shop-tile .shop-art{width:54px;height:44px;background:transparent}
+.shop-art-sand{position:absolute;width:26px;height:26px}
+.shop-art-1 .s0{left:14px;top:9px;width:28px;height:28px}
+.shop-art-2 .s0{left:6px;top:12px}.shop-art-2 .s1{left:22px;top:6px}
+.shop-art-3 .s0{left:2px;top:14px}.shop-art-3 .s1{left:16px;top:4px}.shop-art-3 .s2{left:28px;top:15px}
+.shop-foot{margin-top:16px;text-align:center}
+.shop-link{min-height:36px;padding:0 14px;border-radius:12px;background:transparent;color:#5c7a55;font-size:12px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.shop-foot p{margin:4px 8px 0;font-size:10px;line-height:1.7;color:#a3aa94}
+
+/* body 上与 #app 同宽的浮层：跑酷/冒险全屏时也能显示 */
+.shop-layer{position:fixed;top:0;bottom:0;left:50%;width:min(100%,520px);transform:translateX(-50%);z-index:9500;pointer-events:none}
+.shop-layer>*{pointer-events:auto}
+.shop-layer>.shop-toast{pointer-events:none}
+
+/* 结算后的“翻倍”卡片 */
+.shop-offer{position:absolute;left:12px;right:12px;top:calc(10px + var(--platform-safe-top,0px));z-index:2050;display:flex;align-items:center;gap:10px;padding:10px 8px 10px 10px;border-radius:20px;background:rgba(255,253,244,.97);border:1px solid #efdcae;box-shadow:0 10px 30px rgba(59,70,35,.16);opacity:0;transform:translateY(-10px)}
+.shop-offer[hidden]{display:none!important}
+.shop-offer.on{opacity:1;transform:none;transition:opacity .22s ease,transform .3s cubic-bezier(.2,1.4,.4,1)}
+.shop-offer-art{position:relative;flex:none;width:42px;height:42px;border-radius:14px;background:#fdeccc;display:grid;place-items:center}
+.shop-offer-art .shop-cookie{width:26px;height:26px}
+.shop-offer-art span{position:absolute;right:-4px;bottom:-4px;padding:1px 5px;border-radius:8px;background:#e0705f;color:#fff;font-size:10px;font-weight:800}
+.shop-offer-copy{flex:1;min-width:0}
+.shop-offer-copy b{display:block;font-size:14px;color:#344a3f}
+.shop-offer-copy small{display:block;margin-top:2px;font-size:11px;color:#8a947a}
+.shop-offer-go{flex:none;min-height:38px;padding:0 16px;border-radius:12px;background:#f3c75a;color:#5b4318;font-weight:800;box-shadow:0 3px 0 #c99a33}
+.shop-offer-x{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:transparent;color:#9aa58c}
+.shop-offer-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+
+.shop-toast{position:absolute;left:50%;bottom:calc(98px + var(--safe,0px));z-index:3100;max-width:86%;width:max-content;padding:11px 16px;border-radius:15px;background:rgba(71,93,62,.95);color:#fffcee;font-size:12px;line-height:1.5;text-align:center;box-shadow:0 5px 20px rgba(41,55,32,.12);pointer-events:none;opacity:0;transform:translate(-50%,6px);transition:opacity .2s ease,transform .2s ease}
+.shop-toast.on{opacity:1;transform:translate(-50%,0)}
+.shop-toast[hidden]{display:none!important}
+
+@media (prefers-reduced-motion:reduce){
+  .shop-sheet,.shop-entry.shop-pop{animation:none}
+}
+
+/* 0.10.138 奶糖（宠物扭蛋专用） */
+.shop-candy{width:20px;height:20px;flex:none;object-fit:contain;vertical-align:middle}
+.shop-art-candy{position:absolute;width:30px;height:30px;object-fit:contain}
+.shop-art-1 .shop-art-candy.s0{left:11px;top:6px;width:34px;height:34px}
+.shop-h[data-group="candy"]{display:flex;align-items:center;justify-content:space-between}
+.shop-h .shop-h-go{min-height:0;padding:2px 4px;font-size:12px;letter-spacing:0}
+.shop-tile-candy.first .shop-badge{background:#ff5f8f;animation:shop-candy-badge 1.6s ease-in-out infinite}
+@keyframes shop-candy-badge{50%{transform:scale(1.08) rotate(-3deg)}}
+@media (prefers-reduced-motion:reduce){.shop-tile-candy.first .shop-badge{animation:none}}
+html.k-theme .shop-wallet{flex-wrap:wrap;max-width:100%}
+
+/* 0.10.188 小铺分页：精选 / 星钻 / 特权 / 补给 */
+.shop-tabs{display:flex;gap:4px;margin:0 16px 6px;padding:4px;border-radius:18px;background:#eef0e3;box-shadow:inset 0 1px 2px rgba(60,70,40,.08);flex:none}
+.shop-tabs[hidden]{display:none}
+.shop-tabs button{--tc:#6f8a5c;position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;padding:4px 0;border:0;border-radius:14px;background:transparent;color:#97a084;font:800 12.5px/1.1 inherit;letter-spacing:1px;cursor:pointer;transition:background .18s,color .18s,box-shadow .18s,transform .12s}
+.shop-tabs button[data-tab="featured"]{--tc:#d0821a}
+.shop-tabs button[data-tab="dia"]{--tc:#7d55c8}
+.shop-tabs button[data-tab="vip"]{--tc:#33459e}
+.shop-tabs button[data-tab="supply"]{--tc:#3f8a5c}
+.shop-tabs svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.shop-tabs button.on{background:#fff;color:var(--tc);box-shadow:0 2px 8px rgba(60,70,40,.14),inset 0 -2px 0 var(--tc)}
+.shop-tabs button.on svg{fill:color-mix(in srgb,var(--tc) 18%,transparent)}
+.shop-tabs button:active{transform:scale(.96)}
+.shop-tab-dot{position:absolute;top:6px;right:calc(50% - 18px);width:8px;height:8px;border-radius:50%;background:#ff5a4f;box-shadow:0 0 0 2px #eef0e3}
+.shop-body[data-tab]{animation:shop-tab-in .22s ease-out}
+@keyframes shop-tab-in{from{opacity:.2;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.shop-body[data-tab]{animation:none}}
+/* 手绘主题：钱包浮在标题丝带下面（top:58px），页签排在钱包下面 */
+html.k-theme .shop-tabs:not([hidden]){margin:40px 2px 6px}
+html.k-theme .shop-tabs:not([hidden])+.shop-body{padding-top:4px!important}

@@ -1,0 +1,150 @@
+/* 奶蛙小窝 0.10.177 · 典藏气泡皮肤（通用组件）
+ *
+ * 任何气泡元素加上 data-bubble-skin 就换皮肤，三种和星月礼装三套配色对应：
+ *   astral-sapphire  星穹占星王子：午夜蓝紫丝绒渐变底 + 香槟金
+ *   astral-crimson   歌剧红丝绒国王：深莓果酒红丝绒底 + 琥珀香槟金
+ *   astral-opal      圣洁欧泊白金：珍珠白底、边缘一圈淡樱粉 / 冰蓝贝母光 + 铂金香槟
+ *
+ * 以后好友拜访、聊天频道、庭院留言板直接这样用（尾巴可选，位置用 --nw-tail，默认居中朝下）：
+ *   <div class="nw-bubble" data-bubble-skin="astral-sapphire">今天也很闪亮！<i></i></div>
+ * 每说一句新话，给元素重新加一次 class "bs-pop"（先移除、读一下 offsetWidth、再加上），就会 Q 弹出现。
+ *
+ * 结构：
+ *   元素本身   外层细金边、丝绒底色、文字颜色；
+ *   ::before  内层细金边（双层金边的里面那圈）+ 每 4 秒一次的香槟柔光扫过；
+ *   ::after   左上角鎏金月牙包欧泊徽章 + 右下角会闪的小四芒星（两张 SVG 背景，不占额外节点）；
+ *   > i       金边小尾巴。
+ * 只用了 CSS 变量、伪元素和独立的 scale 属性（不碰 transform，主页台词气泡用 transform 定位）。
+ * 减少动态时没有扫光、闪烁和弹出动画。
+ */
+[data-bubble-skin] {
+  --bs-bg: #222;
+  --bs-tail: #222;
+  --bs-gold: #f2d9a0;
+  --bs-gold2: #c9a35a;
+  --bs-text: #fffdf7;
+  --bs-glow: rgba(255, 226, 160, .28);
+  --bs-shine: rgba(255, 240, 205, .5);
+  --bs-nacre: none;
+  --bs-r: 18px;
+  position: relative;
+  background: var(--bs-bg);
+  color: var(--bs-text);
+  border: 1.5px solid var(--bs-gold);
+  border-radius: var(--bs-r);
+  box-shadow: 0 0 0 .5px var(--bs-gold2), 0 4px 14px rgba(20, 10, 40, .28), 0 0 14px var(--bs-glow), var(--bs-nacre);
+  text-shadow: var(--bs-ts, 0 1px 0 rgba(0, 0, 0, .28));
+}
+[data-bubble-skin="astral-sapphire"] {
+  --bs-bg: radial-gradient(130% 150% at 28% 0%, #3d42a0 0%, #262b74 42%, #171b4f 100%);
+  --bs-tail: #1b1f57;
+  --bs-gold: #f3dca2;
+  --bs-gold2: #b98f45;
+  --bs-text: #FFFDF7;
+  --bs-glow: rgba(150, 170, 255, .32);
+  --bs-shine: rgba(255, 238, 200, .42);
+}
+[data-bubble-skin="astral-crimson"] {
+  --bs-bg: radial-gradient(130% 150% at 28% 0%, #94203f 0%, #64132c 46%, #3d0a1b 100%);
+  --bs-tail: #440c1f;
+  --bs-gold: #ffd58e;
+  --bs-gold2: #c4853a;
+  --bs-text: #FFFDF7;
+  --bs-glow: rgba(255, 160, 120, .3);
+  --bs-shine: rgba(255, 226, 170, .42);
+}
+[data-bubble-skin="astral-opal"] {
+  --bs-bg: linear-gradient(165deg, #fffefb 0%, #fdf8fb 48%, #f6f5fe 100%);
+  --bs-tail: #f7f5fd;
+  --bs-gold: #e6d6b0;
+  --bs-gold2: #bba57a;
+  --bs-text: #3B2E4A;
+  --bs-glow: rgba(255, 200, 228, .35);
+  --bs-shine: rgba(226, 196, 132, .32);
+  --bs-nacre: inset 0 0 0 2px rgba(255, 255, 255, .9), inset 0 0 9px 1px rgba(255, 196, 222, .55), inset 0 0 16px 2px rgba(169, 220, 255, .38);
+  --bs-ts: 0 1px 0 rgba(255, 255, 255, .8);
+}
+/* 双层金边的里面那圈 + 香槟柔光扫光（每 4 秒扫一次） */
+[data-bubble-skin]::before {
+  content: "";
+  position: absolute;
+  top:3px;right:3px;bottom:3px;left:3px;inset: 3px;
+  border: 1px solid var(--bs-gold);
+  border-radius: calc(var(--bs-r) - 3px);
+  opacity: .72;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, var(--bs-shine) 50%, transparent 62%) no-repeat;
+  background-size: 260% 100%;
+  background-position: 170% 0;
+  animation: bs-shine 4s ease-in-out infinite;
+}
+/* 左上角鎏金月牙包欧泊徽章 + 右下角小四芒星 */
+[data-bubble-skin]::after {
+  content: "";
+  position: absolute;
+  top:-10px;right:-7px;bottom:-6px;left:-11px;inset: -10px -7px -6px -11px;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff6d6'/%3E%3Cstop offset='.45' stop-color='%23ecca7c'/%3E%3Cstop offset='1' stop-color='%23a97a32'/%3E%3C/linearGradient%3E%3CradialGradient id='o' cx='.36' cy='.32' r='.75'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='.32' stop-color='%23ffd6ea'/%3E%3Cstop offset='.62' stop-color='%23b9e0ff'/%3E%3Cstop offset='1' stop-color='%23d4c2ff'/%3E%3C/radialGradient%3E%3Cmask id='m'%3E%3Crect width='32' height='32' fill='%23fff'/%3E%3Ccircle cx='19.6' cy='13.4' r='9.2' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Ccircle cx='14' cy='16' r='11.4' fill='url(%23g)' stroke='%238a6326' stroke-width='.9' mask='url(%23m)'/%3E%3Ccircle cx='19.2' cy='15.4' r='5.4' fill='url(%23o)' stroke='url(%23g)' stroke-width='1.7'/%3E%3Ccircle cx='17.6' cy='13.7' r='1.4' fill='%23fff' opacity='.95'/%3E%3Cpath d='M27 4.2c.3 1.9 1 2.6 2.9 2.9-1.9.3-2.6 1-2.9 2.9-.3-1.9-1-2.6-2.9-2.9 1.9-.3 2.6-1 2.9-2.9z' fill='%23fff3cf'/%3E%3C/svg%3E") left top / 27px 27px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0C8.6 5.4 10.6 7.4 16 8 10.6 8.6 8.6 10.6 8 16 7.4 10.6 5.4 8.6 0 8 5.4 7.4 7.4 5.4 8 0z' fill='%23fff4d2'/%3E%3C/svg%3E") right 9px bottom 8px / 12px 12px no-repeat;
+  filter: drop-shadow(0 1px 1px rgba(60, 30, 10, .3));
+  animation: bs-twinkle 2.6s ease-in-out infinite;
+}
+/* 金边小尾巴（旋转 45° 的小方块，只描右、下两条边；只留下半个三角，不盖住气泡底边的双金线） */
+[data-bubble-skin] > i {
+  background: var(--bs-tail);
+  border: 1.5px solid var(--bs-gold);
+  border-top: 0;
+  border-left: 0;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+/* Q 弹出现 */
+[data-bubble-skin].bs-pop {
+  transform-origin: var(--nw-tail, 50%) 100%;
+  animation: bs-pop .52s cubic-bezier(.3, 1.4, .5, 1) both;
+}
+@keyframes bs-pop {
+  0% { scale: .55; opacity: 0; }
+  55% { scale: 1.07; opacity: 1; }
+  78% { scale: .97; }
+  100% { scale: 1; opacity: 1; }
+}
+@keyframes bs-shine {
+  0% { background-position: 170% 0; }
+  30% { background-position: -70% 0; }
+  100% { background-position: -70% 0; }
+}
+@keyframes bs-twinkle {
+  0%, 100% { background-size: 27px 27px, 12px 12px; }
+  50% { background-size: 27px 27px, 7px 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-bubble-skin]::before, [data-bubble-skin]::after, [data-bubble-skin].bs-pop { animation: none; }
+}
+
+/* ---------------------------------------------------------------- 主页台词气泡（#speech）套用皮肤
+ * 主页样式（home-hud.css）全是 !important，这里用更高的选择器只换外观；位置、宽度、淡出规则都不动。
+ * home-hud.js 按 NaiwaCouture.state() 给 #speech 加 / 去 data-bubble-skin：穿着（或试穿）星月礼装时按配色换，脱下就回到默认气泡。 */
+html.k-theme.nw-clean #speech[data-bubble-skin] {
+  background: var(--bs-bg) !important;
+  border: 1.5px solid var(--bs-gold) !important;
+  border-radius: var(--bs-r) !important;
+  box-shadow: 0 0 0 .5px var(--bs-gold2), 0 4px 14px rgba(20, 10, 40, .28), 0 0 14px var(--bs-glow), var(--bs-nacre) !important;
+  color: var(--bs-text) !important;
+  text-shadow: var(--bs-ts, 0 1px 0 rgba(0, 0, 0, .28)) !important;
+  padding: 7px 15px 7px 17px !important;
+}
+html.k-theme.nw-clean #speech[data-bubble-skin] i {
+  background: var(--bs-tail) !important;
+  border: 1.5px solid var(--bs-gold) !important;
+  border-top: 0 !important;
+  border-left: 0 !important;
+  bottom: -8px !important;
+  width: 14px !important;
+  height: 14px !important;
+  margin-left: -7px !important;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+/* #speech 自己带 translateX(-50%)，scale 会把这段平移一起缩放；原点挪到“尾巴 − 半宽”，弹出时尾巴尖保持不动 */
+html.k-theme.nw-clean #speech[data-bubble-skin].bs-pop { transform-origin: calc(var(--nw-tail, 50%) - 50%) 100% !important; }
+html.k-theme.nw-clean.nw-speech-quiet #speech[data-bubble-skin] { animation: none; }

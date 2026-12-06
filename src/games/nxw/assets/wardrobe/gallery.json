@@ -1,0 +1,137 @@
+{
+  "midnight_maid": {
+    "slot": "outfit",
+    "front": "midnight_maid-front.webp",
+    "back": "midnight_maid-back.webp"
+  },
+  "rose_garden": {
+    "slot": "outfit",
+    "front": "rose_garden-front.webp",
+    "back": "rose_garden-back.webp"
+  },
+  "salt_sailor": {
+    "slot": "outfit",
+    "front": "salt_sailor-front.webp",
+    "back": "salt_sailor-back.webp"
+  },
+  "forest_ranger": {
+    "slot": "outfit",
+    "front": "forest_ranger-front.webp",
+    "back": "forest_ranger-back.webp"
+  },
+  "steam_detective": {
+    "slot": "outfit",
+    "front": "steam_detective-front.webp",
+    "back": "steam_detective-back.webp"
+  },
+  "sunset_street": {
+    "slot": "outfit",
+    "front": "sunset_street-front.webp",
+    "back": "sunset_street-back.webp"
+  },
+  "snow_velvet": {
+    "slot": "outfit",
+    "front": "snow_velvet-front.webp",
+    "back": "snow_velvet-back.webp"
+  },
+  "porcelain_tea": {
+    "slot": "outfit",
+    "front": "porcelain_tea-front.webp",
+    "back": "porcelain_tea-back.webp"
+  },
+  "star_river_couture": {
+    "slot": "outfit",
+    "front": "star_river_couture-front.webp",
+    "back": "star_river_couture-back.webp"
+  },
+  "cream_bakery": {
+    "slot": "outfit",
+    "front": "cream_bakery-front.webp",
+    "back": "cream_bakery-back.webp"
+  },
+  "caramel_overalls": {
+    "slot": "outfit",
+    "front": "caramel_overalls-front.webp",
+    "back": "caramel_overalls-back.webp"
+  },
+  "mint_sport": {
+    "slot": "outfit",
+    "front": "mint_sport-front.webp",
+    "back": "mint_sport-back.webp"
+  },
+  "berry_baseball": {
+    "slot": "outfit",
+    "front": "berry_baseball-front.webp",
+    "back": "berry_baseball-back.webp"
+  },
+  "star_dress": {
+    "slot": "outfit",
+    "front": "star_dress-front.webp",
+    "back": "star_dress-back.webp"
+  },
+  "cloud_pajamas": {
+    "slot": "outfit",
+    "front": "cloud_pajamas-front.webp",
+    "back": "cloud_pajamas-back.webp"
+  },
+  "birthday_crown_cape": {
+    "slot": "outfit",
+    "front": "birthday_crown_cape-front.webp",
+    "back": "birthday_crown_cape-back.webp"
+  },
+  "hat_leaf": {
+    "slot": "hat",
+    "front": "hat_leaf-front.webp",
+    "back": "hat_leaf-back.webp"
+  },
+  "hat_party": {
+    "slot": "hat",
+    "front": "hat_party-front.webp",
+    "back": "hat_party-back.webp"
+  },
+  "star_river_orbit": {
+    "slot": "hat",
+    "front": "star_river_orbit-front.webp",
+    "back": "star_river_orbit-back.webp"
+  },
+  "cap_berry": {
+    "slot": "hat",
+    "front": "cap_berry-front.webp",
+    "back": "cap_berry-back.webp"
+  },
+  "cap_cloud": {
+    "slot": "hat",
+    "front": "cap_cloud-front.webp",
+    "back": "cap_cloud-back.webp"
+  },
+  "cap_crown": {
+    "slot": "hat",
+    "front": "cap_crown-front.webp",
+    "back": "cap_crown-back.webp"
+  },
+  "birthday_star_crown": {
+    "slot": "hat",
+    "front": "birthday_star_crown-front.webp",
+    "back": "birthday_star_crown-back.webp"
+  },
+  "star_river_silk": {
+    "slot": "trail",
+    "front": "star_river_silk-front.webp",
+    "back": "star_river_silk-back.webp"
+  },
+  "trail_mint": {
+    "slot": "trail",
+    "front": "trail_mint-front.webp",
+    "back": "trail_mint-back.webp"
+  },
+  "trail_pink": {
+    "slot": "trail",
+    "front": "trail_pink-front.webp",
+    "back": "trail_pink-back.webp"
+  },
+  "trail_gold": {
+    "slot": "trail",
+    "front": "trail_gold-front.webp",
+    "back": "trail_gold-back.webp"
+  }
+}

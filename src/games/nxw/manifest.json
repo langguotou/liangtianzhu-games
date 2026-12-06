@@ -1,0 +1,1 @@
+{"name":"奶娃的小窝","short_name":"奶娃小窝","lang":"zh-CN","start_url":"./","scope":"./","display":"standalone","orientation":"portrait-primary","background_color":"#f5f3e8","theme_color":"#f5f3e8","icons":[{"src":"./icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}

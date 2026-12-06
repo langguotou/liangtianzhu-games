@@ -1,0 +1,59 @@
+/* 奶蛙小窝 · 逗逗陪伴 talk 1.0 —— 和右侧“心愿/更多”同一套圆角小按钮 */
+#talkFx{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none;z-index:1}
+
+.talk-tray{position:absolute;left:13px;top:86px;z-index:4;display:flex;flex-direction:column;gap:8px}
+.talk-tray[hidden]{display:none!important}
+.talk-btn{position:relative;width:49px;min-height:57px;padding:6px 0 5px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:rgba(255,255,255,.92);border:1px solid #e0e7dd;box-shadow:0 2px 5px rgba(41,76,60,.03);color:#344a3f;touch-action:none;-webkit-touch-callout:none;transition:background .15s ease,border-color .15s ease}
+.talk-btn svg{width:22px;height:22px;fill:none;stroke:#7c8c6c;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;position:relative;z-index:1}
+.talk-btn span{font-size:11px;font-weight:650;color:#728264;line-height:1.2;white-space:nowrap;position:relative;z-index:1}
+.talk-btn:active{transform:scale(.94)}
+.talk-btn.on{background:#e7f1e6;border-color:#b9d3bd}
+.talk-btn.on svg{stroke:#477d64}
+.talk-btn.on span{color:#477d64}
+.talk-btn[data-talk="squirt"].on{background:#e3f3fa;border-color:#b5dcee}
+.talk-btn[data-talk="squirt"].on svg{stroke:#3f8db3}
+.talk-btn[data-talk="squirt"].on span{color:#3f8db3}
+.talk-btn:focus-visible{outline:3px solid #91bfa4;outline-offset:2px}
+/* 麦克风音量圈 */
+.talk-level{position:absolute;left:50%;top:15px;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:rgba(126,190,150,.22);opacity:0;transform:scale(1);transition:opacity .2s ease,transform .08s linear;pointer-events:none}
+.talk-btn.on .talk-level{opacity:1}
+
+/* 学说话状态条：取代底部“摸摸头 · 戳戳圆肚子”提示 */
+.idle-hint.talk-hide{visibility:hidden}
+.talk-pill{position:absolute;left:50%;bottom:16px;z-index:5;transform:translateX(-50%);display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);padding:6px 6px 6px 14px;border-radius:22px;background:rgba(255,255,255,.95);border:1px solid #e0e7dd;box-shadow:0 6px 18px rgba(41,76,60,.08);white-space:nowrap}
+.talk-pill[hidden]{display:none!important}
+#actionBar:not([hidden]) ~ .talk-pill{bottom:72px}
+.talk-pill-dot{flex:none;width:8px;height:8px;border-radius:50%;background:#9db8a0}
+.talk-pill[data-state="recording"] .talk-pill-dot{background:#e0705f;animation:talk-blink 1s ease-in-out infinite}
+.talk-pill[data-state="playing"] .talk-pill-dot{background:#e9bd61;animation:talk-blink .5s ease-in-out infinite}
+.talk-pill-text{font-size:12px;font-weight:650;color:#4d654b;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.talk-voices{display:flex;gap:2px;padding:2px;border-radius:14px;background:#f0f3e8;flex:none}
+.talk-voices button{min-height:28px;padding:0 9px;border-radius:12px;font-size:11px;font-weight:650;color:#7a8968;background:transparent}
+.talk-voices button[aria-checked="true"]{background:#fff;color:#477d64;box-shadow:0 1px 3px rgba(41,76,60,.12)}
+.talk-pill-close{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:12px;background:#f0f3e8;color:#75866b}
+.talk-pill-close svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@keyframes talk-blink{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* 自己的轻提示（原版 toast 在单机版里被隐藏了） */
+.talk-toast{position:absolute;left:50%;bottom:calc(98px + var(--safe,0px));z-index:90;max-width:86%;width:max-content;padding:11px 16px;border-radius:15px;background:rgba(71,93,62,.95);color:#fffcee;font-size:12px;line-height:1.5;text-align:center;box-shadow:0 5px 20px rgba(41,55,32,.12);pointer-events:none;opacity:0;transform:translate(-50%,6px);transition:opacity .2s ease,transform .2s ease}
+.talk-toast.on{opacity:1;transform:translate(-50%,0)}
+.talk-toast[hidden]{display:none!important}
+
+/* 奶油派打中时，画面轻轻一震 */
+#stage.talk-shake{animation:talk-shake .26s ease-out}
+@keyframes talk-shake{0%{transform:translate(0,0)}25%{transform:translate(-4px,2px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,1px)}100%{transform:none}}
+
+@media (max-height:700px){
+  .talk-tray{top:80px;gap:6px}
+  .talk-btn{width:44px;min-height:48px;border-radius:16px;padding:5px 0 4px}
+  .talk-btn svg{width:19px;height:19px}
+  .talk-btn span{font-size:10px}
+  .talk-level{top:11px;width:28px;height:28px;margin-left:-14px}
+}
+@media (max-width:350px){
+  .talk-voices button{padding:0 6px}
+}
+@media (prefers-reduced-motion:reduce){
+  #stage.talk-shake{animation:none}
+  .talk-pill-dot{animation:none!important}
+}

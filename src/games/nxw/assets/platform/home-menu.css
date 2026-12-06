@@ -1,0 +1,40 @@
+
+.nw-entry-hint{position:fixed;z-index:180;box-sizing:border-box;padding:11px 14px;border-radius:14px;background:#f6f8ef;color:#45664f;border:1px solid #dbe4d3;box-shadow:0 5px 18px #314a3620;font-size:12px;line-height:1.5;pointer-events:none}
+
+
+/* Compact home entry points; original buttons live inside this accessible menu. */
+.side-tools.nw-side-compact{gap:9px}
+
+.nw-menu-backdrop{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;background:rgba(43,58,42,.16);z-index:2000;touch-action:none}
+
+.nw-menu{position:fixed;z-index:2001;box-sizing:border-box;width:300px;padding:16px;background:#fcfcf6;border:1px solid #e4e8db;border-radius:23px;box-shadow:0 12px 40px #354a3524;color:#4d654b;transform-origin:top right}
+
+.nw-menu[hidden],.nw-menu-backdrop[hidden],.nw-menu .round-tool[hidden]{display:none!important}
+
+.nw-menu header{display:flex;align-items:center;gap:6px;margin:0 0 12px}
+
+.nw-menu header div{flex:1;min-width:0}
+.nw-menu header b{display:block;font-size:16px;line-height:1.5}
+.nw-menu header small{display:block;font-size:11px;color:#95a089;line-height:1.6}
+
+.nw-menu-close{display:grid;place-items:center;flex:none;width:44px;height:44px;background:#f0f3e8;border:0;border-radius:15px;color:#75866b;touch-action:manipulation}
+
+.nw-menu-close svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+
+.nw-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+
+.nw-menu-grid .round-tool{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-width:0!important;width:100%!important;height:88px!important;padding:10px!important;border-radius:17px!important;border:1px solid #e4e9dc!important;background:#f4f6ec!important;box-shadow:none!important;color:#617a59!important;transform:none!important;animation:none!important;line-height:1.4!important;touch-action:manipulation}
+
+.nw-menu-grid .round-tool:active{background:#e8efdd!important;transform:scale(.97)!important}
+
+.nw-menu-grid .round-tool svg,.nw-menu-grid .round-tool img{position:static!important;width:26px!important;height:26px!important;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+.nw-menu-grid .round-tool span{font-size:13px!important;position:static!important;line-height:1.4!important;display:block!important}
+
+.nw-menu-grid .round-tool span b{font-size:13px!important;display:inline!important;font-weight:600}
+.nw-menu-grid .round-tool span small{font-size:10px!important;display:block!important;color:#94a185}
+
+.nw-menu button:focus-visible{outline:3px solid #91bfa4;outline-offset:2px}
+
+.nw-menu-grid .round-tool i{position:absolute;right:10px;top:9px}
+#mailEntry,#treeholeEntry,[data-action="online-open"],[data-action="account-open"],[data-action="mail-open"]{display:none!important}

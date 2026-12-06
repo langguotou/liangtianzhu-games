@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="星砂">
+ <defs><clipPath id="gem"><path d="M 53 23 C 58 22 64 23 68 26 L 86 39 C 91 43 94 49 94 55 L 96 76 C 97 82 95 88 91 92 L 74 109 C 70 113 63 116 58 114 L 33 109 C 26 108 21 104 18 99 L 8 79 C 5 73 6 67 9 62 L 22 39 C 25 33 30 29 36 27 Z"/></clipPath></defs>
+ <path d="M 53 23 C 58 22 64 23 68 26 L 86 39 C 91 43 94 49 94 55 L 96 76 C 97 82 95 88 91 92 L 74 109 C 70 113 63 116 58 114 L 33 109 C 26 108 21 104 18 99 L 8 79 C 5 73 6 67 9 62 L 22 39 C 25 33 30 29 36 27 Z" fill="#32696a" opacity=".16" transform="translate(0 4)"/>
+ <path d="M 53 23 C 58 22 64 23 68 26 L 86 39 C 91 43 94 49 94 55 L 96 76 C 97 82 95 88 91 92 L 74 109 C 70 113 63 116 58 114 L 33 109 C 26 108 21 104 18 99 L 8 79 C 5 73 6 67 9 62 L 22 39 C 25 33 30 29 36 27 Z" fill="#469f94" stroke="#fff0cc" stroke-width="9" stroke-linejoin="round"/>
+ <g clip-path="url(#gem)"><path d="M 3 60 L 22 29 L 57 16 L 91 43 L 53 69 Z" fill="#a1d8c0"/><path d="M 3 60 L 53 69 L 62 122 L 23 111 L 1 77 Z" fill="#51ada0"/><path d="M 53 69 L 91 43 L 105 85 L 77 112 L 62 122 Z" fill="#328f8b"/></g>
+ <path d="M 53 23 C 58 22 64 23 68 26 L 86 39 C 91 43 94 49 94 55 L 96 76 C 97 82 95 88 91 92 L 74 109 C 70 113 63 116 58 114 L 33 109 C 26 108 21 104 18 99 L 8 79 C 5 73 6 67 9 62 L 22 39 C 25 33 30 29 36 27 Z" fill="none" stroke="#f7e8bd" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M 53 69 L 61 110 M 53 69 L 85 44" fill="none" stroke="#d6f0d8" stroke-opacity=".25" stroke-width="1.5"/>
+ <path d="M 23 57 C 26 45 36 36 47 34" fill="none" stroke="#fffbed" stroke-width="5" stroke-linecap="round"/>
+ <circle cx="20" cy="66" r="2.3" fill="#e8fae8"/>
+ <path d="M 98 9 C 100 22 105 27 119 30 C 105 33 100 38 98 52 C 95 38 90 33 76 30 C 90 27 95 22 98 9 Z" fill="#e3a839" stroke="#fff5d5" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M 98 13 L 98 47 C 95 36 90 32 82 30 C 91 27 95 24 98 13 Z" fill="#ffd77f"/>
+ <path d="M 19 14 L 20.75 19.25 L 26 21 L 20.75 22.75 L 19 28 L 17.25 22.75 L 12 21 L 17.25 19.25 Z" fill="#e4b95d"/>
+ <path d="M 112 80 L 113.75 85.25 L 119 87 L 113.75 88.75 L 112 94 L 110.25 88.75 L 105 87 L 110.25 85.25 Z" fill="#e9bf64"/>
+</svg>

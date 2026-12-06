@@ -1,0 +1,284 @@
+/* 奶蛙小窝 · 小院界面（0.10.166 绘本手账风）
+ * 以前是纯白卡片 + 冷灰细线，像工具软件；现在是暖奶油手账纸（复用 ../ui/hand/paper.webp 的纸纹）+ 软陶按钮 + 深暖咖墨水字。
+ * 夜里（.town-night，town.js 按 S.night 切）整套换成暖烛光羊皮纸：深暖底、奶黄墨水，不出现刺眼的白块。
+ * html.town-on：小院开着，主页的按钮全部收起（面板类的弹出页还能盖上来）；html.town-leaving：正在出门，主页按钮淡出；
+ * html.town-launch：正在悄悄打开原来的玩耍页去点里面的原按钮，这一下不让它露出来。 */
+html.town-on #app>:not(#stage):not(#sheetBackdrop):not(.achievement-toast):not(.affection-feedback):not(#toast){display:none!important}
+html.town-on #stage>:not(#scene){display:none!important}
+html.town-on #sheetBackdrop{z-index:60!important}
+html.town-leaving .topbar,html.town-leaving .care-status,html.town-leaving #speech,html.town-leaving .friend-chip,html.town-leaving .side-tools,
+html.town-leaving .talk-tray,html.town-leaving .bottom-nav,html.town-leaving .idle-hint,html.town-leaving .furniture-bubble,html.town-leaving .action-bar{opacity:0!important;pointer-events:none!important;transition:opacity .22s ease}
+html.town-launch #sheetBackdrop{opacity:0!important;pointer-events:none!important}
+/* 小院里游戏的提示条挪到顶部（底部是卡片和地点栏） */
+html.town-on #toast,html.town-on.k-theme.nw-clean #toast.toast{top:calc(64px + var(--platform-safe-top,0px))!important;bottom:auto!important;height:auto!important}
+
+.town-fade{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:9800;background:#f6ead0;opacity:0;pointer-events:none;transition:opacity .24s ease}
+.town-fade.on{opacity:1;pointer-events:auto}
+
+/* ---------------------------------------------------------------- 颜色：白天手账纸，夜里烛光羊皮纸 */
+.town-layer{
+  --paper:#fff8e6; --paper2:#f6e9c9; --ink:#5b4030; --ink2:#8f7259; --line:#dcc59c; --line-d:#c9ab7a; --shadow:rgba(98,66,36,.24);
+  --sage:#93bf7d; --sage-hi:#b2d69c; --sage-d:#5f8f4f; --apr:#f3ad7c; --apr-hi:#f9caa2; --apr-d:#c97845; --honey:#f5ca5d; --honey-hi:#fde39a; --honey-d:#c4962c;
+  --tape:rgba(246,214,138,.82); --tape2:rgba(178,214,156,.8); --wood:#e7c18c; --wood-d:#b98a55; --cream:#fffaf0;
+  position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:5;font-family:"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.town-layer.town-night{
+  --paper:#5a4532; --paper2:#4c3a2a; --ink:#f7e4bc; --ink2:#d6bb8f; --line:#7c6146; --line-d:#3e2f22; --shadow:rgba(10,6,20,.45);
+  --sage:#7ea66b; --sage-hi:#98bf84; --sage-d:#43663a; --apr:#d98f5f; --apr-hi:#e8a979; --apr-d:#8f5430; --honey:#e2b14c; --honey-hi:#f0cd7c; --honey-d:#8a6420;
+  --tape:rgba(226,177,76,.55); --tape2:rgba(126,166,107,.55); --wood:#8f6a45; --wood-d:#4e3824; --cream:#fff1d2}
+.town-layer[hidden]{display:none}
+.town-hit{position:absolute;top:0;right:0;bottom:0;left:0;inset:0}
+.town-layer button{font:inherit;color:inherit;cursor:pointer}
+/* 纸：底色 × 纸纹（multiply），白天是奶油纸，夜里是带纤维的深色羊皮纸 */
+.town-card,.town-sheet,.town-top b,.town-tip,.town-dock,.town-pin>i,.town-pin>span,.town-chip>span{background-color:var(--paper);background-image:url(../ui/hand/paper.webp);background-size:200px;background-blend-mode:multiply;
+  transition:background-color .6s ease,color .6s ease,border-color .6s ease}
+.town-night .town-card,.town-night .town-sheet,.town-night .town-dock{box-shadow:0 4px 0 var(--line-d),0 12px 24px var(--shadow),0 0 26px rgba(255,186,96,.1)!important}
+
+/* 软陶按钮：圆滚滚，按下去陷 3px，松手弹回来（transition 的回弹曲线） */
+.town-clay{border:2px solid var(--sage-d);background:linear-gradient(180deg,var(--sage-hi),var(--sage) 62%);color:var(--cream)!important;text-shadow:0 1px 0 rgba(60,90,40,.45);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 4px 0 var(--sage-d),0 6px 10px var(--shadow);transition:transform .3s cubic-bezier(.3,1.9,.5,1),box-shadow .3s ease}
+.town-clay:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 1px 0 var(--sage-d),0 2px 4px var(--shadow);transition-duration:.06s}
+
+/* ---------------------------------------------------------------- 顶上：返回（蜂蜜软陶圆钮）+ 标题（绿丝带）+ 提示（小便签） */
+.town-top{position:absolute;left:12px;right:12px;top:calc(10px + var(--platform-safe-top,0px));display:flex;align-items:center;gap:8px;pointer-events:none}
+.town-top>*{pointer-events:auto}
+.town-back{width:42px;height:42px;padding:0;border:2px solid var(--honey-d);border-radius:50%;background:radial-gradient(circle at 36% 30%,var(--honey-hi),var(--honey) 62%);display:grid;place-items:center;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 3px 0 var(--honey-d),0 5px 9px var(--shadow);transition:transform .3s cubic-bezier(.3,1.9,.5,1),box-shadow .3s}
+.town-back:active{transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 1px 0 var(--honey-d);transition-duration:.06s}
+.town-back svg{width:22px;height:22px;fill:none;stroke:#5b4030;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.town-top b{position:relative;height:36px;padding:0 22px;display:flex;align-items:center;font-size:15.5px;font-weight:900;letter-spacing:2px;color:var(--cream);background:var(--sage)!important;background-image:none!important;
+  clip-path:polygon(0 0,100% 0,calc(100% - 11px) 50%,100% 100%,0 100%,11px 50%);filter:none}
+.town-top b::after{content:"";position:absolute;left:13px;right:13px;top:4px;bottom:4px;border-top:1.5px dashed rgba(255,255,255,.55);border-bottom:1.5px dashed rgba(255,255,255,.55);pointer-events:none}
+.town-top{filter:drop-shadow(0 3px 2px var(--shadow))}
+.town-tip{margin-left:auto;padding:5px 11px;border-radius:6px 10px 8px 12px;font-size:11.5px;font-weight:700;color:var(--ink2);transform:rotate(-1.5deg);animation:town-tip 6s ease forwards}
+@keyframes town-tip{0%,80%{opacity:1}100%{opacity:0;visibility:hidden}}
+
+/* ---------------------------------------------------------------- 地点图标：平时不显示。只有选中、或者真有事（火车进站……）时才冒出来，轻轻呼吸 */
+.town-pins{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;pointer-events:none}
+.town-pin{position:absolute;left:0;top:0;width:0;height:0;padding:0;border:0;background:none;pointer-events:none;will-change:transform;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility 0s .22s}
+.town-pin.show{opacity:1;visibility:visible;transition:opacity .22s ease}
+.town-pin>i{position:absolute;left:-20px;top:-50px;width:40px;height:40px;border-radius:50%;border:2px solid var(--line-d);box-shadow:0 3px 0 var(--line-d),0 6px 10px var(--shadow);display:grid;place-items:center;pointer-events:auto}
+.town-pin>i::after{content:"";position:absolute;left:50%;bottom:-6px;width:9px;height:9px;margin-left:-5px;background:var(--paper);border-right:2px solid var(--line-d);border-bottom:2px solid var(--line-d);transform:rotate(45deg);border-radius:0 0 3px 0}
+.town-pin svg{position:relative;z-index:1;width:26px;height:26px}
+.town-pin>span{position:absolute;left:0;top:-2px;transform:translateX(-50%);padding:2px 9px;border-radius:8px;border:1.5px solid var(--line);font-size:11px;font-weight:850;color:var(--ink);white-space:nowrap;pointer-events:auto;opacity:0;transition:opacity .2s}
+.town-pin.on>span,.town-pin.ev>span{opacity:1}
+.town-pin.on>i{border-color:var(--sage-d);box-shadow:0 3px 0 var(--sage-d),0 0 0 4px rgba(147,191,125,.35),0 6px 10px var(--shadow)}
+.town-pin.on>i::after{border-color:var(--sage-d)}
+.town-pin.ev>i,.town-pin.ev>span{animation:town-breathe 2.4s ease-in-out infinite}
+.town-pin.ev>i{border-color:var(--honey-d);box-shadow:0 3px 0 var(--honey-d),0 0 0 5px rgba(245,202,93,.3),0 6px 10px var(--shadow)}
+.town-pin.ev>i::after{border-color:var(--honey-d)}
+.town-pin.ev>span{background-color:var(--honey-hi);border-color:var(--honey-d);color:#5b4030}
+@keyframes town-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.05)}}
+.town-pin.ev>span{animation-name:town-breathe-tag}
+@keyframes town-breathe-tag{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-3px)}}
+
+/* 建筑头顶的小木牌：只在施工中（倒计时）、刚建好、或选中时出现；空地不再挂“空地 · ××”，地上的小木牌就够了 */
+.town-chip{position:absolute;left:0;top:0;width:0;height:0;padding:0;border:0;background:none;pointer-events:none;will-change:transform;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility 0s .22s}
+.town-chip.show{opacity:1;visibility:visible;transition:opacity .22s ease}
+.town-chip>span{position:absolute;left:0;top:-26px;transform:translateX(-50%);display:flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:8px;border:1.5px solid var(--line-d);box-shadow:0 2px 0 var(--line-d),0 4px 8px var(--shadow);
+  font-size:11.5px;font-weight:850;color:var(--ink);white-space:nowrap;pointer-events:auto;font-variant-numeric:tabular-nums}
+.town-chip>span em{font-style:normal;font-size:10px;font-weight:900;color:var(--apr-d);border:1.5px solid var(--apr-d);border-radius:4px;padding:0 3px;line-height:14px;transform:rotate(-6deg)}
+.town-chip.job>span{background-color:var(--honey-hi);border-color:var(--honey-d);color:#6a4a1e}
+.town-chip.job>span::before{content:"";width:9px;height:9px;border-radius:50%;border:2px solid #8a6420;box-sizing:border-box;background:conic-gradient(#8a6420 0 25%,transparent 0)}
+.town-chip.done>span{background-color:var(--honey-hi);border-color:var(--honey-d);color:#6a4a1e;animation:town-breathe-tag 2.4s ease-in-out infinite}
+.town-chip.done>span::before{content:"";width:10px;height:10px;background:#e98b4e;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.town-chip.on>span{border-color:var(--sage-d);box-shadow:0 2px 0 var(--sage-d),0 0 0 3px rgba(147,191,125,.35),0 4px 8px var(--shadow)}
+
+/* ---------------------------------------------------------------- 底部：四个常用入口的小胶囊（选中的那个才露出名字）+ 指路牌抽屉 */
+.town-dock{position:absolute;left:50%;bottom:calc(12px + var(--platform-safe-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:5px;
+  border:2px solid var(--line);border-radius:999px;box-shadow:0 4px 0 var(--line-d),0 10px 20px var(--shadow)}
+.town-dock button{height:44px;min-width:44px;padding:0 5px;border:0;border-radius:999px;background:none;display:flex;align-items:center;gap:0;transition:background .25s ease,padding .25s ease,box-shadow .25s}
+.town-dock i{flex:none;width:34px;height:34px;display:grid;place-items:center;transition:transform .3s cubic-bezier(.3,1.9,.5,1)}
+.town-dock svg{width:33px;height:33px}
+.town-dock span{max-width:0;overflow:hidden;white-space:nowrap;font-size:13.5px;font-weight:900;color:var(--cream);transition:max-width .28s ease,margin .28s ease}
+.town-dock button:active i{transform:scale(.86)}
+.town-dock button.on{padding:0 14px 0 5px;background:linear-gradient(180deg,var(--sage-hi),var(--sage) 65%);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(67,102,58,.35)}
+.town-dock button.on span{max-width:5em;margin-left:5px;text-shadow:0 1px 0 rgba(60,90,40,.45)}
+.town-dock button.on i{background:var(--paper);border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.5)}
+.town-dock .town-sep{width:2px;height:24px;margin:0 3px;border-left:2px dotted var(--line-d);opacity:.7}
+
+/* 0.10.167：展开指路牌时，底部一层很轻的暖色暗角，让木箭头从草地上浮出来 */
+.town-veil{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;pointer-events:none;opacity:0;transition:opacity .28s ease;
+  background:radial-gradient(ellipse 62% 40% at 50% 80%,rgba(72,44,18,.34),rgba(72,44,18,.12) 55%,rgba(72,44,18,0) 80%)}
+.town-signs-on .town-veil{opacity:1}
+.town-night .town-veil{background:radial-gradient(ellipse 62% 40% at 50% 80%,rgba(20,10,4,.45),rgba(20,10,4,.15) 55%,rgba(20,10,4,0) 80%)}
+/* 庭院指路牌：一根木桩，上面左右交错钉着几块箭头木板 */
+.town-signs{position:absolute;left:50%;bottom:calc(76px + var(--platform-safe-bottom,0px));width:236px;margin-left:-118px;padding:6px 0 10px;display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none}
+.town-signs[hidden]{display:none}
+.town-signs::before{content:"";position:absolute;left:50%;top:-6px;bottom:-14px;width:12px;margin-left:-6px;border-radius:5px 5px 2px 2px;background:linear-gradient(90deg,#a87747,#c99863 45%,#9c6c3e);box-shadow:0 3px 6px var(--shadow)}
+.town-night .town-signs::before{background:linear-gradient(90deg,#5a3f26,#7a5836 45%,#523822)}
+.town-plank{position:relative;width:200px;height:44px;padding:0 14px 0 10px;border:0;display:flex;align-items:center;gap:8px;pointer-events:auto;text-align:left;
+  background:linear-gradient(180deg,#f2d39f,#e4b97f);color:#5b4030!important;filter:drop-shadow(0 3px 0 #b98a55) drop-shadow(0 8px 10px rgba(60,36,14,.42));
+  clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%);transform-origin:50% 50%;animation:town-plank .34s cubic-bezier(.3,1.6,.5,1) both}
+.town-plank:nth-child(even){flex-direction:row-reverse;padding:0 10px 0 14px;text-align:right;clip-path:polygon(16px 0,100% 0,100% 100%,16px 100%,0 50%)}
+.town-plank:nth-child(odd){transform:translateX(16px) rotate(-1.5deg)}.town-plank:nth-child(even){transform:translateX(-16px) rotate(1.5deg)}
+.town-plank:nth-child(2){animation-delay:.04s}.town-plank:nth-child(3){animation-delay:.08s}.town-plank:nth-child(4){animation-delay:.12s}.town-plank:nth-child(5){animation-delay:.16s}
+@keyframes town-plank{from{opacity:0;scale:.6 .8}}
+.town-plank i{flex:none;width:32px;height:32px;border-radius:50%;background:#fff8e6;box-shadow:inset 0 0 0 2px rgba(185,138,85,.6);display:grid;place-items:center}
+.town-plank svg{width:26px;height:26px}
+.town-plank span{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.town-plank b{font-size:14px;font-weight:900}
+.town-plank small{font-size:10.5px;font-weight:700;color:#8f6a45}
+.town-plank:active{filter:drop-shadow(0 1px 0 #b98a55)}
+.town-plank.on{background:linear-gradient(180deg,#c7e1b3,#a8cd8f)}
+.town-night .town-plank{background:linear-gradient(180deg,#d9b57f,#c69a63);filter:drop-shadow(0 3px 0 #6b4c2c) drop-shadow(0 0 10px rgba(255,186,96,.22))}
+
+/* ---------------------------------------------------------------- 地点卡片：小院手账的一页（顶上一截纸胶带、四周一圈缝线） */
+.town-card,.town-sheet{border:2px solid var(--line);border-radius:18px;box-shadow:0 4px 0 var(--line-d),0 12px 24px var(--shadow);outline:1.5px dashed var(--line);outline-offset:-8px}
+.town-card::before,.town-sheet::before{content:"";position:absolute;left:50%;top:-10px;width:72px;height:20px;margin-left:-36px;transform:rotate(-3deg);border-radius:2px;
+  background:repeating-linear-gradient(90deg,var(--tape) 0 7px,rgba(255,255,255,.18) 7px 9px);box-shadow:0 1px 2px rgba(98,66,36,.15);pointer-events:none}
+.town-sheet::before{background:repeating-linear-gradient(90deg,var(--tape2) 0 7px,rgba(255,255,255,.18) 7px 9px);transform:rotate(2deg)}
+.town-card{position:absolute;left:14px;right:14px;bottom:calc(78px + var(--platform-safe-bottom,0px));max-width:470px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px}
+.town-card[hidden]{display:none}
+.town-card.in{animation:town-card .32s cubic-bezier(.2,1.3,.4,1)}
+@keyframes town-card{from{opacity:0;transform:translateY(20px) rotate(-1.2deg)}}
+.town-card-ic{flex:none;width:52px;height:52px;border-radius:50%;background:var(--paper2);border:2px dashed var(--line-d);display:grid;place-items:center}
+.town-card-ic svg{width:34px;height:34px}
+.town-card-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.town-card-tx b{font-size:16.5px;font-weight:900;display:flex;align-items:center;gap:7px;color:var(--ink)}
+.town-card-tx em,.town-house-tx em{font-style:normal;font-size:10.5px;font-weight:900;padding:0 5px;line-height:17px;border:1.6px solid var(--apr-d);border-radius:5px;color:var(--apr-d);transform:rotate(-5deg);background:rgba(243,173,124,.12)}
+.town-card-tx small{font-size:12px;color:var(--ink2);line-height:1.45}
+.town-go{flex:none;min-width:84px;height:46px;padding:0 18px;border-radius:999px;font-size:15px;font-weight:900}
+
+/* 宠物小院 / 建设：同一种手账页，里面一行一行是虚线框的小格子 */
+.town-sheet{position:absolute;left:14px;right:14px;bottom:calc(78px + var(--platform-safe-bottom,0px));max-width:470px;margin:0 auto;padding:14px 15px 15px;display:flex;flex-direction:column;gap:9px}
+.town-sheet[hidden]{display:none}
+.town-sheet.in{animation:town-card .32s cubic-bezier(.2,1.3,.4,1)}
+.town-sheet header{display:flex;align-items:center;gap:8px}
+.town-sheet header>b{font-size:16.5px;font-weight:900;margin-right:auto}
+.town-sand,.town-wallet span{display:flex;align-items:center;gap:4px;height:26px;padding:0 9px 0 7px;border-radius:7px;background:linear-gradient(180deg,var(--wood),#dcaf74);border:1.5px solid var(--wood-d);
+  font-size:12.5px;font-weight:900;color:#5b4030;font-variant-numeric:tabular-nums;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.town-night .town-sand,.town-night .town-wallet span{color:#fff1d2;background:linear-gradient(180deg,#8f6a45,#76542f)}
+.town-sand i,.town-build small i,.town-wallet i.gem{flex:none;width:13px;height:13px;border-radius:0;background:linear-gradient(135deg,#bfe3ff,#5b9fe6);clip-path:polygon(50% 0,100% 42%,50% 100%,0 42%)}
+.town-sand b{font-weight:900}
+.town-x,.town-bback{width:32px;height:32px;padding:0;border:2px solid var(--line-d);border-radius:50%;background:var(--paper2);display:grid;place-items:center;box-shadow:0 2px 0 var(--line-d);
+  transition:transform .3s cubic-bezier(.3,1.9,.5,1)}
+.town-x:active,.town-bback:active{transform:translateY(2px) scale(.94);transition-duration:.06s}
+.town-x svg,.town-bback svg{width:15px;height:15px;fill:none;stroke:var(--ink);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.town-bback[hidden]{display:none}
+.town-houses{display:flex;flex-direction:column;gap:8px}
+.town-house{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:14px;background:var(--paper2);border:1.5px dashed var(--line-d)}
+.town-house-ic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#fbdbe1;border:2px solid #d99aa6}
+.town-house-ic.h1{background:#d4ece4;border-color:#86bfae}
+.town-house.lot .town-house-ic{background:#efe2c6;border-color:#c9ab7a}
+.town-house-ic svg{width:30px;height:30px}
+.town-house-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.town-house-tx>b{font-size:14.5px;font-weight:900;display:flex;align-items:center;gap:7px}
+.town-house-tx small{font-size:11.5px;color:var(--ink2)}
+.town-faces{display:flex;gap:3px;margin-top:2px}
+.town-faces img{width:26px;height:26px;border-radius:50%;background:#fff8e6;box-shadow:0 0 0 1.5px var(--line-d);object-fit:cover}
+.town-build{flex:none;min-width:86px;height:46px;padding:0 12px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  border-color:var(--apr-d);background:linear-gradient(180deg,var(--apr-hi),var(--apr) 62%);text-shadow:0 1px 0 rgba(120,60,30,.4);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 4px 0 var(--apr-d),0 6px 10px var(--shadow)}
+.town-build:active{box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 1px 0 var(--apr-d)}
+.town-build span{font-size:13.5px;font-weight:900;line-height:1.1}
+.town-build small{display:flex;align-items:center;gap:3px;font-size:11.5px;font-weight:800;line-height:1.1}
+.town-build[data-short],.town-start[data-short]{border-color:var(--line-d);background:var(--paper2);color:var(--ink2)!important;text-shadow:none;box-shadow:0 3px 0 var(--line-d)}
+.town-max{flex:none;font-size:11px;font-weight:900;color:var(--sage-d);border:1.8px solid var(--sage-d);border-radius:6px;padding:2px 7px;transform:rotate(-6deg)}
+.town-note{margin:0;font-size:11.5px;line-height:1.5;color:var(--ink2)}
+.town-panel,.town-play,.town-slot{height:40px;border:2px solid var(--line-d);border-radius:14px;background:var(--paper2);font-size:13.5px;font-weight:900;color:var(--ink)!important;box-shadow:0 3px 0 var(--line-d);
+  transition:transform .3s cubic-bezier(.3,1.9,.5,1),box-shadow .3s}
+.town-panel:active,.town-play:active,.town-slot:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line-d);transition-duration:.06s}
+
+/* 建设：列表和详情 */
+.town-bsheet header{gap:6px}
+.town-wallet{display:flex;gap:5px}
+.town-wallet i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(91,64,48,.35)}
+.town-bbody{display:flex;flex-direction:column;gap:7px;max-height:54vh;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.town-bbody::-webkit-scrollbar{display:none}
+.town-brow{display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px;border:1.5px dashed var(--line-d);border-radius:14px;background:var(--paper2);text-align:left;transition:transform .3s cubic-bezier(.3,1.9,.5,1)}
+.town-brow:active{transform:scale(.98);transition-duration:.06s}
+.town-brow.job{border-style:solid;border-color:var(--honey-d);background:rgba(245,202,93,.2)}
+.town-brow>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.town-brow b{font-size:14.5px;font-weight:900}
+.town-brow small{font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.town-brow em{flex:none;font-style:normal;font-size:12.5px;font-weight:900;color:var(--cream);background:linear-gradient(180deg,var(--sage-hi),var(--sage));border:1.5px solid var(--sage-d);border-radius:999px;padding:4px 12px;box-shadow:0 2px 0 var(--sage-d);text-shadow:0 1px 0 rgba(60,90,40,.4)}
+.town-brow.job em{background:linear-gradient(180deg,var(--honey-hi),var(--honey));border-color:var(--honey-d);box-shadow:0 2px 0 var(--honey-d);color:#5b4030;text-shadow:none}
+.town-bdot{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:2px solid rgba(91,64,48,.35);box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
+.town-bdot svg{width:26px;height:26px}
+.town-bhead{display:flex;align-items:center;gap:10px}
+.town-bhead>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.town-bhead b{font-size:15px;font-weight:900}
+.town-bhead small{font-size:12px;color:var(--ink2)}
+.town-costs{display:flex;flex-wrap:wrap;gap:6px}
+.town-cost{display:flex;align-items:center;gap:5px;height:30px;padding:0 10px 0 8px;border-radius:9px;background:var(--paper2);border:1.5px solid var(--line);font-size:12px;color:var(--ink);white-space:nowrap}
+.town-cost i{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(91,64,48,.3)}
+.town-cost b{font-weight:900;font-variant-numeric:tabular-nums}
+.town-cost small{font-size:10.5px;color:var(--ink2)}
+.town-cost.short{border-color:#d98a7c;color:#b4544a;background:rgba(240,150,130,.14)}
+.town-night .town-cost.short{color:#ffb4a2}
+.town-cost.short small{color:inherit;opacity:.8}
+.town-cost.time i{background:none;border:2px solid #7fa6d2;box-sizing:border-box;box-shadow:none}
+.town-start{height:48px;border-radius:16px;font-size:15px;font-weight:900}
+.town-bjob{display:flex;flex-direction:column;gap:7px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--honey-d);background:rgba(245,202,93,.18)}
+.town-bjob>div:first-child{display:flex;align-items:baseline;justify-content:space-between}
+.town-bjob b{font-size:13.5px;font-weight:900;color:var(--ink)}
+.town-btime{font-size:20px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+.town-bbar{height:10px;border-radius:99px;background:var(--paper2);border:1.5px solid var(--honey-d);overflow:hidden}
+.town-bbar i{display:block;height:100%;border-radius:99px;background:repeating-linear-gradient(-45deg,var(--honey) 0 6px,var(--honey-hi) 6px 12px);transition:width .6s linear}
+
+@media (max-height:700px){
+  .town-top b{height:34px;font-size:14.5px}.town-back{width:38px;height:38px}
+  .town-pin>i{left:-18px;top:-46px;width:36px;height:36px}.town-pin svg{width:23px;height:23px}
+  .town-dock{bottom:calc(8px + var(--platform-safe-bottom,0px));padding:4px}.town-dock button{height:40px;min-width:40px}.town-dock i{width:32px;height:32px}.town-dock svg{width:27px;height:27px}
+  .town-signs{bottom:calc(64px + var(--platform-safe-bottom,0px));gap:5px}.town-plank{height:40px}
+  .town-card,.town-sheet{bottom:calc(66px + var(--platform-safe-bottom,0px))}
+  .town-card{padding:12px 12px 12px 14px}.town-card-ic{width:46px;height:46px}.town-card-ic svg{width:30px;height:30px}
+  .town-sheet{padding:12px 13px 13px;gap:7px}.town-sheet .town-note{display:none}.town-house{padding:7px 9px}.town-panel{height:36px}
+  .town-bbody{max-height:46vh}.town-brow{padding:6px 9px}.town-bdot{width:34px;height:34px}
+}
+@media (prefers-reduced-motion:reduce){.town-card.in,.town-sheet.in,.town-tip,.town-plank,.town-pin.ev>i,.town-pin.ev>span,.town-chip.done>span{animation:none}}
+
+/* 四周轻轻压暗（夜里更深一点，像烛光照着中间） */
+.town-vig{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;pointer-events:none;background:radial-gradient(ellipse 80% 72% at 50% 46%,rgba(40,28,18,0) 62%,rgba(40,28,18,.18) 100%);transition:opacity .8s}
+.town-night .town-vig{background:radial-gradient(ellipse 80% 72% at 50% 46%,rgba(20,12,30,0) 55%,rgba(20,12,30,.34) 100%)}
+
+/* 夜里：贴纸图标放在一块暖奶油小圆片上（深色描边在深底上看得清），印章改用亮一点的杏色墨水 */
+.town-night .town-card-ic,.town-night .town-house-ic,.town-night .town-plank i{background:#f1ddb2;border-color:#c9a66e}
+.town-night .town-card-tx em,.town-night .town-house-tx em,.town-night .town-chip>span em{color:var(--apr-hi);border-color:var(--apr-hi);background:rgba(232,169,121,.12)}
+.town-night .town-max{color:var(--sage-hi);border-color:var(--sage-hi)}
+@media (max-height:700px){.town-bbody{-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent);padding-bottom:14px}}
+
+/* ---------------------------------------------------------------- 0.10.168 小纸条提示 + 材料不够的补给卡 */
+.town-toast{position:absolute;left:50%;top:calc(66px + var(--platform-safe-top,0px));transform:translate(-50%,-8px) rotate(-1deg);max-width:82%;width:max-content;padding:8px 15px;border-radius:10px;
+  background-color:var(--paper);background-image:url(../ui/hand/paper.webp);background-size:200px;background-blend-mode:multiply;border:2px solid var(--line-d);
+  box-shadow:0 3px 0 var(--line-d),0 8px 16px var(--shadow);font-size:13.5px;font-weight:800;color:var(--ink);text-align:center;opacity:0;pointer-events:none;
+  transition:opacity .22s ease,transform .3s cubic-bezier(.3,1.7,.5,1);z-index:30}
+.town-toast.on{opacity:1;transform:translate(-50%,0) rotate(-1deg)}
+.town-toast[hidden]{display:none}
+.town-needbg{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;background:rgba(60,40,20,.28);z-index:20}
+.town-needbg[hidden]{display:none}
+.town-need{z-index:21;bottom:auto!important;top:50%;transform:translateY(-50%);gap:10px!important}
+.town-need.in{animation:town-need .34s cubic-bezier(.2,1.3,.4,1)}
+@keyframes town-need{from{opacity:0;transform:translateY(-44%) scale(.94)}to{opacity:1;transform:translateY(-50%) scale(1)}}
+.town-need-sub{margin:-2px 0 0;font-size:13px;font-weight:700;color:var(--ink2)}
+.town-need-rows{display:flex;flex-direction:column;gap:6px}
+.town-need-row{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:12px;background:var(--paper2);border:1.5px dashed var(--line-d)}
+.town-need-row>i{flex:none;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(91,64,48,.3)}
+.town-need-row>i.gem{border-radius:0;background:linear-gradient(135deg,#bfe3ff,#5b9fe6)!important;clip-path:polygon(50% 0,100% 42%,50% 100%,0 42%);box-shadow:none}
+.town-need-row>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.town-need-row b{font-size:14px;font-weight:900}
+.town-need-row span small{font-size:11px;color:var(--ink2);line-height:1.35}
+.town-need-row em{flex:none;display:flex;flex-direction:column;align-items:flex-end;font-style:normal;font-size:15px;font-weight:900;color:#c25a45}
+.town-night .town-need-row em{color:#ffb4a2}
+.town-need-row em small{font-size:10.5px;font-weight:700;color:var(--ink2)}
+.town-need-acts{display:flex;flex-direction:column;gap:8px}
+.town-need-main{min-height:54px;border-radius:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 12px}
+.town-need-main b{font-size:16px;font-weight:900}
+.town-need-main small{font-size:11.5px;font-weight:700;opacity:.92}
+.town-need-main.honey{border-color:var(--honey-d);background:linear-gradient(180deg,var(--honey-hi),var(--honey) 62%);color:#6a4410!important;text-shadow:0 1px 0 rgba(255,255,255,.4);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 4px 0 var(--honey-d),0 6px 10px var(--shadow)}
+.town-need-buy{min-height:46px;border-radius:14px;border:2px solid var(--honey-d);background:linear-gradient(180deg,#fff3cf,#fbe0a0);color:#6a4410!important;box-shadow:0 3px 0 var(--honey-d);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 12px;transition:transform .3s cubic-bezier(.3,1.9,.5,1)}
+.town-need-buy:active{transform:translateY(2px);box-shadow:0 1px 0 var(--honey-d);transition-duration:.06s}
+.town-need-buy b{font-size:14px;font-weight:900}
+.town-need-buy small{font-size:11px;font-weight:700;opacity:.85}
+.town-need-acts button:disabled{opacity:.6;filter:saturate(.6)}
+.town-need-go{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:var(--ink2);font-weight:700}
+.town-need-go button{height:30px;padding:0 11px;border-radius:999px;border:1.5px solid var(--line-d);background:var(--paper);font-size:12.5px;font-weight:800;color:var(--ink)!important;box-shadow:0 2px 0 var(--line-d)}
+.town-need-go button:active{transform:translateY(2px);box-shadow:none}
+.town-start-need{display:flex;align-items:center;justify-content:center;gap:10px;border-color:var(--honey-d)!important;background:linear-gradient(180deg,var(--honey-hi),var(--honey) 62%)!important;color:#6a4410!important;text-shadow:0 1px 0 rgba(255,255,255,.4)!important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 4px 0 var(--honey-d),0 6px 10px var(--shadow)!important}
+.town-start-need span{font-size:13.5px;font-weight:800;opacity:.85}
+.town-start-need em{font-style:normal;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.55);font-size:13.5px;font-weight:900}
+.town-need-row>i.img{width:24px;height:24px;border-radius:0;box-shadow:none}
+.town-start-need em{flex:none;white-space:nowrap}

@@ -1,0 +1,384 @@
+/* 奶蛙小窝 · 网页版 233 乐园引导弹窗 & 商业化引导条 */
+.nw-p233-mask {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 9980;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  background: rgba(34, 46, 36, 0.62);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  color: #3a4a3a;
+}
+.nw-p233-mask[hidden] {
+  display: none !important;
+}
+.nw-p233-mask.on {
+  opacity: 1;
+}
+.nw-p233-card {
+  position: relative;
+  width: 100%;
+  max-width: 392px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #fffdf5 0%, #fbf7ea 100%);
+  border: 2.5px solid #d9cfa9;
+  box-shadow: 0 22px 54px rgba(28, 40, 26, 0.34), inset 0 1px 0 #ffffff;
+  padding: 22px 20px 18px;
+  text-align: center;
+  transform: translateY(16px) scale(0.96);
+  transition: transform 0.26s cubic-bezier(0.2, 1.25, 0.4, 1);
+}
+.nw-p233-mask.on .nw-p233-card {
+  transform: translateY(0) scale(1);
+}
+.nw-p233-card.scene-supreme {
+  background: linear-gradient(180deg, #fffcf2 0%, #f9f2df 100%);
+  border-color: #d6b267;
+}
+.nw-p233-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid #e1d9be;
+  background: #f5f0df;
+  color: #6b7662;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+.nw-p233-close svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.nw-p233-close:active {
+  transform: scale(0.92);
+}
+.nw-p233-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.nw-p233-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px 4px 7px;
+  border-radius: 999px;
+  background: #ecf3e1;
+  border: 1px solid #d2e0be;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #496c40;
+  letter-spacing: 0.4px;
+  margin-bottom: 11px;
+}
+.nw-p233-card.scene-supreme .nw-p233-pill {
+  background: #fdf2d2;
+  border-color: #e9c97a;
+  color: #845916;
+}
+.nw-p233-pill img {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #f1cd67;
+  object-fit: cover;
+}
+.nw-p233-title {
+  margin: 0 0 6px;
+  font-size: 19px;
+  line-height: 1.32;
+  font-weight: 900;
+  color: #2f402e;
+}
+.nw-p233-sub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.62;
+  color: #5d6c58;
+}
+.nw-p233-sub strong {
+  color: #2f402e;
+}
+.nw-p233-steps {
+  margin: 14px 0;
+  padding: 13px 14px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1.5px dashed #d7cca8;
+  text-align: left;
+}
+.nw-p233-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #435340;
+}
+.nw-p233-step + .nw-p233-step {
+  margin-top: 9px;
+}
+.nw-p233-num {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #779462;
+  color: #fffdf5;
+  font-size: 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.nw-p233-card.scene-supreme .nw-p233-num {
+  background: #c89438;
+}
+.nw-p233-kw {
+  display: inline-block;
+  margin: 0 2px;
+  padding: 2px 9px;
+  border-radius: 8px;
+  background: #fff3cb;
+  border: 1.5px solid #e6bf63;
+  color: #70490f;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  -webkit-user-select: all;
+  user-select: all;
+}
+.nw-p233-urlbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 13px;
+  background: #f2eee0;
+  border: 1px solid #e2dac0;
+  font-size: 12px;
+  color: #5b6954;
+}
+.nw-p233-urlbar code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: #36503a;
+  word-break: break-all;
+  text-align: left;
+  -webkit-user-select: all;
+  user-select: all;
+}
+.nw-p233-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #7da565 0%, #5a8148 100%);
+  color: #fffdf4 !important;
+  text-decoration: none;
+  font-size: 15.5px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  box-shadow: 0 5px 0 #3f6132, 0 10px 20px rgba(72, 108, 56, 0.25);
+  box-sizing: border-box;
+}
+.nw-p233-card.scene-supreme .nw-p233-cta {
+  background: linear-gradient(180deg, #f3cd6e 0%, #d8a23c 100%);
+  color: #4f3107 !important;
+  box-shadow: 0 5px 0 #9f6f1b, 0 10px 22px rgba(186, 134, 42, 0.28);
+}
+.nw-p233-cta:active {
+  transform: translateY(2px);
+}
+.nw-p233-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+.nw-p233-btn {
+  min-height: 42px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1.5px solid #dcd5bc;
+  background: #f4f0e2;
+  color: #4a5a44;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.nw-p233-btn.ok {
+  background: #e3f0da;
+  border-color: #9dc289;
+  color: #355d2c;
+}
+.nw-p233-btn:active {
+  transform: scale(0.97);
+}
+.nw-p233-foot {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed #e2dbc4;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #7c8974;
+}
+
+/* 小铺网页版顶部提示条 */
+.nw-shop-web-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 11px 12px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fff8e2 0%, #f1f6e6 100%);
+  border: 1.5px solid #dfd3aa;
+  text-align: left;
+}
+.nw-shop-web-banner > div {
+  flex: 1;
+  min-width: 0;
+}
+.nw-shop-web-banner b {
+  display: block;
+  font-size: 13px;
+  color: #3e5237;
+  margin-bottom: 2px;
+}
+.nw-shop-web-banner small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #6b7862;
+}
+.nw-shop-web-banner button {
+  flex: none;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #5f874d;
+  color: #fffdf5;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* 祈福 · 至臻奖池网页版锁定提示卡 */
+.nw-wish-pool-tag {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(255, 224, 138, 0.24);
+  border: 1px solid rgba(255, 224, 138, 0.7);
+  color: #ffe8a3;
+  font-size: 9.5px;
+  font-weight: 900;
+  font-style: normal;
+  vertical-align: middle;
+}
+.wish-pools button.on .nw-wish-pool-tag {
+  background: #6f4812;
+  border-color: #6f4812;
+  color: #fff6d6;
+}
+.nw-wish-web-lock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 20px;
+  background: rgba(16, 20, 66, 0.78);
+  border: 1.5px solid rgba(255, 224, 140, 0.62);
+  box-shadow: 0 10px 26px rgba(8, 10, 40, 0.48);
+  text-align: center;
+}
+.nw-wish-web-lock[hidden] {
+  display: none !important;
+}
+.nw-wish-web-lock > div b {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 900;
+  color: #ffe6a0;
+  letter-spacing: 0.4px;
+}
+.nw-wish-web-lock > div small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(255, 248, 228, 0.92);
+}
+.nw-wish-web-lock > button {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 15px;
+  border: 2px solid #724e16;
+  background: linear-gradient(180deg, #fff6d2 0%, #f4cb66 100%);
+  color: #4d3008 !important;
+  font-size: 14.5px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  box-shadow: 0 3px 0 rgba(14, 18, 56, 0.48);
+}
+.nw-wish-web-lock > button:active {
+  transform: scale(0.97);
+}
+
+
+/* 宠物小屋网页版“233获取”奶糖标签 */
+.pt-plus.web-233-get {
+  width: auto !important;
+  min-width: 54px !important;
+  height: 24px !important;
+  padding: 0 9px !important;
+  border-radius: 999px !important;
+  background: #6f9a58 !important;
+  background-image: none !important;
+  color: #fffdf5 !important;
+  font-size: 11px !important;
+  line-height: 24px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.2px;
+  text-indent: 0 !important;
+  overflow: visible !important;
+  white-space: nowrap;
+}
+.pt-plus.web-233-get::before,
+.pt-plus.web-233-get::after {
+  display: none !important;
+  content: none !important;
+}

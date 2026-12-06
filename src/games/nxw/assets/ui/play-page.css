@@ -1,0 +1,144 @@
+/* 奶蛙小窝 · 新玩耍页（0.10.147）：整页手绘纸面 + 两张横版海报（奶蛙寻宝 / 点心快线），蜡笔描边和按钮。
+ * 只在 html.nw-play-on（玩耍页打开时，由 play-page.js 加上）生效；图片路径相对本文件。 */
+html.nw-play-on #sheetBackdrop.k-play-open{padding:0!important;background:none!important;align-items:stretch!important;justify-content:stretch!important;bottom:var(--nw-nav-h,72px)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.nw-play-on #sheetBackdrop.k-play-open .sheet{max-width:none!important;max-height:none!important;width:100%!important;height:100%!important;margin:0!important;border:0!important;border-image:none!important;border-radius:0!important;
+  background:#f7ecd2 url(hand/paper.webp)!important;box-shadow:none!important;padding:0!important;animation:nw-in .22s ease-out!important;overflow:hidden!important}
+@keyframes nw-in{from{opacity:0;transform:translateY(12px)}}
+html.nw-play-on #sheetBackdrop.k-play-open .sheet-head,html.nw-play-on #sheetBackdrop.k-play-open .sheet-handle{display:none!important}
+html.nw-play-on #sheetBackdrop.k-play-open .sheet-content{padding:0!important;margin:0!important;height:100%!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important}
+html.nw-play-on .play-room{display:block!important;padding:0!important;height:100%}
+html.nw-play-on .play-room>:not(.nw-play){display:none!important}
+
+.nw-play{position:relative;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;padding:calc(10px + var(--platform-safe-top,0px)) 14px 14px;color:#4a3324;
+  background:radial-gradient(circle at 12% 8%,rgba(255,214,120,.35),transparent 30%),radial-gradient(circle at 92% 30%,rgba(150,210,120,.25),transparent 32%),radial-gradient(circle at 15% 85%,rgba(140,200,240,.22),transparent 30%)}
+.nw-play button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nw-play-head{display:flex;align-items:center;gap:8px;min-height:52px}
+.nw-back{flex:none;width:44px;height:44px;border:0;background:url(skin/crayon/back.webp) center/contain no-repeat}
+.nw-title{flex:1;display:flex;flex-direction:column;align-items:center;margin-right:52px}
+.nw-title b{display:inline-block;padding:0 10px;border-style:solid;border-color:transparent;border-width:11px 14px 14px;border-image:url(skin/crayon/btn-yellow.webp) 30 30 38 30 fill / 11px 14px 14px 14px / 0 round;
+  color:#fff;font-size:20px;font-weight:900;letter-spacing:.12em;text-shadow:0 2px 0 #4a3324,0 -2px 0 #4a3324,2px 0 0 #4a3324,-2px 0 0 #4a3324,1.4px 1.4px 0 #4a3324,-1.4px 1.4px 0 #4a3324,0 3px 0 #4a3324}
+.nw-title small{margin-top:3px;font-size:12px;font-weight:800;color:#8a6a50}
+
+/* ---- 横版海报 ---- */
+.nw-banner{position:relative;flex:1 1 0;min-height:176px;max-height:250px;display:flex;align-items:center;gap:6px;padding:4px 6px;text-align:left;
+  border-style:solid;border-color:transparent;border-width:14px 14px 17px;border-image:url(skin/crayon/card.webp) 28 28 33 28 fill / 14px 14px 17px 14px / 0 round;background:none;isolation:isolate;transition:transform .12s}
+.nw-banner::before{content:"";position:absolute;top:-2px;right:-2px;bottom:-2px;left:-2px;inset:-2px;z-index:-1;border-radius:14px}
+.nw-treasure::before{background:radial-gradient(circle at 70% 30%,#fff3cf,transparent 60%),linear-gradient(160deg,#f8e3b0,#efcf8e)}
+.nw-runner::before{background:linear-gradient(180deg,#bfe6f7 0%,#e8f7ff 62%,#dff2cf 100%)}
+.nw-banner:active{transform:scale(.98)}
+.nw-deco{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.nw-treasure{transform:rotate(-.6deg)}
+.nw-runner{transform:rotate(.6deg)}
+.nw-text{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:2px 2px}
+.nw-tag{padding:2px 10px;border:2px solid #4a3324;border-radius:99px;background:url(skin/crayon/grain.webp) 0 0/64px,#ff9644;color:#fff;font-size:11px;font-weight:900;text-shadow:0 1px 0 #4a3324,0 -1px 0 #4a3324,1px 0 0 #4a3324,-1px 0 0 #4a3324}
+.nw-tag.blue{background:url(skin/crayon/grain.webp) 0 0/64px,#60b2e4}
+.nw-name{font-size:27px;line-height:1.1;font-weight:900;color:#fff;letter-spacing:.04em;text-shadow:0 2px 0 #4a3324,0 -2px 0 #4a3324,2px 0 0 #4a3324,-2px 0 0 #4a3324,1.5px 1.5px 0 #4a3324,-1.5px 1.5px 0 #4a3324,1.5px -1.5px 0 #4a3324,-1.5px -1.5px 0 #4a3324,0 4px 0 #4a3324}
+.nw-text small{font-size:11.5px;font-weight:800;line-height:1.35;color:#6b4c34}
+.nw-chips{display:flex;flex-wrap:wrap;gap:4px}
+.nw-chips i{font-style:normal;padding:1px 7px;border:1.5px solid rgba(74,51,36,.55);border-radius:99px;background:rgba(255,250,236,.85);font-size:10.5px;font-weight:900;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.nw-go{margin-top:2px;min-width:112px;padding:2px 8px;text-align:center;border-style:solid;border-color:transparent;border-width:11px 12px 14px;border-image:url(skin/crayon/btn-green.webp) 30 30 38 30 fill / 11px 12px 14px 12px / 0 round;
+  color:#fff;font-size:16px;font-weight:900;text-shadow:0 1.5px 0 #4a3324,0 -1.5px 0 #4a3324,1.5px 0 0 #4a3324,-1.5px 0 0 #4a3324,0 2.5px 0 #4a3324;animation:nw-pulse 1.8s ease-in-out infinite}
+.nw-go.orange{border-image-source:url(skin/crayon/btn-orange.webp)}
+@keyframes nw-pulse{50%{transform:scale(1.05)}}
+/* 插画：白边相框 + 深棕描边 + 一条胶带，稍微歪一点，像贴在海报上 */
+.nw-art{position:relative;flex:none;width:44%;max-width:170px;aspect-ratio:1;border:4px solid #fff;border-radius:10px;box-shadow:0 0 0 2.5px #4a3324,0 6px 12px rgba(74,51,36,.25);overflow:visible;background:#fff}
+.nw-art img{display:block;width:100%;height:100%;object-fit:cover;border-radius:6px}
+.nw-treasure .nw-art{transform:rotate(3.5deg);margin-right:2px}
+.nw-runner .nw-art{transform:rotate(-3.5deg);margin-left:2px}
+.nw-art::before{content:"";position:absolute;left:50%;top:-12px;width:58px;height:20px;margin-left:-29px;background:rgba(255,226,140,.8);border:1px solid rgba(180,140,60,.4);transform:rotate(-6deg);z-index:2}
+.nw-runner .nw-art::before{background:rgba(160,215,245,.85);transform:rotate(5deg)}
+@media (prefers-reduced-motion:reduce){.nw-go{animation:none}}
+html.k-reduce .nw-go{animation:none}
+
+/* ---- 底下一小排：出门逛逛（小院、宠物屋）、专注、跳一跳 ---- */
+.nw-extra{display:flex;align-items:center;gap:8px}
+.nw-yard{flex:1;display:flex;align-items:center;gap:8px;min-height:54px;padding:0 6px;text-align:left;border-style:solid;border-color:transparent;border-width:11px 12px 14px;border-image:url(skin/crayon/btn-cream.webp) 30 30 38 30 fill / 11px 12px 14px 12px / 0 round;background:none}
+.nw-yard img{width:34px;height:34px;margin:-6px 0}
+.nw-yard span{display:flex;flex-direction:column}
+.nw-yard b{font-size:15px;font-weight:900}
+.nw-yard small{font-size:10.5px;font-weight:800;color:#8a6a50}
+.nw-mini{flex:none;width:58px;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:0;background:url(skin/crayon/knob.webp) center top/54px 54px no-repeat}
+.nw-mini img{width:30px;height:30px;margin-top:6px}
+.nw-mini small{font-size:10px;font-weight:900;margin-top:4px}
+
+/* ================================================================ 0.10.158 干净画风下的玩耍页
+ * 原来是整页手绘纸面（蜡笔牌子、白字深棕描边、歪着贴的海报和胶带）。主页和弹出页都换成干净风格以后，这里也跟着换：
+ * 浅色底、白色圆角海报卡片、深色标题不描边、纯色按钮。结构和点击不变，只在 html.k-skin-clean 时生效。 */
+html.k-skin-clean.nw-play-on #sheetBackdrop.k-play-open .sheet{background:#f5f4ed!important}
+html.k-skin-clean .nw-play{color:#3c493a;background:radial-gradient(circle at 10% 6%,rgba(246,213,119,.22),transparent 32%),radial-gradient(circle at 94% 34%,rgba(154,208,193,.22),transparent 34%)}
+html.k-skin-clean .nw-back{background-image:url(skin/clean/back.webp)}
+html.k-skin-clean .nw-title b{padding:0;border:0;border-image:none;color:#33412f;font-size:21px;font-weight:850;letter-spacing:.1em;text-shadow:none}
+html.k-skin-clean .nw-title small{color:#7b8870;font-weight:600}
+html.k-skin-clean .nw-banner{border-image-source:url(skin/clean/card.webp);border-image-repeat:stretch;transform:none}
+html.k-skin-clean .nw-banner::before{top:2px;right:2px;bottom:2px;left:2px;inset:2px;border-radius:18px}
+html.k-skin-clean .nw-treasure::before{background:linear-gradient(150deg,#fff6dc,#f8e6b8)}
+html.k-skin-clean .nw-runner::before{background:linear-gradient(180deg,#d9effa 0%,#eef8fb 60%,#e6f3da 100%)}
+html.k-skin-clean .nw-tag{border:0;background:#f09e62;text-shadow:none;font-weight:800;padding:3px 11px}
+html.k-skin-clean .nw-tag.blue{background:#68aad8}
+html.k-skin-clean .nw-name{color:#33412f;font-size:25px;font-weight:900;text-shadow:none}
+html.k-skin-clean .nw-text small{color:#6f7d64;font-weight:600}
+html.k-skin-clean .nw-chips i{border:1px solid #dfe6d8;background:#fff;font-weight:700;color:#5d7c51}
+html.k-skin-clean .nw-go{border-image-source:url(skin/clean/btn-green.webp);border-image-repeat:stretch;background-image:linear-gradient(#62b07a,#62b07a);background-repeat:no-repeat;background-origin:border-box;background-clip:border-box;background-position:8px 8px;background-size:calc(100% - 16px) calc(100% - 19px);text-shadow:0 1px 1px rgba(40,70,36,.28);font-weight:800}
+html.k-skin-clean .nw-go.orange{border-image-source:url(skin/clean/btn-orange.webp);background-image:linear-gradient(#f09e62,#f09e62)}
+html.k-skin-clean .nw-art{border:4px solid #fff;border-radius:16px;box-shadow:0 6px 16px rgba(52,78,48,.18)}
+html.k-skin-clean .nw-art img{border-radius:12px}
+html.k-skin-clean .nw-treasure .nw-art{transform:rotate(2deg)}
+html.k-skin-clean .nw-runner .nw-art{transform:rotate(-2deg)}
+html.k-skin-clean .nw-art::before{display:none}
+html.k-skin-clean .nw-yard{border-image-source:url(skin/clean/pill.webp);border-image-repeat:stretch;background-image:linear-gradient(#eff3e8,#eff3e8);background-repeat:no-repeat;background-origin:border-box;background-clip:border-box;background-position:8px 8px;background-size:calc(100% - 16px) calc(100% - 19px)}
+html.k-skin-clean .nw-yard b{font-weight:800}
+html.k-skin-clean .nw-yard small{color:#7b8870;font-weight:600}
+html.k-skin-clean .nw-mini{background-image:url(skin/clean/knob.webp)}
+html.k-skin-clean .nw-mini small{font-weight:700;color:#5d7c51}
+
+/* ================================================================ 0.10.168 “出去玩”大海报：小院实景截图铺满，左下角文字，右下角出门按钮。
+ * 新玩家（还没去过小院）多一个“新来的先逛这里”标签和一圈轻轻呼吸的光。 */
+.nw-outing{position:relative;flex:none;height:196px;padding:0;border:0;border-radius:20px;overflow:hidden;text-align:left;isolation:isolate;
+  box-shadow:0 0 0 4px #fff,0 8px 18px rgba(52,78,48,.22);transition:transform .12s;margin:2px 2px 4px}
+.nw-outing:active{transform:scale(.98)}
+.nw-outing-pic{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;z-index:-2;background:url(play-yard.webp) center 40%/cover no-repeat}
+.nw-outing::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(255,255,255,0) 30%,rgba(40,60,30,.08) 52%,rgba(36,54,28,.62) 100%)}
+.nw-outing-tx{position:absolute;left:14px;bottom:13px;right:120px;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.nw-outing .nw-name{color:#fff;font-size:28px;text-shadow:0 2px 6px rgba(30,40,20,.45)}
+html.k-skin-clean .nw-outing .nw-name{color:#fff;text-shadow:0 2px 6px rgba(30,40,20,.45)}
+.nw-outing-tx small{font-size:11.5px;font-weight:700;line-height:1.35;color:#f6fbe8!important;text-shadow:0 1px 3px rgba(30,40,20,.5)}
+.nw-outing .nw-go{position:absolute;right:12px;bottom:12px;margin:0}
+.nw-tag.green{background:#62b07a}
+html.k-skin-clean .nw-tag.green{background:#62b07a}
+.nw-outing.fresh{animation:nw-fresh 2.2s ease-in-out infinite}
+@keyframes nw-fresh{50%{box-shadow:0 0 0 4px #fff,0 0 0 9px rgba(246,206,96,.55),0 8px 18px rgba(52,78,48,.22)}}
+@media (prefers-reduced-motion:reduce){.nw-outing.fresh{animation:none}}
+html.k-reduce .nw-outing.fresh{animation:none}
+.nw-play .nw-banner{min-height:150px;max-height:200px}
+.nw-play .nw-art{max-width:140px}
+.nw-extra-tx{flex:1;display:flex;flex-direction:column;padding-left:4px}
+.nw-extra-tx b{font-size:15px;font-weight:900}
+.nw-extra-tx small{font-size:11px;font-weight:700;color:#7b8870}
+@media (max-height:700px){.nw-outing{height:168px}.nw-play .nw-banner{min-height:136px}.nw-outing .nw-name{font-size:25px}}
+
+/* ---- 网页版专属：游玩底部的奶蛙疯狂汉堡店 & 奶蛙奶茶店入口 ---- */
+.nw-web-shops{margin-top:6px;padding:12px 2px 16px;border-top:1.5px dashed rgba(122,102,80,.22)}
+.nw-web-shops-head{display:flex;align-items:baseline;justify-content:space-between;margin:0 4px 10px}
+.nw-web-shops-head b{font-size:14px;font-weight:900;color:#4a3324}
+.nw-web-shops-head small{font-size:11px;font-weight:700;color:#8a6a50}
+.nw-web-shops-list{display:grid;grid-template-columns:1fr;grid-gap:9px;gap:9px}
+.nw-shop-link{display:flex;align-items:center;padding:10px 12px;border-radius:16px;border:1.5px solid #e2d1b3;background:#fffaf0;color:#4a3324;text-decoration:none;box-shadow:0 3px 10px rgba(96,68,36,.08);transition:transform .14s ease,box-shadow .14s ease}
+.nw-shop-link:active{transform:scale(.985)}
+.nw-shop-link.teashop{background:#fbf8ef;border-color:#d8decb}
+.nw-shop-link img{width:54px;height:54px;flex:none;border-radius:12px;object-fit:cover;border:1.5px solid rgba(180,145,95,.35);background:#fff8e6;margin-right:11px}
+.nw-shop-link.teashop img{object-fit:contain;background:#eef2df;border-color:rgba(130,150,110,.3)}
+.nw-shop-copy{flex:1;min-width:0;display:flex;flex-direction:column}
+.nw-shop-row{display:flex;align-items:center;flex-wrap:wrap}
+.nw-shop-row b{font-size:14.5px;font-weight:900;color:#3d2b1f;line-height:1.3;margin-right:6px}
+.nw-shop-badge{font-style:normal;font-size:10px;font-weight:800;line-height:1.4;padding:1px 7px;border-radius:99px;background:#e88c3a;color:#fff}
+.nw-shop-badge.tea{background:#7ea36b}
+.nw-shop-copy small{margin-top:3px;font-size:11px;font-weight:600;line-height:1.45;color:#7d6852}
+.nw-shop-go{flex:none;font-style:normal;margin-left:8px;padding:6px 10px;border-radius:10px;font-size:11.5px;font-weight:800;color:#7a4f22;background:#f7e4bc;border:1px solid #e2c58a;white-space:nowrap}
+.nw-shop-link.teashop .nw-shop-go{color:#46613a;background:#e6efdb;border-color:#c6d7b6}
+html.k-skin-clean .nw-web-shops{border-top-color:#dfe6d8}
+html.k-skin-clean .nw-web-shops-head b{color:#33412f;font-weight:850}
+html.k-skin-clean .nw-web-shops-head small{color:#7b8870;font-weight:600}
+html.k-skin-clean .nw-shop-link{background:#fffdf6;border-color:#e4dcc9;box-shadow:0 3px 10px rgba(52,78,48,.06)}
+html.k-skin-clean .nw-shop-link.teashop{background:#fafcf6;border-color:#dae3d1}
+html.k-skin-clean .nw-shop-row b{color:#33412f}
+html.k-skin-clean .nw-shop-copy small{color:#6f7d64}

@@ -1,0 +1,223 @@
+/* 奶蛙小窝 · 手绘游戏界面 ui-theme 2.0（0.10.133）
+ * 素材全部由 TreeholeDev/ui133/art/make_hand_ui.py（Python 程序化手绘）生成，放在 hand/ 目录。
+ * 布局像手游：3D 小窝铺满全屏，HUD 浮在上面；按钮是手绘贴纸，弹出页是带丝带标题的纸板。
+ * 只改外观与摆放，所有 id / data-action 不变，点击仍由游戏原逻辑处理。
+ */
+:root{
+  --ink:#3d2b1f;--ink2:#6b5440;--sub:#9b8064;--paper:#fdf4de;
+  --ol:0 2px 0 #3d2b1f,0 -2px 0 #3d2b1f,2px 0 0 #3d2b1f,-2px 0 0 #3d2b1f,1.4px 1.4px 0 #3d2b1f,-1.4px 1.4px 0 #3d2b1f,1.4px -1.4px 0 #3d2b1f,-1.4px -1.4px 0 #3d2b1f,0 3px 0 #3d2b1f;
+  --ol-s:0 1.5px 0 #3d2b1f,0 -1.5px 0 #3d2b1f,1.5px 0 0 #3d2b1f,-1.5px 0 0 #3d2b1f,1px 1px 0 #3d2b1f,-1px 1px 0 #3d2b1f,1px -1px 0 #3d2b1f,-1px -1px 0 #3d2b1f;
+  --hud-top:calc(8px + var(--platform-safe-top,0px));
+  --k-font:"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei",system-ui,sans-serif;
+}
+html.k-theme body{background:#2b2118}
+html.k-theme #app{position:relative;background:#e9dcc0 url(hand/paper.webp);font-family:var(--k-font);color:var(--ink)}
+
+/* ================= 全屏舞台 + 浮动 HUD ================= */
+html.k-theme #stage{position:absolute!important;top:0!important;right:0!important;bottom:0!important;left:0!important;inset:0!important;margin:0!important;border-radius:0!important;box-shadow:none!important;width:auto!important;height:auto!important}
+html.k-theme .room-caption{display:none!important}
+/* 0.10.149：主页 HUD（顶栏、状态、台词、等级卡、两侧按钮、底栏、坐一会）的样式移到 home-hud.css，按最早的白卡片界面重新设计 */
+html.k-theme img[src$="star-sand.svg"]{content:url(hand/i-gem.webp);object-fit:contain}
+html.k-theme .action-bar{left:12px!important;right:12px!important;bottom:calc(96px + var(--safe))!important;padding:0 2px 0 8px!important;border-style:solid!important;border-width:11px 12px!important;border-color:transparent!important;border-image:url(hand/pill.webp) 44 fill / 11px 12px stretch!important;background:none!important;box-shadow:none!important;font-size:14px!important;font-weight:900!important;color:var(--ink)!important}
+html.k-theme .action-bar button{min-height:40px!important;padding:0 10px!important;border-style:solid!important;border-width:12px 14px!important;border-color:transparent!important;border-image:url(hand/pb-yellow.webp) 40 46 46 fill / 12px 14px stretch!important;background:none!important;box-shadow:none!important;color:#fff!important;font-size:14px!important;font-weight:900!important;text-shadow:var(--ol-s)}
+html.k-theme .talk-pill{bottom:calc(96px + var(--safe))!important;padding:0 2px 0 8px!important;border-style:solid!important;border-width:10px 12px!important;border-color:transparent!important;border-image:url(hand/pill.webp) 44 fill / 10px 12px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+html.k-theme .talk-pill-text{color:var(--ink)!important;font-weight:900!important}
+html.k-theme .talk-voices{background:#f1e4c8!important;border-radius:12px!important}
+html.k-theme .talk-voices button[aria-checked="true"]{background:#ff7aa2!important;color:#fff!important;text-shadow:var(--ol-s);box-shadow:none!important}
+html.k-theme .talk-pill-close{background:url(hand/i-close.webp) center/55% no-repeat,url(hand/btn-red.webp) center/contain no-repeat!important;width:34px!important;height:34px!important}
+html.k-theme .talk-pill-close svg{display:none}
+html.k-theme .talk-toast,html.k-theme .shop-toast{bottom:calc(150px + var(--safe))!important;padding:0 6px!important;border-style:solid!important;border-width:11px 14px!important;border-color:transparent!important;border-image:url(hand/pill.webp) 44 fill / 11px 14px stretch!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;font-weight:800!important;font-size:13px!important}
+
+/* ================= 喂食：纸板食物架 ================= */
+html.k-theme #feedTray.k-feed{left:8px!important;right:8px!important;bottom:calc(94px + var(--safe))!important;height:auto!important;min-height:0!important;max-height:none!important;padding:4px 0 6px!important;border-style:solid!important;border-width:20px!important;border-color:transparent!important;border-image:url(hand/panel.webp) 64 fill / 20px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible}
+html.k-theme #feedTray .tray-top{display:flex!important;align-items:center;gap:8px;padding:0 0 6px!important;margin:-6px 0 0!important}
+html.k-theme #feedTray .tray-top>b{flex:1;min-width:0;font-size:17px!important;font-weight:900!important;color:var(--ink)!important;text-align:left}
+html.k-theme #feedTray .tray-top>b small{display:block;margin-top:1px;font-size:11px;font-weight:700;color:var(--sub)}
+html.k-theme #closeFeed{width:40px!important;height:40px!important;flex:none;border:0!important;border-radius:0!important;box-shadow:none!important;background:url(hand/i-back.webp) center/56% no-repeat,url(hand/btn-cream.webp) center/contain no-repeat!important}
+html.k-theme #closeFeed svg{display:none}
+html.k-theme .food-create122{flex:none;display:flex!important;align-items:center;gap:2px;min-height:0!important;height:40px!important;padding:0 6px!important;border-style:solid!important;border-width:12px 14px!important;border-color:transparent!important;border-image:url(hand/pb-orange.webp) 40 46 46 fill / 12px 14px stretch!important;background:none!important;box-shadow:none!important;color:#fff!important;font-size:13px!important;font-weight:900!important;text-shadow:var(--ol-s)}
+html.k-theme .food-create122 svg{width:14px;height:14px;stroke:#fff;stroke-width:4;stroke-linecap:round;fill:none;filter:drop-shadow(0 1px 0 #3d2b1f)}
+html.k-theme #foodList.k-shelf{display:flex!important;grid-template-columns:none!important;gap:6px;overflow-x:auto!important;overflow-y:hidden!important;padding:2px 2px 4px!important;margin:0!important;height:auto!important;min-height:0!important;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x!important}
+html.k-theme #foodList.k-shelf::-webkit-scrollbar{display:none}
+html.k-theme #foodList .k-food{position:relative;flex:none;width:80px!important;min-height:0!important;height:auto!important;padding:0 0 2px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;display:flex!important;flex-direction:column;align-items:center;gap:1px;scroll-snap-align:start;touch-action:pan-x!important;transition:transform .15s ease}
+html.k-theme #foodList .k-food:active{transform:scale(.92) rotate(-3deg)}
+html.k-theme #foodList .k-food .k-plate{width:70px!important;height:70px!important;border-radius:0!important;display:grid!important;place-items:center;background:url(hand/btn-cream.webp) center/contain no-repeat!important;box-shadow:none!important}
+html.k-theme #foodList .k-food .k-plate svg{width:42px!important;height:42px!important;margin-top:-4px}
+html.k-theme #foodList .k-food .k-plate img{width:44px!important;height:44px!important;border-radius:50%;object-fit:cover;margin-top:-4px}
+html.k-theme #foodList .k-food b{font-size:13px!important;font-weight:900!important;color:var(--ink)!important;white-space:nowrap}
+html.k-theme #foodList .k-food em{font-style:normal;font-size:11px!important;font-weight:900!important;color:#e2672b!important;background:none!important;padding:0!important}
+html.k-theme #foodList .k-food.locked .k-plate>*{filter:grayscale(1) opacity(.45)}
+html.k-theme #foodList .k-food.locked b,html.k-theme #foodList .k-food.locked em{color:var(--sub)!important}
+html.k-theme #foodList .k-food .k-lock{position:absolute;top:2px;right:6px;width:24px;height:24px;background:url(hand/btn-yellow.webp) center/contain no-repeat;border-radius:0;box-shadow:none}
+html.k-theme #foodList .k-food .k-lock::before{content:"";position:absolute;left:8px;top:5px;width:8px;height:6px;border:2px solid var(--ink);border-bottom:0;border-radius:5px 5px 0 0;box-sizing:border-box}
+html.k-theme #foodList .k-food .k-lock::after{content:"";position:absolute;left:7px;top:10px;width:10px;height:7px;border-radius:2px;background:var(--ink)}
+html.k-theme #foodList .k-food.k-nope{animation:k-nope .32s ease}
+@keyframes k-nope{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+html.k-theme .food-nav122{display:none!important}
+.k-flyer{position:fixed;z-index:4000;width:56px;height:56px;margin:0;pointer-events:none;display:grid;place-items:center;filter:drop-shadow(0 6px 6px rgba(61,43,31,.3))}
+.k-flyer svg,.k-flyer img{width:56px;height:56px;border-radius:50%}
+
+/* ================= 洗澡面板 ================= */
+html.k-theme .bath-bar{left:8px!important;right:8px!important;bottom:calc(94px + var(--safe))!important;padding:0 0 2px!important;border-style:solid!important;border-width:20px!important;border-color:transparent!important;border-image:url(hand/panel.webp) 64 fill / 20px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+html.k-theme .bath-bar>div:first-child{display:flex!important;align-items:center;justify-content:space-between;gap:8px;margin-top:-6px}
+html.k-theme #bathText{font-size:14.5px!important;font-weight:900!important;color:var(--ink)!important}
+html.k-theme #bathProgress{flex:none;font-size:13px!important;font-weight:900!important;color:#fff!important;text-shadow:var(--ol-s);background:none!important}
+html.k-theme .bath-bar .wash-track{height:24px!important;margin:6px 0 10px!important;border-style:solid!important;border-width:8px 12px!important;border-color:transparent!important;border-image:url(hand/track.webp) 26 fill / 8px 12px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;box-sizing:border-box}
+html.k-theme .bath-bar .wash-track i{display:block;height:14px!important;margin:-3px 0 0 -6px;min-width:0;border-radius:0!important;border-style:solid!important;border-width:0 7px!important;border-color:transparent!important;border-image:url(hand/fill-yellow.webp) 0 20 fill / 0 7px stretch!important;background:none!important;box-sizing:border-box;max-width:calc(100% + 12px)}
+html.k-theme .bath-bar.bp-shower .wash-track i{border-image-source:url(hand/fill-blue.webp)!important}
+html.k-theme .bath-bar.bp-gun .wash-track i{border-image-source:url(hand/fill-blue.webp)!important}
+html.k-theme .bath-actions{display:flex!important;gap:6px}
+html.k-theme .bath-actions .button{flex:1;min-height:52px!important;padding:0 4px!important;border-style:solid!important;border-width:14px 16px!important;border-color:transparent!important;background:none!important;box-shadow:none!important;border-radius:0!important;font-size:16px!important;font-weight:900!important;color:#fff!important;text-shadow:var(--ol-s)}
+html.k-theme #cancelBath{border-image:url(hand/pb-cream.webp) 40 46 46 fill / 14px 16px stretch!important;color:var(--ink)!important;text-shadow:none!important}
+html.k-theme #rinse{border-image:url(hand/pb-blue.webp) 40 46 46 fill / 14px 16px stretch!important}
+html.k-theme #rinse.bp-ready{border-image-source:url(hand/pb-yellow.webp)!important;animation:k-bounce 1.1s ease-in-out infinite}
+html.k-theme #rinse:disabled{opacity:.5}
+@keyframes k-bounce{50%{transform:translateY(-3px) scale(1.03)}}
+
+/* ================= 弹出页：纸板 + 丝带标题 + 红叉 ================= */
+html.k-theme .sheet-backdrop{align-items:center!important;justify-content:center!important;padding:44px 10px calc(16px + var(--safe))!important;background:rgba(43,33,24,.45)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.k-theme #sheetBackdrop .sheet{position:relative;width:100%!important;max-width:500px;max-height:calc(100% - 20px)!important;border-style:solid!important;border-width:24px 18px 22px!important;border-color:transparent!important;border-image:url(hand/panel.webp) 70 64 64 fill / 24px 18px 22px stretch!important;background:none!important;border-radius:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important;animation:k-pop .28s cubic-bezier(.2,1.5,.4,1)}
+@keyframes k-pop{from{transform:scale(.86);opacity:.4}to{transform:none;opacity:1}}
+html.k-theme #sheetBackdrop .sheet-handle{display:none!important}
+html.k-theme #sheetBackdrop .sheet-head{position:relative;display:flex!important;justify-content:center!important;margin:-46px 0 6px!important;padding:0!important;min-height:52px;border:0!important;background:none!important}
+html.k-theme #sheetBackdrop .sheet-head>div{text-align:center;padding:9px 40px 14px;background:url(hand/ribbon-orange.webp) center/100% 100% no-repeat;min-width:190px;max-width:78%}
+html.k-theme #sheetBackdrop.k-play-open .sheet-head>div{background-image:url(hand/ribbon-purple.webp)}
+html.k-theme #sheetBackdrop.k-studio-open .sheet-head>div{background-image:url(hand/ribbon-green.webp)}
+html.k-theme #sheetBackdrop.k-settings-open .sheet-head>div{background-image:url(hand/ribbon-blue.webp)}
+html.k-theme #sheetEyebrow{display:none!important}
+html.k-theme #sheetTitle{margin:0!important;font-size:20px!important;font-weight:900!important;color:#fff!important;text-shadow:var(--ol);letter-spacing:1px;line-height:1.3!important;white-space:nowrap}
+html.k-theme #sheetBackdrop .sheet-back,html.k-theme #sheetBackdrop .close-sheet{position:absolute!important;right:-14px;top:-2px;z-index:3;width:46px!important;height:46px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:url(hand/i-close.webp) center/52% no-repeat,url(hand/btn-red.webp) center/contain no-repeat!important}
+html.k-theme #sheetBackdrop .sheet-back svg,html.k-theme #sheetBackdrop .close-sheet svg{display:none!important}
+html.k-theme #sheetBackdrop .sheet-content{padding:2px 2px 4px!important;overflow:auto}
+html.k-theme .game-section-title h3{font-size:16px!important;font-weight:900!important;color:var(--ink)!important}
+html.k-theme .game-section-title span{font-size:11px!important;color:var(--sub)!important}
+
+/* 纸片卡（列表项） */
+html.k-theme .studio-row,html.k-theme .play-card,html.k-theme .game-menu-details,html.k-theme .studio-note,html.k-theme .settings-quality-card,html.k-theme .settings-feedback,html.k-theme .mode-entry,html.k-theme .pet-play-tools .button,html.k-theme .list-row,html.k-theme .shop-card{border-style:solid!important;border-width:14px!important;border-color:transparent!important;border-image:url(hand/card.webp) 46 fill / 14px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+
+/* 手绘药丸按钮 */
+html.k-theme .button,html.k-theme .studio-button,html.k-theme .mode-start,html.k-theme .courtyard-entry{min-height:46px!important;padding:0 6px!important;border-style:solid!important;border-width:13px 15px!important;border-color:transparent!important;border-image:url(hand/pb-green.webp) 40 46 46 fill / 13px 15px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#fff!important;font-weight:900!important;text-shadow:var(--ol-s)}
+html.k-theme .button.ghost,html.k-theme .studio-button.secondary{border-image-source:url(hand/pb-cream.webp)!important;color:var(--ink)!important;text-shadow:none!important}
+html.k-theme .studio-button[data-studio^="buyf:starSand"],html.k-theme .studio-button[data-studio^="buy:starSand"]{border-image-source:url(hand/pb-purple.webp)!important}
+html.k-theme .studio-button[data-studio^="buyf:cookies"],html.k-theme .studio-button[data-studio^="buy:cookies"]{border-image-source:url(hand/pb-orange.webp)!important}
+html.k-theme .studio-button:disabled,html.k-theme .button:disabled{opacity:.5!important}
+html.k-theme .button:active:not(:disabled),html.k-theme .studio-button:active:not(:disabled){transform:scale(.95)}
+
+/* ---- 玩耍页 ---- */
+html.k-theme .play-room{display:flex!important;flex-direction:column;gap:10px;padding-bottom:6px}
+html.k-theme .owned-modes{order:1;display:grid!important;grid-template-columns:1fr 1fr;gap:6px}
+html.k-theme .mode-entry{position:relative;display:flex!important;flex-direction:column;padding:0!important;overflow:visible;text-align:left}
+html.k-theme .mode-entry .mode-art{width:100%!important;height:auto!important;aspect-ratio:1/0.9;object-fit:cover;display:block;border-radius:12px!important;border:2.5px solid var(--ink)!important;box-sizing:border-box}
+html.k-theme .mode-entry .mode-kind{position:absolute;top:6px;left:6px;padding:2px 8px;border-radius:10px;background:#fff8e6;border:2px solid var(--ink);font-size:11px;font-weight:900;color:var(--ink)}
+html.k-theme .mode-entry>div{padding:6px 0 0;display:flex;flex-direction:column;align-items:center;gap:1px}
+html.k-theme .mode-entry b{font-size:18px!important;font-weight:900!important;color:var(--ink)!important}
+html.k-theme .mode-entry small{font-size:11px!important;font-weight:700;color:var(--sub)!important}
+html.k-theme .mode-entry .mode-start{margin-top:6px;width:100%;display:flex!important;align-items:center;justify-content:center;font-size:14px!important;border-image-source:url(hand/pb-purple.webp)!important}
+html.k-theme .mode-entry.runner .mode-start{border-image-source:url(hand/pb-orange.webp)!important}
+html.k-theme .mode-start i{display:none}
+html.k-theme .button.ghost.courtyard-entry{order:2;display:flex!important;align-items:center;justify-content:center!important;gap:6px;min-height:54px!important;font-size:17px!important;border-image-source:url(hand/pb-green.webp)!important;color:#fff!important;text-shadow:var(--ol-s)!important}
+html.k-theme .courtyard-entry::before{content:"";width:34px;height:34px;margin:-8px 0;background:url(hand/i-tree.webp) center/contain no-repeat}
+html.k-theme .courtyard-entry>span{display:none}
+html.k-theme .k-court{display:none!important}
+html.k-theme .play-room .game-section-title{order:3;margin:4px 2px -2px!important}
+html.k-theme .play-cards{order:4;display:grid!important;grid-template-columns:1fr 1fr;gap:6px}
+html.k-theme .play-card{display:flex!important;flex-direction:column;align-items:center!important;text-align:center;gap:2px;padding:0!important;min-height:0!important}
+html.k-theme .play-card>i{display:none!important}
+html.k-theme .play-card h3{font-size:14px!important;font-weight:900!important;color:var(--ink)!important;margin:0!important}
+html.k-theme .play-card p{font-size:11px!important;font-weight:700;color:var(--sub)!important;margin:0!important}
+html.k-theme .play-card .focus-card-icon,html.k-theme .play-card .jump-card-icon{width:52px!important;height:52px!important;border-radius:0!important;border:0!important;background:url(hand/i-timer.webp) center/contain no-repeat!important;box-shadow:none!important}
+html.k-theme .play-card .jump-card-icon{background-image:url(hand/i-bounce.webp)!important}
+html.k-theme .play-card .focus-card-icon>*,html.k-theme .play-card .jump-card-icon>*{display:none!important}
+html.k-theme .pet-play-tools{order:5;display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px}
+html.k-theme .pet-play-tools .button{display:flex!important;flex-direction:column;align-items:center;gap:2px;min-height:0!important;padding:0!important;color:var(--ink)!important;text-shadow:none!important;font-size:13px!important}
+html.k-theme .pet-play-tools .button::before{content:"";width:40px;height:40px;background:center/contain no-repeat}
+html.k-theme .pet-play-tools [data-action="laugh"]::before{background-image:url(hand/i-laugh.webp)}
+html.k-theme .pet-play-tools [data-action="jump"]::before{background-image:url(hand/i-jump.webp)}
+html.k-theme .pet-play-tools [data-action="spin"]::before{background-image:url(hand/i-spin.webp)}
+html.k-theme .k-trick{display:none!important}
+html.k-theme .play-wish{order:6}
+
+/* ---- 小窝 ---- */
+html.k-theme .studio-wallet{display:flex;gap:8px;justify-content:center}
+html.k-theme .studio-wallet span{border-style:solid!important;border-width:9px 12px!important;border-color:transparent!important;border-image:url(hand/pill.webp) 44 fill / 9px 12px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;font-weight:900!important;color:var(--ink)!important;padding:0 2px!important}
+html.k-theme .studio-tabs{display:flex!important;gap:4px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+html.k-theme .studio-tabs button{flex:1;min-height:44px!important;border-style:solid!important;border-width:12px 14px!important;border-color:transparent!important;border-image:url(hand/pb-cream.webp) 40 46 46 fill / 12px 14px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;font-weight:900!important;color:var(--ink2)!important}
+html.k-theme .studio-tabs button[aria-selected="true"]{border-image-source:url(hand/pb-green.webp)!important;color:#fff!important;text-shadow:var(--ol-s)}
+html.k-theme .studio-row{padding:0!important}
+html.k-theme .studio-row>svg,html.k-theme .studio-row>.studio-art{border-radius:12px!important;background:#e3f3d8!important;border:2.5px solid var(--ink)!important;box-sizing:border-box}
+html.k-theme .studio-row h3{font-size:16px!important;font-weight:900!important;color:var(--ink)!important}
+html.k-theme .studio-row p{color:var(--ink2)!important}
+html.k-theme .studio-care-effect{color:#2f9a58!important;font-weight:900!important}
+html.k-theme .studio-badge{background:#6cd17a!important;color:#fff!important;border:2px solid var(--ink)!important;border-radius:9px!important;font-weight:900!important;text-shadow:var(--ol-s)}
+
+/* ---- 设置 ---- */
+html.k-theme .quality-options{display:flex!important;gap:4px;background:none!important;padding:0!important}
+html.k-theme .quality-options button{flex:1;min-height:44px!important;border-style:solid!important;border-width:12px 14px!important;border-color:transparent!important;border-image:url(hand/pb-cream.webp) 40 46 46 fill / 12px 14px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--ink)!important;font-weight:900!important}
+html.k-theme .quality-options button.active{border-image-source:url(hand/pb-yellow.webp)!important;color:#fff!important;text-shadow:var(--ol-s)}
+html.k-theme .quality-options button i{display:none!important}
+html.k-theme .settings-row b{font-weight:900!important;color:var(--ink)!important}
+html.k-theme .toggle{position:relative;width:64px!important;height:38px!important;min-height:0!important;padding:0!important;border-style:solid!important;border-width:12px 15px!important;border-color:transparent!important;border-image:url(hand/pb-cream.webp) 40 46 46 fill / 12px 15px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;box-sizing:border-box}
+html.k-theme .toggle.on{border-image-source:url(hand/pb-green.webp)!important}
+html.k-theme .toggle::before,html.k-theme .toggle::after{display:none!important}
+html.k-theme .toggle span{position:absolute!important;left:-12px!important;top:-11px!important;width:34px!important;height:34px!important;margin:0!important;padding:0!important;font-size:0!important;background:url(hand/btn-cream.webp) center/contain no-repeat!important;border:0!important;box-shadow:none!important;border-radius:0!important;transform:none!important;transition:left .2s ease}
+html.k-theme .toggle.on span{left:14px!important}
+
+/* ---- “更多”面板 ---- */
+html.k-theme .nw-menu{border-style:solid!important;border-width:22px 18px!important;border-color:transparent!important;border-image:url(hand/panel.webp) 64 fill / 22px 18px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important}
+html.k-theme .nw-menu header b{font-weight:900!important;color:var(--ink)!important}
+html.k-theme .nw-menu-close{width:42px!important;height:42px!important;border:0!important;border-radius:0!important;background:url(hand/i-close.webp) center/52% no-repeat,url(hand/btn-red.webp) center/contain no-repeat!important}
+html.k-theme .nw-menu-close svg{display:none}
+html.k-theme .nw-menu-grid .round-tool{border-style:solid!important;border-width:12px!important;border-color:transparent!important;border-image:url(hand/card.webp) 46 fill / 12px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--ink)!important}
+html.k-theme .nw-menu-grid .round-tool svg{stroke:var(--ink)!important}
+
+/* ---- 小铺（自己的弹层，同一套纸板） ---- */
+html.k-theme .shop-backdrop{align-items:center!important;justify-content:center;padding:44px 10px calc(16px + var(--safe));background:rgba(43,33,24,.45)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.k-theme .shop-sheet{position:relative;width:100%;max-height:calc(100% - 10px)!important;border-style:solid;border-width:24px 18px 22px;border-color:transparent;border-image:url(hand/panel.webp) 70 64 64 fill / 24px 18px 22px stretch;background:none!important;border-radius:0!important;box-shadow:none!important;padding:0!important;animation:k-pop .28s cubic-bezier(.2,1.5,.4,1)!important}
+html.k-theme .shop-handle{display:none}
+html.k-theme .shop-head{position:relative;justify-content:center;margin:-46px 0 4px;padding:0!important}
+html.k-theme .shop-head>div:first-child{flex:none;text-align:center;padding:9px 40px 14px;background:url(hand/ribbon-pink.webp) center/100% 100% no-repeat;min-width:190px}
+html.k-theme .shop-head small{display:none}
+html.k-theme .shop-head h2{margin:0;color:#fff!important;text-shadow:var(--ol);font-size:20px!important;font-weight:900}
+html.k-theme .shop-wallet{position:absolute;left:0;top:58px}
+html.k-theme .shop-close{position:absolute!important;right:-14px;top:-2px;width:46px!important;height:46px!important;border-radius:0!important;background:url(hand/i-close.webp) center/52% no-repeat,url(hand/btn-red.webp) center/contain no-repeat!important;box-shadow:none!important}
+html.k-theme .shop-close svg{display:none}
+html.k-theme .shop-body{padding:40px 2px 4px!important}
+html.k-theme .shop-row,html.k-theme .shop-tile{border-style:solid!important;border-width:13px!important;border-color:transparent!important;border-image:url(hand/card.webp) 46 fill / 13px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important}
+html.k-theme .shop-row-hot{border-image-source:url(hand/card.webp)!important}
+html.k-theme .shop-btn,html.k-theme .shop-tile .shop-price,html.k-theme .shop-offer-go,html.k-theme .shop-ad-actions button{min-height:42px!important;border-style:solid!important;border-width:12px 14px!important;border-color:transparent!important;border-image:url(hand/pb-yellow.webp) 40 46 46 fill / 12px 14px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;color:#fff!important;text-shadow:var(--ol-s);font-weight:900!important;padding:0 2px!important}
+html.k-theme .shop-btn.primary,html.k-theme .shop-ad-ok{border-image-source:url(hand/pb-green.webp)!important}
+html.k-theme .shop-btn:not(.primary):not(.buy),html.k-theme .shop-ad-skip{border-image-source:url(hand/pb-cream.webp)!important;color:var(--ink)!important;text-shadow:none!important}
+html.k-theme .shop-ad-card{border-style:solid;border-width:22px 18px;border-color:transparent;border-image:url(hand/panel.webp) 64 fill / 22px 18px stretch;background:none!important;box-shadow:none!important;border-radius:0!important;padding:4px 2px!important}
+html.k-theme .shop-offer{border-style:solid!important;border-width:16px!important;border-color:transparent!important;border-image:url(hand/panel.webp) 64 fill / 16px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important}
+html.k-theme .shop-entry .shop-dot[hidden]{display:none!important}
+
+/* 家具旁的“坐一会”提示：手绘绿色药丸，压在侧边按钮下面 */
+
+/* ================= 小游戏 / 冒险全屏时把 HUD 收起来 ================= */
+html.k-theme.k-mini .topbar,html.k-theme.k-mini .care-status,html.k-theme.k-mini #speech,html.k-theme.k-mini .bottom-nav,html.k-theme.k-mini .friend-chip{visibility:hidden!important}
+
+/* ================= 矮屏 ================= */
+@media (prefers-reduced-motion:reduce){
+  html.k-theme #sheetBackdrop .sheet,html.k-theme .shop-sheet{animation:none!important}
+  html.k-theme #rinse.bp-ready,html.k-theme .status-pill.k-low{animation:none!important}
+}
+
+/* ---------------------------------------------------------------- 0.10.135 加载页：换成手绘奶蛙（不加 k-theme 前缀，页面一打开就生效） */
+#loader .loading-face{width:112px!important;height:108px!important;font-size:0!important;color:transparent!important;
+  background:url(hand/naiwa-face.webp) center bottom/contain no-repeat!important;border-radius:0!important;box-shadow:none!important;border:0!important}
+
+/* ---------------------------------------------------------------- 0.10.137 “坐一会”按钮压在图标上面；矮屏洗澡时说话气泡挪到左边 */
+
+/* ---------------------------------------------------------------- 0.10.137 跑酷界面：纸板计分栏、手绘药丸按钮、纸板弹窗 */
+html.k-theme .runner-hud{background:none!important;box-shadow:none!important;border-radius:0!important;border-style:solid!important;border-width:16px!important;border-color:transparent!important;border-image:url(hand/panel.webp) 64 fill / 16px stretch!important;color:var(--ink)!important}
+html.k-theme #runnerDistance{font-size:26px!important;font-weight:900!important;color:var(--ink)!important;letter-spacing:.5px}
+html.k-theme #runnerCoins{font-weight:900!important;color:#b76a1e!important;padding-left:26px!important;background:url(hand/i-cookie.webp) left center/22px no-repeat!important}
+html.k-theme #runnerScore,html.k-theme #runnerCombo{font-weight:800!important;color:#6b5240!important}
+html.k-theme .runner-notice{font-weight:800!important;color:#fff!important;text-shadow:var(--ol-s)}
+html.k-theme .runner-notice.traffic-warning{color:#8c3e2a!important;text-shadow:none!important}
+html.k-theme .runner-options button,html.k-theme .runner-modal section .run-motion,html.k-theme .runner-modal section .run-home{min-height:40px!important;padding:0 6px!important;background:none!important;box-shadow:none!important;border-radius:0!important;border-style:solid!important;border-width:12px 15px!important;border-color:transparent!important;border-image:url(hand/pb-cream.webp) 40 46 46 fill / 12px 15px stretch!important;color:var(--ink)!important;font-weight:900!important;font-size:14px!important}
+html.k-theme .runner-modal section .run-primary{min-height:48px!important;padding:0 8px!important;background:none!important;box-shadow:none!important;border-radius:0!important;border-style:solid!important;border-width:13px 16px!important;border-color:transparent!important;border-image:url(hand/pb-green.webp) 40 46 46 fill / 13px 16px stretch!important;color:#fff!important;font-weight:900!important;font-size:17px!important;text-shadow:var(--ol-s)}
+html.k-theme .runner-modal{background:rgba(48,36,28,.45)!important}
+html.k-theme .runner-modal > section{background:none!important;box-shadow:none!important;border-radius:0!important;border-style:solid!important;border-width:24px 20px 22px!important;border-color:transparent!important;border-image:url(hand/panel.webp) 70 64 64 fill / 24px 18px 22px stretch!important;color:var(--ink)!important}
+html.k-theme .runner-modal > section h2{color:var(--ink)!important;font-weight:900!important}
+html.k-theme .runner-modal .runner-tag{color:#b76a1e!important;font-weight:900!important}

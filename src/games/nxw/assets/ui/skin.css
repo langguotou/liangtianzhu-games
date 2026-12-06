@@ -1,0 +1,540 @@
+/* 奶蛙小窝 · 蜡笔画风弹窗 skin 1.0（0.10.143）
+ * 用户在四种手绘画风里选了蜡笔，并要求按奶蛙的颜色来：奶黄身体、奶油色肚斑、橄榄棕手脚、绿圈眼睛，描边深棕。
+ *   主按钮奶黄、次要奶油、确认/开启/领取叶绿（眼圈的绿）；点缀只留蜜桃橙（饼干、十连、跑酷）、腮红粉（星砂、稀有）、水蓝（洗澡冲水）、橄榄棕（冒险）。
+ *   按钮上的字：彩色按钮白字 + 深棕描边，奶油按钮深棕字。标题是一块奶黄蜡笔牌子，压在面板上边缘（会滚动的小面板放在面板里面）。
+ * 素材由 art/make_skins.py 生成在 skin/crayon/：九宫格中间段可以无缝平铺（border-image-repeat: round），拉多大都不糊。
+ * 图片像素 = CSS 像素 × 2.5，所以边框宽度 = 切片 ÷ 2.5（面板 45/55 → 18/22px，卡片 28/33 → 11/13px，按钮 30/38 → 12/15px）。
+ * 覆盖：原游戏所有弹出页、更多菜单、小铺、宠物小屋、跑酷弹窗/结算/选图小面板、两个小游戏、冒险营地、小院、喂食架、洗澡面板、提示条。
+ * 不动：顶栏、三个状态仪表、说话气泡、两侧和底部的圆形图标按钮。只改外观，按钮的 id / data-action 都不变。
+ * 由 ui-theme.js 在 <html> 上加 k-skin k-skin-crayon；网址加 ?skin=off 可以临时关掉（调试用）。
+ * 注意：--sk-* 变量里的 url() 写的是相对本文件的路径，只在本文件里使用；别的样式表要用这些零件，请把规则写进本文件。
+ * 不用 :is()/:where()（旧手机浏览器不认识时整条规则会失效）。
+ */
+html.k-skin-crayon{
+  --sk-panel:url(skin/crayon/panel.webp);--sk-card:url(skin/crayon/card.webp);--sk-card-on:url(skin/crayon/card-on.webp);--sk-card-hot:url(skin/crayon/card-hot.webp);
+  --sk-pill:url(skin/crayon/pill.webp);--sk-track:url(skin/crayon/track.webp);
+  --sk-yellow:url(skin/crayon/btn-yellow.webp);--sk-cream:url(skin/crayon/btn-cream.webp);--sk-green:url(skin/crayon/btn-green.webp);--sk-orange:url(skin/crayon/btn-orange.webp);
+  --sk-pink:url(skin/crayon/btn-pink.webp);--sk-red:url(skin/crayon/btn-red.webp);--sk-blue:url(skin/crayon/btn-blue.webp);--sk-olive:url(skin/crayon/btn-olive.webp);--sk-gray:url(skin/crayon/btn-gray.webp);
+  --sk-close:url(skin/crayon/close.webp);--sk-back:url(skin/crayon/back.webp);--sk-plus:url(skin/crayon/plus.webp);--sk-ring:url(skin/crayon/ring.webp);
+  --sk-knob:url(skin/crayon/knob.webp);--sk-plate:url(skin/crayon/plate.webp);--sk-grain:url(skin/crayon/grain.webp);
+  --sk-round-green:url(skin/crayon/round-green.webp);--sk-round-blue:url(skin/crayon/round-blue.webp);--sk-round-orange:url(skin/crayon/round-orange.webp);--sk-round-yellow:url(skin/crayon/round-yellow.webp);
+  /* 纯色小东西（进度条、标签）用的同一套颜色，上面再叠一层蜡笔颗粒 */
+  --sk-c-yellow:#ffcc2c;--sk-c-cream:#fff0cc;--sk-c-green:#7abe40;--sk-c-orange:#ff9644;--sk-c-pink:#ff8094;--sk-c-red:#ea5646;--sk-c-blue:#60b2e4;--sk-c-olive:#9c8046;--sk-c-track:#ecd6aa;
+  --sk-ink:#4a3324;--sk-sub:#8a6a50;--sk-line:#4a3324;--sk-sel:#fff3c4;
+  --sk-btxt:#fff;
+  /* 0.10.144 按钮回到蜡笔（样稿第 ① 种）：彩色按钮白字 + 深棕粗描边 */
+  --sk-bstroke:0 1.5px 0 #4a3324,0 -1.5px 0 #4a3324,1.5px 0 0 #4a3324,-1.5px 0 0 #4a3324,1px 1px 0 #4a3324,-1px 1px 0 #4a3324,1px -1px 0 #4a3324,-1px -1px 0 #4a3324,0 2.5px 0 #4a3324;
+  --sk-sstroke:0 1px 0 #4a3324,0 -1px 0 #4a3324,1px 0 0 #4a3324,-1px 0 0 #4a3324,.8px .8px 0 #4a3324,-.8px .8px 0 #4a3324,.8px -.8px 0 #4a3324,-.8px -.8px 0 #4a3324;
+  --sk-title:#fff;
+  --sk-tstroke:0 2px 0 #4a3324,0 -2px 0 #4a3324,2px 0 0 #4a3324,-2px 0 0 #4a3324,1.4px 1.4px 0 #4a3324,-1.4px 1.4px 0 #4a3324,1.4px -1.4px 0 #4a3324,-1.4px -1.4px 0 #4a3324,0 3px 0 #4a3324
+}
+
+/* 0.10.158 干净画风（默认）：主页和房间都换成干净的白色界面以后，蜡笔弹窗显得“有点奇怪”。
+ * 同一套规则、同样尺寸的零件，只是换一套素材和颜色：白色面板 + 浅灰绿细线 + 柔和阴影，主按钮鼠尾草绿，文字橄榄绿，不描边。
+ * 素材由 art/make_skins.py clean 生成在 skin/clean/。蜡笔那套还在（k-skin-crayon），网址加 ?skin=crayon 可以看回去。 */
+html.k-skin-clean{
+  --sk-panel:url(skin/clean/panel.webp);--sk-card:url(skin/clean/card.webp);--sk-card-on:url(skin/clean/card-on.webp);--sk-card-hot:url(skin/clean/card-hot.webp);
+  --sk-pill:url(skin/clean/pill.webp);--sk-track:url(skin/clean/track.webp);
+  --sk-yellow:url(skin/clean/btn-yellow.webp);--sk-cream:url(skin/clean/btn-cream.webp);--sk-green:url(skin/clean/btn-green.webp);--sk-orange:url(skin/clean/btn-orange.webp);
+  --sk-pink:url(skin/clean/btn-pink.webp);--sk-red:url(skin/clean/btn-red.webp);--sk-blue:url(skin/clean/btn-blue.webp);--sk-olive:url(skin/clean/btn-olive.webp);--sk-gray:url(skin/clean/btn-gray.webp);
+  --sk-close:url(skin/clean/close.webp);--sk-back:url(skin/clean/back.webp);--sk-plus:url(skin/clean/plus.webp);--sk-ring:url(skin/clean/ring.webp);
+  --sk-knob:url(skin/clean/knob.webp);--sk-plate:url(skin/clean/plate.webp);--sk-grain:url(skin/clean/grain.webp);
+  --sk-round-green:url(skin/clean/round-green.webp);--sk-round-blue:url(skin/clean/round-blue.webp);--sk-round-orange:url(skin/clean/round-orange.webp);--sk-round-yellow:url(skin/clean/round-yellow.webp);
+  --sk-c-yellow:#f2c450;--sk-c-cream:#eff3e8;--sk-c-green:#62b07a;--sk-c-orange:#f09e62;--sk-c-pink:#ec8694;--sk-c-red:#e46a5e;--sk-c-blue:#68aad8;--sk-c-olive:#988866;--sk-c-track:#e8ece0;
+  --sk-ink:#3c493a;--sk-sub:#7b8870;--sk-line:#cfd9c6;--sk-sel:#eef5e6;
+  --sk-btxt:#fff;
+  --sk-bstroke:0 1px 1px rgba(40,70,36,.28);
+  --sk-sstroke:none;
+  --sk-title:#fff;
+  --sk-tstroke:0 1px 1px rgba(40,70,36,.3);
+  /* 纯色零件拉伸就行；平铺（round）会在接缝处留下细线，蜡笔有纹理看不出来，纯色就很明显 */
+  --sk-repeat:stretch;
+  /* 九宫格下面垫的同色矩形（见 art/skin_underlay.py）：盖住九块之间的细缝 */
+  --sk-u-panel:linear-gradient(#fcfbf6,#fcfbf6);--sk-u-card:linear-gradient(#fff,#fff);--sk-u-card-on:linear-gradient(#f0f6e8,#f0f6e8);--sk-u-card-hot:linear-gradient(#fff8e4,#fff8e4);
+  --sk-u-pill:linear-gradient(#eff3e8,#eff3e8);--sk-u-track:linear-gradient(#e8ece0,#e8ece0);
+  --sk-u-yellow:linear-gradient(#78a86a,#78a86a);--sk-u-cream:linear-gradient(#eff3e8,#eff3e8);--sk-u-green:linear-gradient(#62b07a,#62b07a);--sk-u-orange:linear-gradient(#f09e62,#f09e62);
+  --sk-u-pink:linear-gradient(#ec8694,#ec8694);--sk-u-red:linear-gradient(#e46a5e,#e46a5e);--sk-u-blue:linear-gradient(#68aad8,#68aad8);--sk-u-olive:linear-gradient(#988866,#988866);--sk-u-gray:linear-gradient(#d8dcd2,#d8dcd2)
+}
+html.k-skin-clean .sheet-backdrop,html.k-skin-clean .shop-backdrop,html.k-skin-clean .pets-layer .pt-back,html.k-skin-clean .runner-modal,html.k-skin-clean .rp-pane,html.k-skin-clean .jump-modal{background:rgba(40,52,38,.4)!important}
+
+/* =================================================================== 遮罩 */
+html.k-skin .sheet-backdrop,html.k-skin .shop-backdrop,html.k-skin .pets-layer .pt-back,html.k-skin .runner-modal,html.k-skin .rp-pane,html.k-skin .jump-modal{background:rgba(52,36,22,.5)!important}
+/* 两边和上面多留一点：标题牌压在面板上边缘，关闭钮压在右上角，都不能出屏幕 */
+html.k-skin .sheet-backdrop,html.k-skin .shop-backdrop,html.k-skin .pets-layer .pt-back{padding-left:16px!important;padding-right:16px!important;padding-top:52px!important}
+
+/* =================================================================== 大面板：奶油色蜡笔纸板 */
+html.k-skin #sheetBackdrop .sheet,
+html.k-skin .shop-sheet,
+html.k-skin .pets-layer .pt-sheet,
+html.k-skin .runner-modal > section,
+html.k-skin .rp-pane .rp-sheet,
+html.k-skin .jump-modal > section,
+html.k-skin .nw-menu,
+html.k-skin .shop-ad-card,
+html.k-skin #feedTray.k-feed,
+html.k-skin .bath-bar,
+html.k-skin .focus-ui .focus-dock,
+html.k-skin .runner-hud{border-style:solid!important;border-color:transparent!important;border-width:18px 18px 22px!important;
+  border-image-source:var(--sk-panel)!important;border-image-slice:45 45 55 45 fill!important;border-image-width:18px 18px 22px 18px!important;border-image-outset:0!important;border-image-repeat:var(--sk-repeat,round)!important;
+  background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--sk-ink)!important;background-image:var(--sk-u-panel)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin #sheetBackdrop .sheet,html.k-skin .shop-sheet{padding:0 2px 2px!important}
+html.k-skin .pets-layer .pt-sheet{padding:4px 4px 0!important}
+html.k-skin .runner-modal > section{padding:6px 8px 8px!important}
+html.k-skin .jump-modal > section{padding:6px 8px 8px!important}
+html.k-skin .nw-menu{padding:2px 4px 6px!important;overflow:visible!important}
+html.k-skin .shop-ad-card{padding:8px 6px 6px!important}
+html.k-skin .rp-pane .rp-sheet{padding:4px 6px calc(6px + var(--safe,0px))!important}
+html.k-skin #feedTray.k-feed{padding:2px 2px 0!important}
+html.k-skin .bath-bar{padding:2px 4px 4px!important}
+html.k-skin .focus-ui .focus-dock{padding:4px 8px 4px!important}
+html.k-skin .runner-hud{border-width:14px 14px 17px!important;border-image-width:14px 14px 17px 14px!important;padding:0 6px!important}
+
+/* =================================================================== 标题：一块奶黄蜡笔牌子 */
+/* 原游戏弹出页、小铺：牌子压在面板上边缘（位置沿用 ui-theme 的 margin:-46px），太长就换行 */
+html.k-skin #sheetBackdrop .sheet-head>div,html.k-skin .shop-head>div:first-child{
+  border-style:solid!important;border-color:transparent!important;border-width:12px 12px 15px!important;
+  border-image-source:var(--sk-yellow)!important;border-image-slice:30 30 38 30 fill!important;border-image-width:12px 12px 15px 12px!important;border-image-repeat:var(--sk-repeat,round)!important;
+  background:none!important;box-shadow:none!important;border-radius:0!important;padding:0 18px!important;margin:0!important;min-width:150px!important;max-width:74%!important;box-sizing:border-box;transform:rotate(-1.5deg);background-image:var(--sk-u-yellow)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin #sheetBackdrop .sheet-head{margin:-48px 0 8px!important;min-height:56px!important}
+html.k-skin .shop-head{margin:-48px 0 6px!important}
+html.k-skin #sheetTitle,html.k-skin .shop-head h2,html.k-skin .pets-layer .pt-ribbon,html.k-skin .runner-modal > section h2,html.k-skin .rp-pane h3,html.k-skin .jump-modal > section h2,html.k-skin .nw-menu header b{
+  margin:0!important;color:var(--sk-title)!important;font-size:20px!important;font-weight:900!important;letter-spacing:1px;line-height:1.3!important;white-space:normal!important;word-break:break-word;text-wrap:balance;text-align:center;text-shadow:var(--sk-tstroke)!important}
+/* 会自己滚动的小面板（跑酷弹窗、跳一跳、跑酷小面板、更多菜单）：牌子放在面板里面最上面，不会被裁掉 */
+html.k-skin .runner-modal > section h2,html.k-skin .rp-pane h3,html.k-skin .jump-modal > section h2,html.k-skin .nw-menu header b{
+  display:block!important;width:-webkit-fit-content!important;width:fit-content!important;max-width:88%!important;min-width:120px;box-sizing:border-box;align-self:center!important;
+  border-style:solid!important;border-color:transparent!important;border-width:12px 12px 15px!important;
+  border-image-source:var(--sk-yellow)!important;border-image-slice:30 30 38 30 fill!important;border-image-width:12px 12px 15px 12px!important;border-image-repeat:var(--sk-repeat,round)!important;
+  background:none!important;box-shadow:none!important;border-radius:0!important;padding:0 16px!important;font-size:19px!important;transform:rotate(-1deg);background-image:var(--sk-u-yellow)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .runner-modal > section h2,html.k-skin .jump-modal > section h2{margin:2px auto 10px!important}
+html.k-skin .rp-pane h3{position:-webkit-sticky!important;position:sticky!important;top:0!important;left:auto!important;z-index:2;margin:0 auto 8px!important}
+html.k-skin .nw-menu header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px;margin:0 0 8px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html.k-skin .nw-menu header>div{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+html.k-skin .nw-menu header b{margin:0!important;font-size:17px!important}
+html.k-skin .nw-menu header small{color:var(--sk-sub)!important;font-weight:800!important;text-shadow:none!important;padding-left:4px}
+
+/* =================================================================== 关闭钮（红色蜡笔圆钮）、返回钮（奶油圆钮 + 深棕箭头） */
+html.k-skin #sheetBackdrop .sheet-back,html.k-skin #sheetBackdrop .close-sheet,html.k-skin .shop-close,html.k-skin .pets-layer .pt-x,html.k-skin .rp-pane .rp-x,html.k-skin .nw-menu-close{
+  width:44px!important;height:44px!important;min-width:0!important;min-height:0!important;padding:0!important;border:0!important;border-image:none!important;border-radius:50%!important;
+  background:var(--sk-close) center/contain no-repeat!important;box-shadow:none!important;z-index:6!important;color:transparent!important}
+html.k-skin #sheetBackdrop .sheet-back svg,html.k-skin #sheetBackdrop .close-sheet svg,html.k-skin .shop-close svg,html.k-skin .rp-pane .rp-x svg,html.k-skin .nw-menu-close svg{display:none!important}
+/* 压在面板右上角 */
+html.k-skin #sheetBackdrop .sheet-back,html.k-skin #sheetBackdrop .close-sheet,html.k-skin .shop-close{position:absolute!important;left:auto!important;right:-30px!important;top:6px!important;margin:0!important;transform:none!important}
+html.k-skin .pets-layer .pt-x{right:-30px!important;top:-6px!important}
+html.k-skin .rp-pane .rp-x{position:absolute!important;top:2px!important;right:0!important;width:38px!important;height:38px!important}
+html.k-skin .nw-menu-close{position:relative!important;flex:none;width:40px!important;height:40px!important}
+html.k-skin #sheetBackdrop .sheet-back:active,html.k-skin #sheetBackdrop .close-sheet:active,html.k-skin .shop-close:active,html.k-skin .pets-layer .pt-x:active,html.k-skin .rp-pane .rp-x:active,html.k-skin .nw-menu-close:active{transform:translateY(2px) scale(.96)!important}
+/* 返回钮 */
+html.k-skin #closeFeed,html.k-skin #mini .mini-top>button,html.k-skin .focus-ui .focus-header button[data-focus="back"],html.k-skin .jump-ui .jump-top button[data-jump="back"]{
+  width:42px!important;height:42px!important;min-width:0!important;min-height:0!important;padding:0!important;border:0!important;border-image:none!important;border-radius:50%!important;
+  background:var(--sk-back) center/contain no-repeat!important;box-shadow:none!important;color:transparent!important;text-shadow:none!important;font-size:0!important}
+html.k-skin #closeFeed svg,html.k-skin #mini .mini-top>button svg,html.k-skin .focus-ui .focus-header button[data-focus="back"] svg,html.k-skin .jump-ui .jump-top button[data-jump="back"] svg{display:none!important}
+html.k-skin #closeFeed:active,html.k-skin #mini .mini-top>button:active,html.k-skin .focus-ui .focus-header button[data-focus="back"]:active,html.k-skin .jump-ui .jump-top button[data-jump="back"]:active{transform:translateY(2px)!important}
+
+/* =================================================================== 卡片：浅奶油蜡笔卡，细一点的深棕边 */
+html.k-skin .studio-row,html.k-skin .play-card,html.k-skin .game-menu-details,html.k-skin .studio-note,html.k-skin .settings-quality-card,html.k-skin .settings-feedback,html.k-skin .mode-entry,html.k-skin .list-row,html.k-skin .shop-card,
+html.k-skin .pet-play-tools .button,html.k-skin .shop-row,html.k-skin .shop-tile,
+html.k-skin .pets-layer .pt-card,html.k-skin .pets-layer .pt-row,html.k-skin .pets-layer .pt-daily,html.k-skin .pets-layer .pt-arrange,
+html.k-skin .nw-menu-grid .round-tool,
+html.k-skin #sheetBackdrop .wish-card,html.k-skin #sheetBackdrop .companion-wish,html.k-skin #sheetBackdrop .wish-task,html.k-skin #sheetBackdrop .companion-daily-intro,
+html.k-skin #sheetBackdrop .wish-brief,html.k-skin #sheetBackdrop .memory,html.k-skin #sheetBackdrop .companion-memento,html.k-skin #sheetBackdrop .companion-memory-list,
+html.k-skin #sheetBackdrop .book-goal,html.k-skin #sheetBackdrop .book-notes,html.k-skin #sheetBackdrop .lobby-chapter,html.k-skin #sheetBackdrop .wardrobe-hero,html.k-skin #sheetBackdrop .studio-item,
+html.k-skin #sheetBackdrop .save-health,html.k-skin #sheetBackdrop .furniture-card,html.k-skin #sheetBackdrop .building-card,html.k-skin #sheetBackdrop .outfit-card,html.k-skin #sheetBackdrop .forge-card,html.k-skin #sheetBackdrop .gear-card,
+html.k-skin #sheetBackdrop .route-card,html.k-skin #sheetBackdrop .other-game-card,html.k-skin #sheetBackdrop .game-card,html.k-skin #sheetBackdrop .list-card,html.k-skin #sheetBackdrop .economy-growth,
+html.k-skin #sheetBackdrop .lobby-weapon,html.k-skin #sheetBackdrop .lobby-difficulty-switch,html.k-skin #sheetBackdrop .lobby-hero,html.k-skin #sheetBackdrop .lobby-difficulty,
+html.k-skin .rp-pane .rp-card,html.k-skin .rp-pane .rp-row,html.k-skin .rp-prep .rp-chip,
+html.k-skin .runner-modal .rp-result .run-result-rewards,html.k-skin .runner-modal .rp-result .wish-brief,html.k-skin .shop-offer{
+  border-style:solid!important;border-color:transparent!important;border-width:11px 11px 13px!important;
+  border-image-source:var(--sk-card)!important;border-image-slice:28 28 33 28 fill!important;border-image-width:11px 11px 13px 11px!important;border-image-outset:0!important;border-image-repeat:var(--sk-repeat,round)!important;
+  background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--sk-ink);background-image:var(--sk-u-card)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+/* 原来靠自己的边框/内边距撑开的，补回一点内边距（蜡笔边本身已经有 11px） */
+html.k-skin .studio-row,html.k-skin .game-menu-details,html.k-skin .studio-note,html.k-skin .settings-quality-card,html.k-skin .settings-feedback,html.k-skin .list-row,html.k-skin .shop-card{padding:2px 3px!important}
+html.k-skin #sheetBackdrop .wish-card,html.k-skin #sheetBackdrop .companion-wish,html.k-skin #sheetBackdrop .wish-task,html.k-skin #sheetBackdrop .companion-daily-intro,html.k-skin #sheetBackdrop .wish-brief,html.k-skin #sheetBackdrop .memory,
+html.k-skin #sheetBackdrop .companion-memento,html.k-skin #sheetBackdrop .companion-memory-list,html.k-skin #sheetBackdrop .book-goal,html.k-skin #sheetBackdrop .book-notes,html.k-skin #sheetBackdrop .save-health,
+html.k-skin #sheetBackdrop .economy-growth,html.k-skin #sheetBackdrop .other-game-card,html.k-skin #sheetBackdrop .game-card,html.k-skin #sheetBackdrop .list-card{padding:4px 5px!important}
+html.k-skin .play-card{padding:0 0 2px!important}
+html.k-skin .pet-play-tools .button{padding:0!important;min-height:0!important;color:var(--sk-ink)!important;text-shadow:none!important}
+html.k-skin .mode-entry{padding:0!important}
+html.k-skin .shop-row{padding:0 2px!important}
+html.k-skin .shop-tile{padding:2px 0 0!important}
+html.k-skin .pets-layer .pt-card{padding:2px 0!important}
+html.k-skin .pets-layer .pt-row{padding:0 2px!important}
+html.k-skin .nw-menu-grid .round-tool{padding:0!important;color:var(--sk-ink)!important}
+html.k-skin .shop-offer{padding:0 0 0 2px!important}
+html.k-skin .rp-pane .rp-card{padding:2px 2px!important}
+html.k-skin .rp-pane .rp-row{padding:0 2px!important}
+html.k-skin .rp-prep .rp-chip{padding:0 4px!important}
+/* 选中：浅奶黄 + 叶绿边 */
+html.k-skin #sheetBackdrop .wish-card.is-ready,html.k-skin #sheetBackdrop .studio-item.selected,html.k-skin #sheetBackdrop .lobby-chapter.is-selected,html.k-skin #sheetBackdrop .route-card.active,html.k-skin #sheetBackdrop .outfit-card.equipped,html.k-skin #sheetBackdrop .lobby-weapon.is-selected,html.k-skin #sheetBackdrop .lobby-difficulty.is-selected,html.k-skin .rp-pane .rp-card.on{
+  border-image-source:var(--sk-card-on)!important;outline:none!important;box-shadow:none!important;background-image:var(--sk-u-card-on)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+/* 冒险的“梦境”难度原来是深色块：换成橄榄棕蜡笔块，白字 */
+html.k-skin #sheetBackdrop .lobby-difficulty.lobby-nightmare{border-width:12px 12px 15px!important;border-image-source:var(--sk-olive)!important;border-image-slice:30 30 38 30 fill!important;border-image-width:12px 12px 15px 12px!important;color:#fff!important;background-image:var(--sk-u-olive)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin #sheetBackdrop .lobby-difficulty.lobby-nightmare *{color:#fff!important;text-shadow:var(--sk-sstroke)}
+/* 推荐、稀有：暖一点的奶黄 */
+html.k-skin .shop-row-hot,html.k-skin .pets-layer .pt-card.rare{border-image-source:var(--sk-card-hot)!important;background:none!important;background-image:var(--sk-u-card-hot)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+/* 卡里的图标底、图片框：奶油圆角 + 深棕细线 */
+html.k-skin #sheetBackdrop .wish-icon,html.k-skin #sheetBackdrop .list-icon,html.k-skin .shop-art,html.k-skin .shop-offer-art,
+html.k-skin .studio-row>svg,html.k-skin .studio-row>.studio-art,html.k-skin #sheetBackdrop .lobby-chapter>svg{
+  border:2px solid var(--sk-line)!important;border-radius:12px!important;background:var(--sk-grain) 0 0/64px,var(--sk-c-cream)!important;box-shadow:none!important;box-sizing:border-box}
+html.k-skin .shop-tile .shop-art{border:0!important;background:none!important}
+html.k-skin .mode-entry .mode-art{border:2px solid var(--sk-line)!important;border-radius:12px!important}
+/* 小标签：奶黄蜡笔块 + 深棕细线 */
+html.k-skin .mode-entry .mode-kind,html.k-skin #sheetBackdrop .is-current,html.k-skin .studio-badge,html.k-skin .shop-copy b em{
+  border:2px solid var(--sk-line)!important;border-image:none!important;border-radius:9px!important;background:var(--sk-grain) 0 0/64px,var(--sk-c-yellow)!important;color:var(--sk-ink)!important;text-shadow:none!important;font-weight:900!important;box-shadow:none!important}
+html.k-skin .shop-badge{border:2px solid var(--sk-line)!important;background:var(--sk-grain) 0 0/64px,var(--sk-c-red)!important;box-shadow:none!important;color:#fff!important;text-shadow:var(--sk-sstroke)!important;font-weight:900!important}
+html.k-skin #sheetBackdrop .economy-level{border:2px solid var(--sk-line)!important;background:var(--sk-grain) 0 0/64px,var(--sk-c-green)!important;box-shadow:none!important;color:#fff!important;text-shadow:var(--sk-sstroke)!important}
+html.k-skin #sheetBackdrop .lobby-equipped{border-top:0!important;background:var(--sk-c-cream)!important;color:var(--sk-ink)!important}
+html.k-skin #sheetBackdrop .lobby-weapon.is-selected .lobby-equipped{background:var(--sk-grain) 0 0/64px,var(--sk-c-green)!important;color:#fff!important;text-shadow:var(--sk-sstroke)!important}
+html.k-skin #sheetBackdrop .lobby-launch{border-top:0!important;background:none!important}
+
+/* =================================================================== 按钮：蜡笔块，底下有一点厚度 */
+html.k-skin .button,html.k-skin .studio-button,html.k-skin .mode-start,html.k-skin .courtyard-entry,
+html.k-skin #sheetBackdrop .wish-primary,html.k-skin #sheetBackdrop .wish-secondary,html.k-skin #sheetBackdrop .book-button,html.k-skin #sheetBackdrop .claim,html.k-skin #sheetBackdrop .wardrobe-combine,html.k-skin #sheetBackdrop .lobby-help,html.k-skin #sheetBackdrop .lobby-chapter-switch,html.k-skin #sheetBackdrop .lobby-shortcut,html.k-skin #sheetBackdrop .lobby-start,html.k-skin #sheetBackdrop .lobby-confirm,
+html.k-skin .shop-btn,html.k-skin .shop-tile .shop-price,html.k-skin .shop-offer-go,html.k-skin .shop-ad-actions button,
+html.k-skin .pets-layer .pt-mini,html.k-skin .pets-layer .pt-pb,
+html.k-skin .runner-modal section .run-primary,html.k-skin .runner-modal section .run-motion,html.k-skin .runner-modal section .run-home,html.k-skin .rp-pane .rp-row button,html.k-skin .runner-modal .rp-double,html.k-skin .runner-options button,
+html.k-skin .action-bar button,html.k-skin .furniture-bubble button,html.k-skin .food-create122,html.k-skin .bath-actions .button,
+html.k-skin .focus-ui .focus-presets button,html.k-skin .focus-ui .focus-buttons button,html.k-skin .focus-ui .focus-header button,html.k-skin .jump-ui .jump-top button,html.k-skin .jump-modal button,html.k-skin .jump-ui .jump-hold,
+html.k-skin .courtyard-ui button[data-action="hub-back"],html.k-skin .courtyard-ui button[data-action="hub-skip"],html.k-skin .courtyard-ui button[data-action="hub-build"],html.k-skin .courtyard-ui button[data-action="hub-open-pve"],html.k-skin .courtyard-ui button[data-action="hub-open-runner"],html.k-skin .courtyard-ui .yard-context{
+  border-style:solid!important;border-color:transparent!important;border-width:12px 12px 15px!important;
+  border-image-source:var(--sk-yellow)!important;border-image-slice:30 30 38 30 fill!important;border-image-width:12px 12px 15px 12px!important;border-image-outset:0!important;border-image-repeat:var(--sk-repeat,round)!important;
+  background:none!important;box-shadow:none!important;border-radius:0!important;
+  color:var(--sk-btxt)!important;font-weight:900!important;text-shadow:var(--sk-bstroke)!important;background-image:var(--sk-u-yellow)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+/* 补回内边距（蜡笔边本身已经占了 12px） */
+html.k-skin .button,html.k-skin .studio-button,html.k-skin .courtyard-entry,html.k-skin .shop-btn,html.k-skin .shop-offer-go,html.k-skin .runner-modal section .run-primary,html.k-skin .runner-modal section .run-motion,html.k-skin .runner-modal section .run-home,html.k-skin .runner-options button,html.k-skin .action-bar button,html.k-skin .furniture-bubble button,html.k-skin .bath-actions .button,
+html.k-skin #sheetBackdrop .wish-primary,html.k-skin #sheetBackdrop .wish-secondary,html.k-skin #sheetBackdrop .book-button,html.k-skin #sheetBackdrop .claim,html.k-skin #sheetBackdrop .lobby-start,html.k-skin #sheetBackdrop .lobby-shortcut{padding:0 4px!important}
+html.k-skin .pets-layer .pt-mini{padding:0 4px!important;min-height:36px!important;border-width:10px 10px 12px!important;border-image-width:10px 10px 12px 10px!important}
+html.k-skin .pets-layer .pt-pb{padding:0 6px!important;min-height:54px!important}
+html.k-skin .food-create122{padding:0 4px!important;height:42px!important}
+html.k-skin .mode-entry .mode-start{padding:0 2px!important;min-height:42px!important}
+html.k-skin .rp-pane .rp-row button{min-width:70px;padding:0 4px!important;min-height:38px!important}
+html.k-skin .bath-actions .button{min-height:50px!important;font-size:16px!important}
+html.k-skin .button.ghost.courtyard-entry{min-height:54px!important;font-size:17px!important}
+html.k-skin .food-create122 svg{stroke:#fff!important;filter:none!important}
+html.k-skin .runner-modal .rp-double{padding:2px 6px!important}
+html.k-skin .jump-ui .jump-hold{border-width:14px 14px 17px!important;border-image-width:14px 14px 17px 14px!important}
+html.k-skin .focus-ui .focus-header button{min-height:38px!important;padding:0 6px!important}
+
+/* 次要：奶油色，深棕字 */
+html.k-skin .button.ghost,html.k-skin .studio-button.secondary,html.k-skin #sheetBackdrop .wish-secondary,html.k-skin #sheetBackdrop .book-button,html.k-skin #sheetBackdrop .wardrobe-combine,html.k-skin #sheetBackdrop .lobby-help,html.k-skin #sheetBackdrop .lobby-chapter-switch,html.k-skin #sheetBackdrop .lobby-shortcut,
+html.k-skin .shop-btn:not(.primary):not(.buy),html.k-skin .shop-ad-skip,html.k-skin .pets-layer .pt-mini,
+html.k-skin .runner-modal section .run-motion,html.k-skin .runner-modal section .run-home,html.k-skin .runner-options button,html.k-skin #cancelBath,
+html.k-skin .focus-ui .focus-presets button,html.k-skin .focus-ui .focus-header button,html.k-skin .jump-ui .jump-top button,html.k-skin .jump-modal .jump-secondary,html.k-skin .jump-ui .jump-hold,
+html.k-skin .courtyard-ui button[data-action="hub-back"],html.k-skin .courtyard-ui button[data-action="hub-skip"],html.k-skin .courtyard-ui button[data-action="hub-build"],html.k-skin .courtyard-ui button[data-action="hub-open-pve"],html.k-skin .courtyard-ui button[data-action="hub-open-runner"]{
+  border-image-source:var(--sk-cream)!important;color:var(--sk-ink)!important;text-shadow:none!important;background-image:var(--sk-u-cream)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .courtyard-ui button[data-action="hub-skip"],html.k-skin .courtyard-ui button[data-action="hub-build"]{padding:0 6px!important;min-height:38px!important;min-width:60px!important;white-space:nowrap!important}
+/* 叶绿：确认、领取、出发、开启 */
+html.k-skin #sheetBackdrop .claim,html.k-skin .shop-btn.primary,html.k-skin .shop-ad-ok,html.k-skin .button.ghost.courtyard-entry,html.k-skin .jump-modal .jump-primary,html.k-skin .focus-ui .focus-primary,html.k-skin .courtyard-ui .yard-context,
+html.k-skin .runner-modal section .run-primary,html.k-skin .pets-layer .pt-mini.green,html.k-skin .pets-layer .pt-pb.green{
+  border-image-source:var(--sk-green)!important;color:var(--sk-btxt)!important;text-shadow:var(--sk-bstroke)!important;background-image:var(--sk-u-green)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+/* 奶黄：买东西、主操作（默认就是奶黄，这里只把被“次要”压成奶油的几种拉回来） */
+html.k-skin .shop-btn.buy,html.k-skin .shop-tile .shop-price,html.k-skin .shop-offer-go,html.k-skin .pets-layer .pt-mini.yellow,html.k-skin .action-bar button,html.k-skin #rinse.bp-ready,html.k-skin .runner-modal .rp-double,html.k-skin .pets-layer .pt-pb{
+  border-image-source:var(--sk-yellow)!important;color:var(--sk-btxt)!important;text-shadow:var(--sk-bstroke)!important;background-image:var(--sk-u-yellow)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+/* 蜜桃橙：饼干、跑酷、十连、自制食物 */
+html.k-skin .studio-button[data-studio^="buyf:cookies"],html.k-skin .studio-button[data-studio^="buy:cookies"],html.k-skin .pets-layer .pt-pb.orange,html.k-skin .mode-entry.runner .mode-start,html.k-skin .food-create122{border-image-source:var(--sk-orange)!important;background-image:var(--sk-u-orange)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+/* 腮红粉：星砂 */
+html.k-skin .studio-button[data-studio^="buyf:starSand"],html.k-skin .studio-button[data-studio^="buy:starSand"],html.k-skin .pets-layer .pt-mini.pink{border-image-source:var(--sk-pink)!important;color:var(--sk-btxt)!important;text-shadow:var(--sk-bstroke)!important;background-image:var(--sk-u-pink)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+/* 橄榄棕：冒险 */
+html.k-skin .mode-entry .mode-start{border-image-source:var(--sk-olive)!important;background-image:var(--sk-u-olive)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .mode-entry.runner .mode-start{border-image-source:var(--sk-orange)!important;background-image:var(--sk-u-orange)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+/* 水蓝：冲水 */
+html.k-skin #rinse{border-image-source:var(--sk-blue)!important;color:var(--sk-btxt)!important;text-shadow:var(--sk-bstroke)!important;background-image:var(--sk-u-blue)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin #rinse.bp-ready{border-image-source:var(--sk-yellow)!important;background-image:var(--sk-u-yellow)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+/* ui-theme 里几条更具体的规则会单独换图，这里用同样具体的选择器压住 */
+html.k-skin .bath-actions .button{border-width:12px 12px 15px!important;border-radius:0!important}
+html.k-skin .bath-actions #cancelBath{border-image-source:var(--sk-cream)!important;color:var(--sk-ink)!important;text-shadow:none!important;background-image:var(--sk-u-cream)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .bath-actions #rinse{border-image-source:var(--sk-blue)!important;background-image:var(--sk-u-blue)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .bath-actions #rinse.bp-ready{border-image-source:var(--sk-yellow)!important;background-image:var(--sk-u-yellow)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .button.ghost.courtyard-entry{text-shadow:var(--sk-bstroke)!important}
+/* 按下去：往下沉一点 */
+html.k-skin .button:active:not(:disabled),html.k-skin .studio-button:active:not(:disabled),html.k-skin #sheetBackdrop .wish-primary:active,html.k-skin #sheetBackdrop .wish-secondary:active,html.k-skin #sheetBackdrop .book-button:active,html.k-skin #sheetBackdrop .claim:active:not(:disabled),html.k-skin #sheetBackdrop .lobby-start:active,html.k-skin #sheetBackdrop .lobby-shortcut:active,
+html.k-skin .shop-btn:active:not(:disabled),html.k-skin .shop-offer-go:active,html.k-skin .shop-ad-actions button:active:not(:disabled),
+html.k-skin .pets-layer .pt-mini:active:not(:disabled),html.k-skin .pets-layer .pt-pb:active:not(:disabled),
+html.k-skin .runner-modal section .run-primary:active,html.k-skin .runner-modal section .run-motion:active,html.k-skin .runner-modal section .run-home:active,html.k-skin .rp-pane .rp-row button:active:not(:disabled),html.k-skin .runner-modal .rp-double:active:not(:disabled),html.k-skin .runner-options button:active,
+html.k-skin .action-bar button:active,html.k-skin .furniture-bubble button:active,html.k-skin .food-create122:active,html.k-skin .bath-actions .button:active:not(:disabled),
+html.k-skin .focus-ui button:active,html.k-skin .jump-ui .jump-top button:active,html.k-skin .jump-modal button:active,html.k-skin .courtyard-ui button:active,
+html.k-skin .pet-play-tools .button:active,html.k-skin .rp-prep .rp-chip:active,html.k-skin #sheetBackdrop .lobby-weapon:active,html.k-skin #sheetBackdrop .lobby-difficulty-switch:active,html.k-skin #sheetBackdrop .lobby-chapter:active,html.k-skin #sheetBackdrop .studio-item:active,html.k-skin .rp-pane .rp-card:active,html.k-skin .nw-menu-grid .round-tool:active{transform:translateY(2px)!important}
+html.k-skin .shop-tile:active:not(:disabled) .shop-price{transform:translateY(2px)!important}
+/* 不能点：灰米色，字也淡一点 */
+html.k-skin .button:disabled,html.k-skin .studio-button:disabled,html.k-skin .shop-btn:disabled,html.k-skin .pets-layer .pt-mini:disabled,html.k-skin .pets-layer .pt-pb:disabled,html.k-skin .rp-pane .rp-row button:disabled,html.k-skin #sheetBackdrop .claim:disabled,html.k-skin #rinse:disabled,html.k-skin .bath-actions #rinse:disabled{
+  border-image-source:var(--sk-gray)!important;color:#8f7d66!important;text-shadow:none!important;opacity:1!important;background-image:var(--sk-u-gray)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+
+/* =================================================================== 标签页：没选中是奶油色，选中的是奶黄 */
+html.k-skin #sheetBackdrop .wish-tabs,html.k-skin .studio-tabs,html.k-skin .quality-options,html.k-skin #sheetBackdrop .wardrobe-filter,html.k-skin #sheetBackdrop .route-modes,html.k-skin .pets-layer .pt-tabs{display:flex!important;gap:4px!important;padding:0 0 4px!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+html.k-skin #sheetBackdrop .wish-tabs button,html.k-skin .studio-tabs button,html.k-skin .quality-options button,html.k-skin #sheetBackdrop .wardrobe-filter button,html.k-skin #sheetBackdrop .route-modes button,html.k-skin .pets-layer .pt-tabs button{
+  flex:1;min-height:42px!important;padding:0 2px!important;
+  border-style:solid!important;border-color:transparent!important;border-width:12px 12px 15px!important;
+  border-image-source:var(--sk-cream)!important;border-image-slice:30 30 38 30 fill!important;border-image-width:12px 12px 15px 12px!important;border-image-outset:0!important;border-image-repeat:var(--sk-repeat,round)!important;
+  background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--sk-ink)!important;text-shadow:none!important;font-weight:900!important;background-image:var(--sk-u-cream)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin #sheetBackdrop .wardrobe-filter button{min-height:36px!important;border-width:10px 10px 12px!important;border-image-width:10px 10px 12px 10px!important}
+html.k-skin .studio-tabs button[aria-selected="true"],html.k-skin .quality-options button.active,html.k-skin .pets-layer .pt-tabs button.on,
+html.k-skin #sheetBackdrop .wish-tabs button[aria-pressed="true"],html.k-skin #sheetBackdrop .wardrobe-filter button[aria-pressed="true"],html.k-skin #sheetBackdrop .route-modes button.active{
+  border-image-source:var(--sk-yellow)!important;color:var(--sk-btxt)!important;text-shadow:var(--sk-bstroke)!important;background-image:var(--sk-u-yellow)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .pets-layer .pt-tabs button i{border-color:#fff!important}
+/* 0.10.143 奶蛋“孵化”按钮：蜜桃橙 */
+html.k-skin .pets-layer .pt-mini.orange{border-image-source:var(--sk-orange)!important;color:var(--sk-btxt)!important;text-shadow:var(--sk-bstroke)!important;background-image:var(--sk-u-orange)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+/* 0.10.143 宠物小屋是五个页签：边细一点、字不换行，360 宽的手机上也是一行 */
+html.k-skin .pets-layer .pt-tabs{gap:3px!important}
+html.k-skin .pets-layer .pt-tabs button{min-width:0;padding:0!important;border-width:10px 8px 12px!important;border-image-width:10px 8px 12px 8px!important;white-space:nowrap!important;font-size:13.5px!important;letter-spacing:0!important}
+
+/* =================================================================== 开关、进度条、小胶囊 */
+/* 开关：沿用 ui-theme 的大小，只换成蜡笔块和奶油圆钮 */
+html.k-skin .toggle{border-image-source:var(--sk-cream)!important;border-image-slice:30 30 38 30 fill!important;border-image-width:12px 12px 15px 12px!important;border-image-repeat:var(--sk-repeat,round)!important;border-image-outset:0!important;background-image:var(--sk-u-cream)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .toggle.on{border-image-source:var(--sk-green)!important;background-image:var(--sk-u-green)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .toggle span{background:var(--sk-knob) center/contain no-repeat!important}
+/* 进度条：深棕细线的槽，里面是蜡笔颜色 */
+html.k-skin #sheetBackdrop .wish-track,html.k-skin #sheetBackdrop .economy-track,html.k-skin .rp-pane .rp-bar,html.k-skin .shop-ad-bar,html.k-skin .focus-ui .focus-track,html.k-skin .bath-bar .wash-track{
+  height:14px!important;padding:0!important;border:2px solid var(--sk-line)!important;border-image:none!important;border-radius:99px!important;
+  background:var(--sk-grain) 0 0/64px,var(--sk-c-track)!important;box-shadow:inset 0 2px 0 rgba(74,51,36,.12)!important;overflow:hidden!important;box-sizing:border-box!important}
+html.k-skin .bath-bar .wash-track{height:18px!important;margin:6px 0 10px!important}
+html.k-skin #sheetBackdrop .wish-track i,html.k-skin #sheetBackdrop .economy-track i,html.k-skin #sheetBackdrop .economy-track>*,html.k-skin .focus-ui .focus-track i{
+  height:100%!important;border-radius:99px!important;background:var(--sk-grain) 0 0/64px,var(--sk-c-green)!important}
+html.k-skin .rp-pane .rp-bar i,html.k-skin .jump-ui .jump-charge-fill{background:var(--sk-grain) 0 0/64px,var(--sk-c-yellow)!important}
+html.k-skin .bath-bar .wash-track i{display:block;height:100%!important;margin:0!important;border:0!important;border-image:none!important;border-radius:99px!important;max-width:100%!important;box-sizing:border-box;
+  background:var(--sk-grain) 0 0/64px,var(--sk-c-yellow)!important}
+html.k-skin .bath-bar.bp-shower .wash-track i,html.k-skin .bath-bar.bp-gun .wash-track i{border-image:none!important;background:var(--sk-grain) 0 0/64px,var(--sk-c-blue)!important}
+/* 钱包、计数：奶油色蜡笔小胶囊 */
+html.k-skin .studio-wallet span,html.k-skin .pets-layer .pt-w,html.k-skin .shop-wallet span,html.k-skin .jump-ui .jump-wallet,html.k-skin .runner-powers .power-chip{
+  border-style:solid!important;border-color:transparent!important;border-width:8px 10px 10px!important;
+  border-image-source:var(--sk-pill)!important;border-image-slice:30 30 38 30 fill!important;border-image-width:8px 10px 10px 10px!important;border-image-outset:0!important;border-image-repeat:var(--sk-repeat,round)!important;
+  background:none!important;box-shadow:none!important;border-radius:0!important;padding:0 4px!important;color:var(--sk-ink)!important;font-weight:900!important;background-image:var(--sk-u-pill)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .pets-layer .pt-plus{width:24px!important;height:24px!important;margin:-6px -6px -6px 2px!important;border:0!important;border-radius:50%!important;background:var(--sk-plus) center/contain no-repeat!important;box-shadow:none!important;font-size:0!important;color:transparent!important}
+
+/* =================================================================== 更多菜单 */
+html.k-skin .nw-menu-grid .round-tool svg{stroke:var(--sk-ink)!important}
+/* 星河入口原来是浮在画面上的按钮（left:12px; bottom:56px），收进菜单后这两个偏移还在，会往上挪盖住关闭钮：清掉 */
+html.k-skin .nw-menu-grid .star-river-entry{top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;margin:0!important;z-index:auto!important}
+
+/* =================================================================== 跑酷 */
+html.k-skin .runner-modal .runner-panel-body{color:var(--sk-ink)!important}
+html.k-skin .runner-modal .runner-tag{color:var(--sk-sub)!important}
+html.k-skin .runner-modal .rp-result .run-result-score span{color:var(--sk-sub)!important}
+html.k-skin .runner-modal .rp-result .wish-brief{border-image-source:var(--sk-card-on)!important;padding:2px 4px!important;background-image:var(--sk-u-card-on)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .runner-modal .rp-result .run-result-goal,html.k-skin .runner-modal .rp-result .run-result-detail{border:2px dashed #c9ae86!important;border-image:none!important;border-radius:12px!important;background:rgba(255,253,244,.7)!important;color:var(--sk-sub)!important}
+html.k-skin .runner-modal .rp-double small{color:#fff!important;opacity:.95;text-shadow:var(--sk-sstroke)!important}
+html.k-skin .runner-modal .rp-double em{border:2px solid var(--sk-line)!important;border-radius:9px!important;background:var(--sk-grain) 0 0/64px,var(--sk-c-green)!important;box-shadow:none!important;color:#fff!important;text-shadow:var(--sk-sstroke)!important}
+html.k-skin .runner-modal .rp-double.done{border-image-source:var(--sk-cream)!important;color:var(--sk-ink)!important;text-shadow:none!important;background-image:var(--sk-u-cream)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .runner-modal .rp-double.done small{color:var(--sk-sub)!important;text-shadow:none!important}
+
+/* =================================================================== 小游戏 */
+html.k-skin .focus-ui .focus-presets button[aria-pressed="true"],html.k-skin .focus-ui .focus-calm[aria-checked="true"]{border-image-source:var(--sk-yellow)!important;color:var(--sk-btxt)!important;text-shadow:var(--sk-bstroke)!important;background-image:var(--sk-u-yellow)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .jump-modal .jump-panel-body{color:var(--sk-ink)!important}
+
+/* =================================================================== 小铺 */
+html.k-skin .shop-copy b,html.k-skin .shop-tile,html.k-skin .shop-h,html.k-skin .shop-ad-title,html.k-skin .shop-pay-price{color:var(--sk-ink)!important}
+html.k-skin .shop-copy small,html.k-skin .shop-ad-sub,html.k-skin .shop-foot p{color:var(--sk-sub)!important}
+html.k-skin .shop-row{gap:8px!important}
+/* 商品名和“限购一次”这类小标签挤不下时，标签换到下一行，名字不被拆开 */
+html.k-skin .shop-copy b{flex-wrap:wrap;row-gap:3px}
+html.k-skin .shop-copy b em{flex:none}
+html.k-skin .shop-test,html.k-skin .shop-ad-tag{border:2px dashed #c9ae86!important;background:rgba(255,253,244,.7)!important;color:var(--sk-sub)!important}
+html.k-skin .shop-ad-art{border-radius:16px}
+
+/* =================================================================== 宠物小屋（标题牌、关闭钮在上面；这里是里面的小东西） */
+html.k-skin .pets-layer .pt-head{margin:-44px 0 6px!important;min-height:0!important;background:none!important;box-shadow:none!important;border:0!important}
+html.k-skin .pets-layer .pt-ribbon{border-style:solid!important;border-color:transparent!important;border-width:12px 12px 15px!important;
+  border-image-source:var(--sk-yellow)!important;border-image-slice:30 30 38 30 fill!important;border-image-width:12px 12px 15px 12px!important;border-image-repeat:var(--sk-repeat,round)!important;
+  background:none!important;box-shadow:none!important;border-radius:0!important;padding:0 22px!important;min-width:0!important;max-width:78%;transform:rotate(-1.5deg);background-image:var(--sk-u-yellow)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .pets-layer .pt-w,html.k-skin .pets-layer .pt-tip,html.k-skin .pets-layer .pt-h,html.k-skin .pets-layer .pt-card>b,html.k-skin .pets-layer .pt-copy b,html.k-skin .pets-layer .pt-pity,html.k-skin .pets-layer .pt-daily{color:var(--sk-ink)!important}
+html.k-skin .pets-layer .pt-card>small,html.k-skin .pets-layer .pt-copy small,html.k-skin .pets-layer .pt-today,html.k-skin .pets-layer .pt-lock{color:var(--sk-sub)!important}
+html.k-skin .pets-layer .pt-toast{border-style:solid!important;border-color:transparent!important;border-width:10px 12px 12px!important;
+  border-image-source:var(--sk-pill)!important;border-image-slice:30 30 38 30 fill!important;border-image-width:10px 12px 12px 12px!important;border-image-repeat:var(--sk-repeat,round)!important;
+  background:none!important;box-shadow:none!important;border-radius:0!important;padding:0 6px!important;color:var(--sk-ink)!important;background-image:var(--sk-u-pill)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .pets-layer .pt-portrait{border:0!important;background:var(--sk-ring) center/100% 100% no-repeat!important;box-shadow:none!important}
+html.k-skin .pets-layer .pt-card.locked .pt-portrait::after{text-shadow:var(--sk-tstroke)}
+html.k-skin .pets-layer .pt-switch{border:2px solid var(--sk-line)!important;border-radius:10px!important;background:rgba(255,255,255,.55)!important;box-shadow:none!important}
+html.k-skin .pets-layer .pt-switch button+button{border-left:2px solid var(--sk-line)!important}
+html.k-skin .pets-layer .pt-switch button.on{background:var(--sk-grain) 0 0/64px,var(--sk-c-yellow)!important;color:#fff!important;text-shadow:var(--sk-sstroke)!important}
+html.k-skin .pets-layer .pt-chip,html.k-skin .pets-layer .pt-n{border-color:var(--sk-line)!important}
+html.k-skin .pets-layer .pt-chip{background:var(--sk-c-cream)!important;box-shadow:none!important}
+html.k-skin .pets-layer .pt-pick{border:2px dashed #c9ae86!important;background:rgba(255,253,244,.7)!important}
+html.k-skin .pets-layer .pt-odds td,html.k-skin .pets-layer .pt-log li{border-bottom-color:#d9c3a0!important}
+
+/* =================================================================== 提示条（浮在画面上的小胶囊）：奶油蜡笔胶囊 */
+html.k-skin .idle-hint,html.k-skin .action-bar,html.k-skin .talk-pill,html.k-skin .talk-toast,html.k-skin .shop-toast,html.k-skin #toast.toast{
+  border-style:solid!important;border-color:transparent!important;
+  border-image-source:var(--sk-pill)!important;border-image-slice:30 30 38 30 fill!important;border-image-outset:0!important;border-image-repeat:var(--sk-repeat,round)!important;
+  background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--sk-ink)!important;background-image:var(--sk-u-pill)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .idle-hint{border-width:9px 11px 11px!important;border-image-width:9px 11px 11px 11px!important;padding:0 6px!important}
+html.k-skin .talk-toast,html.k-skin .shop-toast,html.k-skin #toast.toast{border-width:11px 13px 13px!important;border-image-width:11px 13px 13px 13px!important;padding:0 6px!important}
+html.k-skin #toast.toast{font-weight:800!important;font-size:13px!important}
+html.k-skin .action-bar{border-width:11px 12px 13px!important;border-image-width:11px 12px 13px 12px!important;padding:0 2px 0 8px!important}
+html.k-skin .talk-pill{border-width:10px 12px 12px!important;border-image-width:10px 12px 12px 12px!important;padding:0 2px 0 8px!important}
+
+/* =================================================================== 喂食架、洗澡面板 */
+html.k-skin #feedTray .tray-top{margin:0!important}
+html.k-skin #feedTray .tray-top>b,html.k-skin #foodList .k-food b{color:var(--sk-ink)!important}
+html.k-skin #foodList .k-food .k-plate{background:var(--sk-plate) center/contain no-repeat!important;box-shadow:none!important;border:0!important}
+html.k-skin .bath-bar>div:first-child{margin-top:0!important}
+html.k-skin #bathText{color:var(--sk-ink)!important}
+html.k-skin #bathProgress{color:var(--sk-sub)!important;text-shadow:none!important}
+
+/* =================================================================== 滚动区和文字 */
+html.k-skin #sheetBackdrop .sheet-content{padding:2px 2px 6px!important;color:var(--sk-ink)}
+/* 游戏里不显示滚动条（仍然可以滑） */
+html.k-skin #sheetBackdrop .sheet-content,html.k-skin .shop-body,html.k-skin .pets-layer .pt-body,html.k-skin .rp-pane .rp-sheet,html.k-skin .runner-modal > section,html.k-skin .jump-modal > section{scrollbar-width:none}
+html.k-skin #sheetBackdrop .sheet-content::-webkit-scrollbar,html.k-skin .shop-body::-webkit-scrollbar,html.k-skin .pets-layer .pt-body::-webkit-scrollbar,html.k-skin .rp-pane .rp-sheet::-webkit-scrollbar,html.k-skin .runner-modal > section::-webkit-scrollbar,html.k-skin .jump-modal > section::-webkit-scrollbar{display:none}
+/* 弹窗里面自己会滚动的小列表（家具、衣橱目录等）也不显示滚动条 */
+html.k-skin #sheetBackdrop .sheet-content *{scrollbar-width:none}
+html.k-skin #sheetBackdrop .sheet-content *::-webkit-scrollbar{display:none}
+/* 衣橱底部固定的确认栏：原来是白底，换成和面板一样的奶油纸色 */
+html.k-skin #sheetBackdrop .wardrobe-footer{background:#fff3d7!important;border-top:2px dashed #d8bf96!important;box-shadow:none!important}
+html.k-skin .shop-body{padding-right:2px!important;padding-bottom:6px!important}
+html.k-skin .pets-layer .pt-body{padding:2px 2px 8px!important}
+html.k-skin #sheetBackdrop .sheet-content h3,html.k-skin #sheetBackdrop .sheet-content h4,html.k-skin #sheetBackdrop .sheet-content strong,html.k-skin .game-section-title h3{color:var(--sk-ink)!important}
+/* “欢迎回来”这类只有一张卡的弹窗：卡片不再套一层框 */
+html.k-skin #sheetBackdrop .sheet-content>.friend-card:only-child{border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;padding:4px 4px 2px!important}
+html.k-skin #sheetBackdrop .friend-card p{color:var(--sk-ink)!important;font-weight:700}
+html.k-skin #sheetBackdrop .friend-card .button{min-height:52px!important;font-size:17px!important}
+
+@media (prefers-reduced-motion:reduce){
+  html.k-skin .button:active,html.k-skin .pets-layer .pt-mini:active{transform:none!important}
+}
+
+/* ================= 0.10.143 收尾：星河巡礼、生日礼、成就横幅也换成蜡笔面板 + 蜡笔按钮 =================
+ * 原来各自是深蓝夜空 / 墨绿 / 棕色的独立配色。星河的“画”框（服装插画那块）保留夜空底色，外面加蜡笔框，别的都换成奶油纸面。 */
+html.k-skin .star-river-overlay,html.k-skin .birthday-overlay{background:rgba(52,36,22,.5)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.k-skin .star-river-panel,html.k-skin .birthday-dialog{border-style:solid!important;border-color:transparent!important;border-width:18px 18px 22px!important;
+  border-image-source:var(--sk-panel)!important;border-image-slice:45 45 55 45 fill!important;border-image-width:18px 18px 22px 18px!important;border-image-repeat:var(--sk-repeat,round)!important;
+  background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--sk-ink)!important;background-image:var(--sk-u-panel)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .birthday-dialog::before{display:none!important}
+/* 文字统一成深棕；插画框里的字和按钮另外设 */
+html.k-skin .star-river-panel *,html.k-skin .birthday-dialog *{color:var(--sk-ink)!important;text-shadow:none!important}
+html.k-skin .star-river-header>span,html.k-skin .star-river-panel small,html.k-skin .birthday-rule,html.k-skin .birthday-edition,html.k-skin .birthday-dialog p{color:var(--sk-sub)!important}
+html.k-skin .star-river-panel h1,html.k-skin .star-river-panel h2,html.k-skin .birthday-dialog h2{color:#c2701c!important;text-shadow:0 1px 0 #fff!important}
+/* 星河的插画框：夜空底色保留，外面一圈蜡笔框 */
+html.k-skin .star-river-art{border-style:solid!important;border-color:transparent!important;border-width:11px 11px 13px!important;border-image-source:var(--sk-card)!important;border-image-slice:28 28 33 28!important;border-image-width:11px 11px 13px 11px!important;border-image-repeat:var(--sk-repeat,round)!important;background-clip:padding-box!important;border-radius:0!important;background-image:var(--sk-u-card)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .star-river-art,html.k-skin .star-river-art *,html.k-skin .star-river-edition,html.k-skin .star-river-edition *{color:#fff1cf!important}
+/* 星河里的小框：奖池开放提示、进度、结果、券商店、错误 */
+html.k-skin .star-river-live,html.k-skin .star-river-result,html.k-skin .star-river-opening,html.k-skin .star-river-ticket-shop,html.k-skin .star-river-error,html.k-skin .star-river-rules,html.k-skin .birthday-stage{
+  border-style:solid!important;border-color:transparent!important;border-width:11px 11px 13px!important;border-image-source:var(--sk-card)!important;border-image-slice:28 28 33 28 fill!important;border-image-width:11px 11px 13px 11px!important;border-image-repeat:var(--sk-repeat,round)!important;background:none!important;box-shadow:none!important;border-radius:0!important;background-image:var(--sk-u-card)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .star-river-footer{background:none!important;border-top:2px dashed rgba(74,51,36,.25)!important}
+html.k-skin .star-river-progress progress{background:var(--sk-c-track,#ecd6aa)!important;border:2px solid var(--sk-line)!important;border-radius:8px!important}
+html.k-skin .star-river-progress progress::-webkit-progress-bar{background:var(--sk-c-track,#ecd6aa)!important}
+html.k-skin .star-river-progress progress::-webkit-progress-value{background:linear-gradient(90deg,#ffcc3c,#ff9a44)!important}
+html.k-skin .star-river-progress progress::-moz-progress-bar{background:#ffb83c!important}
+html.k-skin .star-river-pool button{border:2px solid var(--sk-line)!important;background:#fff6e2!important;border-radius:12px!important}
+/* 按钮：蜡笔。抽取用黄 / 橙，免费一抽用绿，其他奶油；返回是圆钮 */
+html.k-skin .star-river-button,html.k-skin .star-river-draw-actions button,html.k-skin .birthday-dialog .button{
+  border-style:solid!important;border-color:transparent!important;border-width:12px 12px 15px!important;
+  border-image-source:var(--sk-cream)!important;border-image-slice:30 30 38 30 fill!important;border-image-width:12px 12px 15px 12px!important;border-image-repeat:var(--sk-repeat,round)!important;
+  background:none!important;box-shadow:none!important;border-radius:0!important;font-weight:900!important;background-image:var(--sk-u-cream)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .star-river-button.secondary{border-image-source:var(--sk-cream)!important;background-image:var(--sk-u-cream)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .star-river-tabs .star-river-button{border-width:9px 9px 11px!important;border-image-width:9px 9px 11px 9px!important}
+html.k-skin .star-river-tabs .selected,html.k-skin .star-river-draw-actions button:first-child,html.k-skin .birthday-dialog .button.primary{border-image-source:var(--sk-yellow)!important;background-image:var(--sk-u-yellow)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .star-river-draw-actions button+button{border-image-source:var(--sk-orange)!important;background-image:var(--sk-u-orange)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .star-river-free-action{border-image-source:var(--sk-green)!important;background-image:var(--sk-u-green)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .star-river-tabs .selected,html.k-skin .star-river-tabs .selected *,html.k-skin .star-river-draw-actions button,html.k-skin .star-river-draw-actions button *,html.k-skin .star-river-free-action,html.k-skin .star-river-free-action *,html.k-skin .birthday-dialog .button.primary{color:var(--sk-btxt)!important;text-shadow:var(--sk-bstroke)!important}
+html.k-skin .star-river-button:disabled,html.k-skin .star-river-draw-actions button:disabled{border-image-source:var(--sk-gray)!important;opacity:.85!important;background-image:var(--sk-u-gray)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .star-river-button.star-river-back{width:40px!important;height:40px!important;min-width:0!important;padding:0!important;border:0!important;border-image:none!important;background:var(--sk-back) center/contain no-repeat!important;font-size:0!important;color:transparent!important}
+html.k-skin .birthday-close{border:0!important;background:var(--sk-close) center/contain no-repeat!important;color:transparent!important;font-size:0!important;box-shadow:none!important}
+html.k-skin .birthday-exclusive{border:2px solid var(--sk-line)!important;border-radius:8px!important;background:#fff3cf!important}
+/* 顶上的“成就达成”横幅：奶黄蜡笔牌子 + 蜡笔奖章 */
+html.k-skin .achievement-toast{border-style:solid!important;border-color:transparent!important;border-width:11px 14px 13px!important;border-image-source:var(--sk-card-hot)!important;border-image-slice:28 28 33 28 fill!important;border-image-width:11px 14px 13px 14px!important;border-image-repeat:var(--sk-repeat,round)!important;
+  background:none!important;box-shadow:0 6px 14px rgba(80,55,27,.18)!important;border-radius:0!important;color:var(--sk-ink)!important;background-image:var(--sk-u-card-hot)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .achievement-copy small{color:#c2701c!important}
+html.k-skin .achievement-copy b,html.k-skin .achievement-copy>span{color:var(--sk-ink)!important}
+html.k-skin .achievement-medal{color:#ffc22c!important;text-shadow:var(--sk-sstroke)!important}
+html.k-skin .achievement-dust{color:rgba(194,112,28,.45)!important}
+html.k-skin .star-river-button:disabled,html.k-skin .star-river-button:disabled *,html.k-skin .star-river-draw-actions button:disabled,html.k-skin .star-river-draw-actions button:disabled *{color:#8a7560!important;text-shadow:none!important}
+html.k-skin .birthday-stage-mark{color:rgba(74,51,36,.08)!important}
+
+/* ================= 0.10.144 小院、冒险里的界面：标题牌、地点气泡、血条卡片、提示条、技能圆钮、摇杆（蜡笔） =================
+ * 只换外观（背景、边框、颜色、字）；位置和大小仍由游戏的内联样式和原规则决定，按钮的 data-action / data-duel 都不变。
+ * 冒险的“噩梦”关保留原来的深色样式（字是浅色的，套奶油底会看不清）。 */
+/* ---- 小院 ---- */
+html.k-skin .courtyard-ui .yard-top>div b{display:inline-block!important;padding:0 6px!important;border-style:solid!important;border-color:transparent!important;border-width:11px 13px 14px!important;
+  border-image-source:var(--sk-yellow)!important;border-image-slice:30 30 38 30 fill!important;border-image-width:11px 13px 14px 13px!important;border-image-repeat:var(--sk-repeat,round)!important;
+  color:var(--sk-title)!important;text-shadow:var(--sk-tstroke)!important;font-size:16px!important;line-height:20px!important;letter-spacing:.08em!important;font-weight:900!important;background-image:var(--sk-u-yellow)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .courtyard-ui .yard-top>div{text-shadow:none!important}
+html.k-skin .courtyard-ui .yard-place:not(.is-working){border-style:solid!important;border-color:transparent!important;border-width:0!important;
+  border-image-source:var(--sk-card)!important;border-image-slice:28 28 33 28 fill!important;border-image-width:11px 11px 13px 11px!important;border-image-outset:3px 3px 4px!important;border-image-repeat:var(--sk-repeat,round)!important;
+  background:none!important;box-shadow:none!important;border-radius:0!important;background-image:var(--sk-u-card)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .courtyard-ui .yard-place.is-near:not(.is-working),html.k-skin .courtyard-ui .yard-place.is-suggested:not(.is-working){border-image-source:var(--sk-card-on)!important;background-image:var(--sk-u-card-on)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .courtyard-ui .yard-place.is-closed{opacity:.82}
+html.k-skin .courtyard-ui .yard-place b{color:var(--sk-ink)!important;font-weight:900!important}
+html.k-skin .courtyard-ui .yard-place small{color:var(--sk-sub)!important;font-weight:700!important}
+html.k-skin .courtyard-ui .yard-place.is-working::before{border:2px solid var(--sk-line)!important;background:var(--sk-grain) 0 0/64px,#fff8e6!important;box-shadow:none!important}
+html.k-skin .courtyard-ui .yard-place.is-working.is-near::before{background:var(--sk-grain) 0 0/64px,#e6f5cf!important}
+html.k-skin .courtyard-ui .yard-place.is-working b,html.k-skin .courtyard-ui .yard-place.is-working small{color:var(--sk-ink)!important}
+html.k-skin .courtyard-ui .yard-guidance{color:var(--sk-ink)!important;font-weight:800!important;text-shadow:0 1px 0 #fff8e6,0 0 3px #fff8e6,0 0 6px #fff8e6!important}
+/* 摇杆：半透明的蜡笔圈 + 奶油色圆钮 */
+html.k-skin .courtyard-ui .yard-stick,html.k-skin .action-arena .arena-stick{border:0!important;background:none!important;box-shadow:none!important}
+html.k-skin .courtyard-ui .yard-stick::before,html.k-skin .action-arena .arena-stick::before{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border-radius:50%;background:var(--sk-grain) 0 0/64px,rgba(255,248,230,.32);border:3px solid rgba(74,51,36,.55);pointer-events:none}
+html.k-skin .courtyard-ui .yard-stick.held::before,html.k-skin .action-arena .arena-stick.held::before{background:var(--sk-grain) 0 0/64px,rgba(255,240,196,.5);border-color:rgba(74,51,36,.75)}
+html.k-skin .courtyard-ui .yard-stick>i,html.k-skin .action-arena .arena-stick>i{z-index:1;border:0!important;border-radius:50%!important;background:var(--sk-knob) center/100% 100% no-repeat!important;box-shadow:none!important}
+html.k-skin .courtyard-ui .yard-stick>span,html.k-skin .action-arena .arena-stick>span{z-index:1;color:var(--sk-ink)!important;font-weight:800!important;opacity:1!important;text-shadow:0 0 3px #fff8e6,0 0 5px #fff8e6!important}
+
+/* ---- 冒险：顶栏 ---- */
+html.k-skin .action-arena .adventure-top>button[data-duel]{min-height:34px!important;padding:0 4px!important;border-style:solid!important;border-color:transparent!important;border-width:10px 11px 13px!important;
+  border-image-source:var(--sk-cream)!important;border-image-slice:30 30 38 30 fill!important;border-image-width:10px 11px 13px 11px!important;border-image-repeat:var(--sk-repeat,round)!important;
+  background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--sk-ink)!important;text-shadow:none!important;font-weight:900!important;line-height:1!important;background-image:var(--sk-u-cream)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .action-arena:not(.nightmare-arena) .adventure-top>b{flex:0 1 auto!important;margin:0 auto!important;padding:3px 12px!important;border:2px solid var(--sk-line)!important;border-radius:999px!important;
+  background:var(--sk-grain) 0 0/64px,var(--sk-c-yellow)!important;color:#fff!important;text-shadow:var(--sk-sstroke)!important;font-weight:900!important}
+/* ---- 冒险：两张血条卡 ---- */
+html.k-skin .action-arena:not(.nightmare-arena) .battle-hud .duel-health>div{border-style:solid!important;border-color:transparent!important;border-width:0!important;
+  border-image-source:var(--sk-card)!important;border-image-slice:28 28 33 28 fill!important;border-image-width:11px 11px 13px 11px!important;border-image-outset:2px 2px 3px!important;border-image-repeat:var(--sk-repeat,round)!important;
+  background:none!important;box-shadow:none!important;border-radius:0!important;background-image:var(--sk-u-card)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .action-arena:not(.nightmare-arena) .battle-hud .duel-health>.boss-finale{border-image-source:var(--sk-card-hot)!important;background-image:var(--sk-u-card-hot)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .action-arena:not(.nightmare-arena) .battle-hud .duel-health small,html.k-skin .action-arena:not(.nightmare-arena) .battle-hud .duel-health strong{color:var(--sk-ink)!important;font-weight:900!important}
+html.k-skin .action-arena:not(.nightmare-arena) .battle-hud .duel-health .buff-empty{color:var(--sk-sub)!important;font-weight:800!important}
+html.k-skin .action-arena:not(.nightmare-arena) .battle-hud .duel-health>div>i{background:var(--sk-c-track)!important;border-radius:99px!important;box-shadow:0 0 0 1.5px var(--sk-line)!important}
+html.k-skin .action-arena .battle-hud .duel-health em{border-radius:99px!important;background:var(--sk-grain) 0 0/48px,var(--sk-c-green)!important}
+html.k-skin .action-arena .battle-hud .duel-health .enemy-hp-fill{background:var(--sk-grain) 0 0/48px,var(--sk-c-orange)!important}
+html.k-skin .action-arena .battle-hud .boss-health .enemy-hp-fill{background:var(--sk-grain) 0 0/48px,var(--sk-c-red)!important}
+/* ---- 冒险：提示条（任务 / 招式提醒 / 可以反击 / 蓄力 / 操作说明） ---- */
+html.k-skin .action-arena:not(.nightmare-arena) .battle-status{background:none!important;border:0!important;box-shadow:none!important}
+html.k-skin .action-arena:not(.nightmare-arena) .battle-status>div{left:0!important;right:0!important;top:0!important;bottom:0!important;width:auto!important;height:auto!important;min-height:0!important;max-width:none!important;margin:0!important;transform:none!important;padding:0 10px!important;
+  overflow:hidden!important;border:2px solid var(--sk-line)!important;border-radius:999px!important;background:var(--sk-grain) 0 0/64px,#fff6df!important;
+  color:var(--sk-ink)!important;font-weight:800!important;line-height:22px!important;text-align:center!important;white-space:nowrap!important;text-overflow:ellipsis!important;box-shadow:none!important;box-sizing:border-box!important}
+html.k-skin .action-arena:not(.nightmare-arena) .battle-status .duel-warning>span{line-height:22px!important}
+html.k-skin .action-arena:not(.nightmare-arena) .battle-status>.duel-warning{background:var(--sk-grain) 0 0/64px,#ffe2a0!important;color:#7a3c14!important}
+html.k-skin .action-arena:not(.nightmare-arena) .battle-status>.duel-warning.opening{background:var(--sk-grain) 0 0/64px,#dcf1c8!important;color:#2f5a1e!important}
+html.k-skin .action-arena:not(.nightmare-arena) .battle-status>.duel-warning>i{background:rgba(255,150,68,.45)!important;opacity:1!important}
+/* ---- 冒险：技能圆钮（闪身绿、齐射蓝、主攻橙）；按住只变暗一点，不位移（游戏要求点击区域不动） ---- */
+html.k-skin .action-arena .arena-skills>button[data-duel]{border:0!important;border-radius:50%!important;background:var(--sk-round-green) center/100% 100% no-repeat!important;box-shadow:none!important;
+  color:#fff!important;text-shadow:var(--sk-sstroke)!important}
+html.k-skin .action-arena .arena-skills>button[data-duel=skill]{background-image:var(--sk-round-blue)!important}
+html.k-skin .action-arena .arena-skills>button[data-duel=attack]{background-image:var(--sk-round-orange)!important}
+html.k-skin .action-arena .arena-skills>button[data-duel]::before{left:6%!important;top:5%!important;right:6%!important;bottom:10%!important}
+html.k-skin .action-arena .arena-skills>button[data-duel] strong{font-weight:900!important}
+html.k-skin .action-arena .arena-skills>button[data-duel] small{opacity:1!important;font-weight:800!important}
+html.k-skin .action-arena .arena-skills>button[data-duel=skill].ready{filter:drop-shadow(0 0 4px #fff3a8) drop-shadow(0 0 2px #fff3a8)}
+html.k-skin .action-arena .arena-skills>button[data-duel].touch-held,html.k-skin .action-arena .arena-skills>button[data-duel=attack].held{filter:brightness(.92)}
+html.k-skin .action-arena .arena-skills>button[data-duel=attack].charged{filter:brightness(1.08) drop-shadow(0 0 6px #ffd36e)}
+html.k-skin .action-arena .arena-skills>button[data-duel=attack].charging{filter:drop-shadow(0 0 3px #ffe9b0)}
+/* ---- 冒险：暂停、说明、选路线、结算面板，以及卡牌（浮在战场上的选卡页保持原来的透明底） ---- */
+html.k-skin .action-arena .duel-panel:not(.reward-vertical-active){background:rgba(52,36,22,.5)!important}
+html.k-skin .action-arena .duel-panel>section:not(.reward-choice),html.k-skin .action-arena:not(.pve-card-screen) .duel-panel>section.reward-choice{
+  padding:2px 6px 4px!important;border-style:solid!important;border-color:transparent!important;border-width:18px 18px 22px!important;
+  border-image-source:var(--sk-panel)!important;border-image-slice:45 45 55 45 fill!important;border-image-width:18px 18px 22px 18px!important;border-image-repeat:var(--sk-repeat,round)!important;
+  background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--sk-ink)!important;background-image:var(--sk-u-panel)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .action-arena .duel-panel h2,html.k-skin .action-arena .duel-panel h3,html.k-skin .action-arena .duel-panel summary{color:var(--sk-ink)!important}
+html.k-skin .action-arena .duel-panel small{color:var(--sk-sub)!important}
+html.k-skin .action-arena .duel-panel .pve-flow-context{background:var(--sk-grain) 0 0/64px,#fff3d0!important;border:2px solid var(--sk-line)!important;border-radius:10px!important;color:var(--sk-ink)!important}
+html.k-skin .action-arena .duel-panel button.choice-card{border-style:solid!important;border-color:transparent!important;border-width:11px 11px 13px!important;
+  border-image-source:var(--sk-card)!important;border-image-slice:28 28 33 28 fill!important;border-image-width:11px 11px 13px 11px!important;border-image-repeat:var(--sk-repeat,round)!important;
+  background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--sk-ink)!important;background-image:var(--sk-u-card)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+/* ---- 冒险：三选一强化卡、路线卡（浮在战场上）：普通奶油、稀有绿边、史诗奶黄、传说蜜桃橙 ---- */
+html.k-skin .action-arena .duel-panel .reward-card{border-style:solid!important;border-color:transparent!important;border-width:11px 11px 13px!important;
+  border-image-source:var(--sk-card)!important;border-image-slice:28 28 33 28 fill!important;border-image-width:11px 11px 13px 11px!important;border-image-repeat:var(--sk-repeat,round)!important;
+  background:none!important;box-shadow:0 6px 14px rgba(60,40,20,.22)!important;border-radius:0!important;color:var(--sk-ink)!important;background-image:var(--sk-u-card)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .action-arena .duel-panel .reward-card *{color:inherit!important}
+html.k-skin .action-arena .duel-panel .reward-card[data-tier=rare]{border-image-source:var(--sk-card-on)!important;background-image:var(--sk-u-card-on)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .action-arena .duel-panel .reward-card[data-tier=epic],html.k-skin .action-arena .duel-panel .reward-card[data-tier=legendary]{border-width:12px 12px 15px!important;
+  border-image-source:var(--sk-yellow)!important;border-image-slice:30 30 38 30 fill!important;border-image-width:12px 12px 15px 12px!important;background-image:var(--sk-u-yellow)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .action-arena .duel-panel .reward-card[data-tier=legendary]{border-image-source:var(--sk-orange)!important;color:#fff!important;background-image:var(--sk-u-orange)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+html.k-skin .action-arena .duel-panel .reward-card[data-tier=legendary] strong,html.k-skin .action-arena .duel-panel .reward-card[data-tier=legendary] .reward-type{text-shadow:var(--sk-sstroke)!important}
+html.k-skin .action-arena .duel-panel .reward-card strong{font-weight:900!important}
+html.k-skin .action-arena .duel-panel .reward-card .reward-type{font-weight:900!important;opacity:.85}
+html.k-skin .action-arena .duel-panel .reward-card .reward-pick{border-top:2px dashed rgba(74,51,36,.35)!important;font-weight:900!important}
+html.k-skin .action-arena .duel-panel .reward-effect-details>summary{border:2px solid var(--sk-line)!important;border-radius:999px!important;background:var(--sk-grain) 0 0/64px,#fff6df!important;color:var(--sk-ink)!important;font-weight:800!important;box-shadow:none!important}
+html.k-skin .action-arena .duel-panel .reward-effect-details[open]{border:2px solid var(--sk-line)!important;border-radius:14px!important;background:var(--sk-grain) 0 0/64px,#fff8e8!important;color:var(--sk-ink)!important}
+html.k-skin .action-arena .duel-panel .reward-tools button,html.k-skin .action-arena .duel-panel .reward-leave{border-style:solid!important;border-color:transparent!important;border-width:10px 11px 13px!important;
+  border-image-source:var(--sk-cream)!important;border-image-slice:30 30 38 30 fill!important;border-image-width:10px 11px 13px 11px!important;border-image-repeat:var(--sk-repeat,round)!important;
+  background:none!important;box-shadow:none!important;border-radius:0!important;color:var(--sk-ink)!important;font-weight:900!important;text-shadow:none!important;background-image:var(--sk-u-cream)!important;background-repeat:no-repeat!important;background-origin:border-box!important;background-clip:border-box!important;background-position:8px 8px!important;background-size:calc(100% - 16px) calc(100% - 19px)!important}
+
+/* ================================================================ 0.10.158 干净画风的收尾
+ * 标题牌不再歪着放（那是蜡笔牌子的手绘感），端正地压在面板上边缘。 */
+html.k-skin-clean #sheetBackdrop .sheet-head>div,html.k-skin-clean .shop-head>div:first-child,html.k-skin-clean .pets-layer .pt-ribbon,
+html.k-skin-clean .runner-modal > section h2,html.k-skin-clean .rp-pane h3,html.k-skin-clean .jump-modal > section h2,html.k-skin-clean .nw-menu header b{transform:none!important}
+html.k-skin-clean #sheetTitle,html.k-skin-clean .shop-head h2,html.k-skin-clean .pets-layer .pt-ribbon,html.k-skin-clean .runner-modal > section h2,html.k-skin-clean .rp-pane h3,html.k-skin-clean .jump-modal > section h2,html.k-skin-clean .nw-menu header b{font-weight:800!important;letter-spacing:2px}
