@@ -84,6 +84,10 @@
 
   .pager{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}
   .pager .info{color:var(--muted);font-size:12px;flex:1}
+  #playsPanel{margin-top:16px}
+  #playsWrap{max-height:420px;overflow:auto}
+  #playsWrap table th{position:sticky;top:0;background:var(--panel);z-index:1}
+  td .gsub{display:block;font-size:11px;color:var(--muted)}
 
   .detail .field{margin-bottom:12px}
   .detail label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
@@ -183,6 +187,30 @@
         </div>
       </div>
     </div>
+
+    <div class="panel" id="playsPanel">
+      <div class="panel-head">
+        <h2>游玩记录</h2>
+        <div class="count" id="playsSummary">加载中…</div>
+      </div>
+      <div class="toolbar">
+        <input id="pq" placeholder="搜索玩家名">
+        <select id="pgame"><option value="">全部游戏</option></select>
+      </div>
+      <div id="playsWrap">
+        <table>
+          <thead><tr>
+            <th>时间</th><th>玩家</th><th>游戏</th><th>玩了多久</th><th>得分</th>
+          </tr></thead>
+          <tbody id="playsRows"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <div class="info" id="playsInfo">—</div>
+        <button class="btn tiny" id="pPrev">上一页</button>
+        <button class="btn tiny" id="pNext">下一页</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -269,6 +297,77 @@
   function num(n) {
     return Number(n || 0).toLocaleString('zh-CN');
   }
+
+  var GAME_NAMES = {
+    'white-tile': '别踩白块',
+    'naiwa-fight': '奶娃格斗',
+    'mudi': '墓地逃亡',
+    'farm': '奶蛙农场',
+    'xingyun': '天注荣耀'
+  };
+  function gameName(k) { return GAME_NAMES[k] || k || '—'; }
+  function fmtMs(ms) { return fmtDur(Math.round((Number(ms) || 0) / 1000)); }
+
+  /* ---------- 游玩记录 ---------- */
+  var plays = { page: 1, limit: 20, q: '', gameKey: '', total: 0 };
+
+  function loadPlays() {
+    var qs = '?page=' + plays.page + '&limit=' + plays.limit;
+    if (plays.q) qs += '&q=' + encodeURIComponent(plays.q);
+    if (plays.gameKey) qs += '&gameKey=' + encodeURIComponent(plays.gameKey);
+    api('/scores' + qs).then(function (d) {
+      plays.total = d.total;
+      $('#playsSummary').textContent =
+        '共 ' + num(d.total) + ' 局 · 总时长 ' + fmtDur(Math.round((d.sumDuration || 0) / 1000)) +
+        ' · 总分 ' + num(d.sumScore) + ' · 涉及玩家 ' + num(d.players);
+      var tb = $('#playsRows');
+      tb.innerHTML = '';
+      if (!d.scores.length) {
+        var tr0 = el('tr');
+        var td0 = el('td', 'empty', '还没有游玩记录');
+        td0.colSpan = 5;
+        tr0.appendChild(td0);
+        tb.appendChild(tr0);
+      } else {
+        d.scores.forEach(function (s) {
+          var tr = el('tr');
+          tr.appendChild(el('td', 'num', fmtTime(s.created_at)));
+          tr.appendChild(el('td', null, s.display_name || s.username));
+          var gtd = el('td', null, gameName(s.game_key));
+          var sub = el('span', 'gsub', s.game_key);
+          gtd.appendChild(sub);
+          tr.appendChild(gtd);
+          tr.appendChild(el('td', 'num', fmtMs(s.duration_ms)));
+          tr.appendChild(el('td', 'num', num(s.score)));
+          tb.appendChild(tr);
+        });
+      }
+      var pages = Math.max(1, Math.ceil(d.total / plays.limit));
+      if (plays.page > pages) { plays.page = pages; loadPlays(); return; }
+      $('#playsInfo').textContent = '第 ' + plays.page + ' / ' + pages + ' 页';
+    }).catch(function (e) { toast(e.message, true); });
+  }
+
+  var pqTimer = null;
+  $('#pq').addEventListener('input', function () {
+    var v = this.value;
+    clearTimeout(pqTimer);
+    pqTimer = setTimeout(function () {
+      plays.q = v.trim();
+      plays.page = 1;
+      loadPlays();
+    }, 320);
+  });
+  $('#pgame').onchange = function () {
+    plays.gameKey = this.value;
+    plays.page = 1;
+    loadPlays();
+  };
+  $('#pPrev').onclick = function () { if (plays.page > 1) { plays.page--; loadPlays(); } };
+  $('#pNext').onclick = function () {
+    var pages = Math.max(1, Math.ceil(plays.total / plays.limit));
+    if (plays.page < pages) { plays.page++; loadPlays(); }
+  };
 
   /* ---------- 通用弹窗 ---------- */
   var modalResolve = null;
@@ -358,16 +457,27 @@
       $('#sScores').textContent = num(d.scores);
       $('#sPlayersToday').textContent = '今日活跃 ' + num(d.playersToday);
       $('#sTotal').textContent = num(d.totalScore);
+      var durEl = $('#sTotal').nextElementSibling;
+      if (durEl) durEl.textContent = '总游玩 ' + fmtDur(Math.round((d.totalDuration || 0) / 1000));
       var box = $('#sGames');
       box.innerHTML = '';
       if (!d.games.length) {
         box.textContent = '暂无记录';
       } else {
+        var sel = $('#pgame');
+        if (sel && sel.options.length <= 1 && d.games.length) {
+          d.games.forEach(function (g) {
+            var o = document.createElement('option');
+            o.value = g.gameKey;
+            o.textContent = gameName(g.gameKey) + '（' + g.plays + '）';
+            sel.appendChild(o);
+          });
+        }
         d.games.slice(0, 4).forEach(function (g) {
           var row = el('div');
           row.style.cssText = 'display:flex;justify-content:space-between;gap:8px';
-          row.appendChild(el('span', null, g.gameKey));
-          row.appendChild(el('span', null, num(g.plays) + ' 局'));
+          row.appendChild(el('span', null, gameName(g.gameKey)));
+          row.appendChild(el('span', null, num(g.plays) + ' 局 · ' + fmtDur(Math.round((g.totalDuration || 0) / 1000))));
           box.appendChild(row);
         });
       }
@@ -457,6 +567,7 @@
   }
 
   function renderDetail(d) {
+    var scoreMs = (d.scores || []).reduce(function (a, s) { return a + (Number(s.duration_ms) || 0); }, 0);
     var u = d.user;
     $('#detailHint').textContent = '#' + u.id + ' · ' + u.username;
     var body = $('#detailBody');
@@ -470,7 +581,7 @@
       ['注册时间', fmtTime(u.createdAt)],
       ['最近登录', fmtTime(u.lastLoginAt)],
       ['总积分 / 局数', num(u.totalScore) + ' / ' + num(u.gamesPlayed)],
-      ['其中游玩时长', fmtDur(u.playSeconds)]
+      ['游玩时长', fmtDur(Math.max(u.playSeconds || 0, Math.round(scoreMs / 1000)))]
     ].forEach(function (pair) {
       var row = el('div', 'kv');
       row.appendChild(el('span', 'k', pair[0]));
@@ -600,16 +711,18 @@
       var table = el('table');
       var thead = el('thead');
       var hr = el('tr');
-      ['ID', '游戏', '分数', '关卡', '时间', ''].forEach(function (h) { hr.appendChild(el('th', null, h)); });
+      ['ID', '游戏', '时长', '分数', '时间', ''].forEach(function (h) { hr.appendChild(el('th', null, h)); });
       thead.appendChild(hr);
       table.appendChild(thead);
       var tbody = el('tbody');
       d.scores.forEach(function (s) {
         var tr = el('tr');
         tr.appendChild(el('td', 'num', '#' + s.id));
-        tr.appendChild(el('td', null, s.game_key));
+        var gtd2 = el('td', null, gameName(s.game_key));
+        gtd2.appendChild(el('span', 'gsub', s.game_key));
+        tr.appendChild(gtd2);
+        tr.appendChild(el('td', 'num', fmtMs(s.duration_ms)));
         tr.appendChild(el('td', 'num', num(s.score)));
-        tr.appendChild(el('td', 'num', s.level));
         tr.appendChild(el('td', 'num', fmtTime(s.created_at)));
         var act = el('td');
         act.style.whiteSpace = 'nowrap';
@@ -655,12 +768,12 @@
       body.appendChild(el('div', 'section-title', '进度存档'));
       d.progress.forEach(function (p) {
         var row = el('div', 'kv');
-        var left = el('span', 'k', p.game_key);
+        var left = el('span', 'k', gameName(p.game_key));
         var right = el('span', 'v', '最高 ' + p.highest_level + ' 关 · ' + num(p.best_score) + ' 分');
         var reset = el('button', 'btn tiny danger', '重置');
         reset.style.marginLeft = '8px';
         reset.onclick = function () {
-          ask({ title: '重置这条进度？', desc: p.game_key + ' の解锁关卡和最好成绩会被清零', danger: true, okText: '重置' })
+          ask({ title: '重置这条进度？', desc: gameName(p.game_key) + ' の解锁关卡和最好成绩会被清零', danger: true, okText: '重置' })
             .then(function (ok) {
               if (!ok) return;
               return api('/progress/' + u.id + '/' + encodeURIComponent(p.game_key), { method: 'DELETE' })
@@ -726,6 +839,7 @@
     $('#appView').classList.remove('hidden');
     loadOverview();
     loadUsers();
+    loadPlays();
   }
 
   if (token) {

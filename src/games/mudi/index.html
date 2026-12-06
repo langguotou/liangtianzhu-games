@@ -21,6 +21,7 @@
    顺便把游戏内部的 GameAPI.Score.submit(最高分) 接到本站后台 */
 (function () {
   var GAME_KEY = 'mudi';
+  var runStart = Date.now();
 
   function toast(t) {
     var el = document.getElementById('ltz-mudi-toast');
@@ -61,12 +62,14 @@
     window.__LTZ_MUDI_LAST = score;
     ensureToken().then(function (t) {
       if (!t) { toast('没登录，' + score + ' 分没存上'); return; }
+      var dur = Math.max(0, Date.now() - runStart);
       return fetch('/api/scores', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
-        body: JSON.stringify({ gameKey: GAME_KEY, score: score, level: 1, metadata: { source: 'tombrunner' } })
+        body: JSON.stringify({ gameKey: GAME_KEY, score: score, level: 1, durationMs: dur, metadata: { source: 'tombrunner' } })
       }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
         .then(function (x) {
+          runStart = Date.now();
           if (!x.ok) { toast((x.j && x.j.error) || '成绩没存上'); return; }
           toast('已存进账号：' + score + ' 分');
           return fetch('/api/scores/rank/' + GAME_KEY, { headers: { Authorization: 'Bearer ' + t } })

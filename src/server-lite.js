@@ -576,14 +576,18 @@ app.get('/api/admin/overview', requireAdmin, async (req, res, next) => {
     const totalScore = (await db.prepare('SELECT COALESCE(SUM(score), 0) AS n FROM scores').get()).n;
     const usersToday = (await db.prepare("SELECT COUNT(*) AS n FROM users WHERE date(created_at) = date('now')").get()).n;
     const playersToday = (await db.prepare("SELECT COUNT(DISTINCT user_id) AS n FROM scores WHERE date(created_at) = date('now')").get()).n;
+    const totalDuration = (await db.prepare('SELECT COALESCE(SUM(duration_ms), 0) AS n FROM scores').get()).n;
     const games = await db
       .prepare(
         `SELECT game_key AS gameKey, COUNT(*) AS plays, COUNT(DISTINCT user_id) AS players,
-                COALESCE(MAX(score), 0) AS best
+                COALESCE(MAX(score), 0) AS best,
+                COALESCE(SUM(score), 0) AS totalScore,
+                COALESCE(SUM(duration_ms), 0) AS totalDuration,
+                MAX(created_at) AS lastPlayed
          FROM scores GROUP BY game_key ORDER BY plays DESC`
       )
       .all();
-    res.json({ users, guests, scores, totalScore, usersToday, playersToday, games });
+    res.json({ users, guests, scores, totalScore, totalDuration, usersToday, playersToday, games });
   } catch (err) {
     next(err);
   }
@@ -774,15 +778,31 @@ app.get('/api/admin/scores', requireAdmin, async (req, res, next) => {
     const limit = Math.min(200, Math.max(1, parseInt(req.query.limit, 10) || 50));
     const offset = (page - 1) * limit;
 
-    const total = (await db.prepare(`SELECT COUNT(*) AS n FROM scores s JOIN users u ON u.id = s.user_id ${where}`).get(...params)).n;
+    const agg = await db
+      .prepare(
+        `SELECT COUNT(*) AS n,
+                COALESCE(SUM(s.score), 0) AS sumScore,
+                COALESCE(SUM(s.duration_ms), 0) AS sumDuration,
+                COUNT(DISTINCT s.user_id) AS players
+         FROM scores s JOIN users u ON u.id = s.user_id ${where}`
+      )
+      .get(...params);
     const rows = await db
       .prepare(
-        `SELECT s.*, u.username FROM scores s JOIN users u ON u.id = s.user_id
+        `SELECT s.*, u.username, COALESCE(NULLIF(u.display_name, ''), u.username) AS display_name
+         FROM scores s JOIN users u ON u.id = s.user_id
          ${where} ORDER BY s.id DESC LIMIT ? OFFSET ?`
       )
       .all(...params, limit, offset);
 
-    res.json({ total, page, limit, scores: rows });
+    res.json({
+      total: agg.n,
+      sumScore: agg.sumScore,
+      sumDuration: agg.sumDuration,
+      players: agg.players,
+      page, limit,
+      scores: rows
+    });
   } catch (err) {
     next(err);
   }
