@@ -196,6 +196,9 @@
       <div class="toolbar">
         <input id="pq" placeholder="搜索玩家名">
         <select id="pgame"><option value="">全部游戏</option></select>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap">
+          <input type="checkbox" id="pcheat" style="width:auto"> 只看开挂
+        </label>
       </div>
       <div id="playsWrap">
         <table>
@@ -309,12 +312,16 @@
   function fmtMs(ms) { return fmtDur(Math.round((Number(ms) || 0) / 1000)); }
 
   /* ---------- 游玩记录 ---------- */
-  var plays = { page: 1, limit: 20, q: '', gameKey: '', total: 0 };
+  var plays = { page: 1, limit: 20, q: '', gameKey: '', cheat: false, total: 0 };
+  function usedCheat(s) {
+    try { return !!JSON.parse(s.metadata || '{}').cheatUsed; } catch (e) { return false; }
+  }
 
   function loadPlays() {
     var qs = '?page=' + plays.page + '&limit=' + plays.limit;
     if (plays.q) qs += '&q=' + encodeURIComponent(plays.q);
     if (plays.gameKey) qs += '&gameKey=' + encodeURIComponent(plays.gameKey);
+    if (plays.cheat) qs += '&cheat=1';
     api('/scores' + qs).then(function (d) {
       plays.total = d.total;
       $('#playsSummary').textContent =
@@ -334,8 +341,13 @@
           tr.appendChild(el('td', 'num', fmtTime(s.created_at)));
           tr.appendChild(el('td', null, s.display_name || s.username));
           var gtd = el('td', null, gameName(s.game_key));
-          var sub = el('span', 'gsub', s.game_key);
-          gtd.appendChild(sub);
+          if (usedCheat(s)) {
+            var badge = el('span', null, '外挂');
+            badge.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 5px;border-radius:4px;' +
+              'background:rgba(255,90,90,.18);color:#ff9c8a;font-size:10px;border:1px solid rgba(255,90,90,.35)';
+            gtd.appendChild(badge);
+          }
+          gtd.appendChild(el('span', 'gsub', s.game_key));
           tr.appendChild(gtd);
           tr.appendChild(el('td', 'num', fmtMs(s.duration_ms)));
           tr.appendChild(el('td', 'num', num(s.score)));
@@ -363,6 +375,8 @@
     plays.page = 1;
     loadPlays();
   };
+  var pc = document.getElementById('pcheat');
+  if (pc) pc.onchange = function () { plays.cheat = this.checked; plays.page = 1; loadPlays(); };
   $('#pPrev').onclick = function () { if (plays.page > 1) { plays.page--; loadPlays(); } };
   $('#pNext').onclick = function () {
     var pages = Math.max(1, Math.ceil(plays.total / plays.limit));

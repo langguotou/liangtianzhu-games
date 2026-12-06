@@ -145,7 +145,7 @@
             score: score,
             level: 1,
             durationMs: Math.max(0, Math.round(ms || 0)),
-            metadata: { source: 'baitkuai' }
+            metadata: { source: 'baitkuai', cheatUsed: !!(window.__LTZ_CHEAT_USED || sessionStorage.getItem('ltz.cheat.used')) }
           })
         }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
           .then(function (x) {

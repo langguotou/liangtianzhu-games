@@ -773,6 +773,10 @@ app.get('/api/admin/scores', requireAdmin, async (req, res, next) => {
       filters.push('u.username LIKE ?');
       params.push('%' + String(req.query.q).trim() + '%');
     }
+    if (req.query.cheat === '1') {
+      filters.push("s.metadata LIKE ?");
+      params.push('%"cheatUsed":true%');
+    }
     const where = filters.length ? 'WHERE ' + filters.join(' AND ') : '';
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
     const limit = Math.min(200, Math.max(1, parseInt(req.query.limit, 10) || 50));

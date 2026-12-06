@@ -1507,7 +1507,7 @@
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
         body: JSON.stringify({
           gameKey: 'naiwa-fight', score: score, level: 1, durationMs: dur,
-          metadata: { mode: G.mode, diff: G.diff, win: winFlag, myWins: F1.wins, rivalWins: F2.wins }
+          metadata: { mode: G.mode, diff: G.diff, win: winFlag, myWins: F1.wins, rivalWins: F2.wins, cheatUsed: !!(window.__NAIWA_CHEAT && (__NAIWA_CHEAT.invincible || __NAIWA_CHEAT.oneHit || __NAIWA_CHEAT.meterFull)) }
         })
       }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
         .then(function (x) {

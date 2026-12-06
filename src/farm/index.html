@@ -16461,11 +16461,11 @@ if(PAGES_FARM&&NET_URL)startFarmCloudAutoSave();
 <script src="/cheat.js"></script>
 
 <script>
-/* 农场游玩时长上报：离开/切后台时补一条对局记录（只记时长，不加分） */
+/* 农场游玩时长上报：每 2 分钟一块 + 离开/切后台时补一条（只记时长，不加分） */
 (function () {
   if (window.__LTZ_FARM_TIME__) return;
   window.__LTZ_FARM_TIME__ = true;
-  var activeMs = 0, last = Date.now(), sent = false;
+  var activeMs = 0, last = Date.now();
 
   function tick() {
     var now = Date.now();
@@ -16478,29 +16478,34 @@ if(PAGES_FARM&&NET_URL)startFarmCloudAutoSave();
     try { return localStorage.getItem('token') || localStorage.getItem('guestToken') || ''; } catch (e) { return ''; }
   }
 
-  function flush() {
+  function flush(minMs) {
     tick();
-    if (sent || activeMs < 10000) return;
+    if (activeMs < (minMs || 10000)) return;
     var t = token();
     if (!t) return;
-    sent = true;
     var ms = Math.round(activeMs);
     activeMs = 0;
+    var used = false;
+    try { used = !!(window.__LTZ_CHEAT_USED || sessionStorage.getItem('ltz.cheat.used')); } catch (e) {}
     try {
       fetch('/api/scores', {
         method: 'POST',
         keepalive: true,
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
-        body: JSON.stringify({ gameKey: 'farm', score: 0, level: 1, durationMs: ms, metadata: { session: true } })
+        body: JSON.stringify({ gameKey: 'farm', score: 0, level: 1, durationMs: ms, metadata: { session: true, cheatUsed: used } })
       });
     } catch (e) {}
   }
 
+  // 长时间挂着也能在后台看到
+  setInterval(function () { flush(120000); }, 15000);
+
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) flush(); else { last = Date.now(); sent = false; }
+    if (document.hidden) flush(10000);
+    else last = Date.now();
   });
-  window.addEventListener('pagehide', flush);
-  window.__LTZ_FARM_FLUSH__ = flush;
+  window.addEventListener('pagehide', function () { flush(10000); });
+  window.__LTZ_FARM_FLUSH__ = function () { flush(10000); };
 })();
 </script>
 </body>

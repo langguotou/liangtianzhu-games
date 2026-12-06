@@ -66,7 +66,7 @@
       return fetch('/api/scores', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
-        body: JSON.stringify({ gameKey: GAME_KEY, score: score, level: 1, durationMs: dur, metadata: { source: 'tombrunner' } })
+        body: JSON.stringify({ gameKey: GAME_KEY, score: score, level: 1, durationMs: dur, metadata: { source: 'tombrunner', cheatUsed: !!(window.__LTZ_CHEAT_USED || sessionStorage.getItem('ltz.cheat.used')) } })
       }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
         .then(function (x) {
           runStart = Date.now();
@@ -255,6 +255,10 @@ document.body.scrollTop = 0;
   try { var o = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); ['invincible', 'fly', 'coins'].forEach(function (k) { if (o[k]) cfg[k] = true; }); } catch (e) {}
 
   function save() { try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {} }
+  function markUsed() {
+    try { sessionStorage.setItem('ltz.cheat.used', '1'); } catch (e) {}
+    window.__LTZ_CHEAT_USED = true;
+  }
   function $(id) { return document.getElementById(id); }
   function msg(t) { var el = $('ltz-cheat-msg'); if (el) el.textContent = t || ''; }
 
@@ -334,6 +338,7 @@ document.body.scrollTop = 0;
         var k = el.getAttribute('data-sw');
         cfg[k] = !cfg[k];
         el.classList.toggle('on', cfg[k]);
+        if (cfg[k]) markUsed();
         if (k === 'invincible' && cfg[k] && window.GEMIOLI && GEMIOLI.Play && GEMIOLI.Play.player) {
           GEMIOLI.Play.player.dead = false;
           GEMIOLI.Play.deadTimer = 1;

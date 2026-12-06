@@ -310,11 +310,12 @@
     Array.prototype.forEach.call(box.querySelectorAll('[data-act]'), function (el) {
       el.onclick = function () {
         var it = items[+el.getAttribute('data-act')];
+        markUsed();
         var r = it.act ? it.act() : '';
         $('ltz-cheat-msg2').textContent = r || '已执行';
       };
     });
   }
 
-  window.__LTZ_CHEAT__ = { open: open };
+  window.__LTZ_CHEAT__ = { open: open, markUsed: markUsed };
 })();

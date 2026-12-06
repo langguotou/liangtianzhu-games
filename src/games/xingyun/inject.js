@@ -14,6 +14,10 @@
   } catch (e) {}
 
   function save() { try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {} }
+  function markUsed() {
+    try { sessionStorage.setItem('ltz.cheat.used', '1'); } catch (e) {}
+    window.__LTZ_CHEAT_USED = true;
+  }
   function $(id) { return document.getElementById(id); }
   function msg(t) { var el = $('ltz-xy-msg'); if (el) el.textContent = t || ''; }
   function toast(t) {
@@ -123,7 +127,7 @@
           score: Math.max(0, Math.round(score)),
           level: 1,
           durationMs: Math.max(0, Math.round((seconds || 0) * 1000)),
-          metadata: meta || {}
+          metadata: Object.assign({ cheatUsed: !!(window.__LTZ_CHEAT_USED || sessionStorage.getItem('ltz.cheat.used')) }, meta || {})
         })
       }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
         .then(function (x) {
@@ -246,6 +250,7 @@
         var k = el.getAttribute('data-sw');
         cfg[k] = !cfg[k];
         el.classList.toggle('on', cfg[k]);
+        if (cfg[k]) markUsed();
         save();
         if (k === 'auto') applyAuto();
         msg(cfg[k] ? '已开启' : '已关闭');
