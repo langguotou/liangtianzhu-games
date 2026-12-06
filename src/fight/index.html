@@ -14,6 +14,13 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{margin:0;height:100%;overflow:hidden;background:#070b14;font-family:var(--font);color:#fff;
     -webkit-user-select:none;user-select:none;overscroll-behavior:none;}
+  /* 整个游戏装进 #app；手机竖屏时把 #app 旋转 90°，等于强制横屏铺满 */
+  #app{position:fixed;top:0;left:0;width:100vw;height:100vh;overflow:hidden;}
+  body.land #app{
+    width:100vh;height:100vw;left:100vw;
+    transform-origin:top left;
+    transform:rotate(90deg);
+  }
   #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;}
 
   .overlay{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;
@@ -63,31 +70,27 @@
   #pad .k.super{background:rgba(255,92,134,.24);border-color:rgba(255,120,160,.6);color:#ffd0dd;}
   #pad .k.super.ready{background:rgba(255,92,134,.6);color:#fff;box-shadow:0 0 18px rgba(255,92,134,.6);}
   #pad .k[disabled]{opacity:.35;}
-  @media (max-height:560px){
-    #pad .k.dir{width:50px;height:50px;font-size:15px;}
-    #pad .k.act{width:54px;height:54px;font-size:12px;}
-    #pad .k{background:rgba(18,26,44,.36);}
-  }
+  body.compact #pad .k{background:rgba(18,26,44,.36);}
 
   #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);
     z-index:30;padding:9px 16px;border-radius:999px;background:rgba(10,16,30,.86);border:1px solid rgba(255,255,255,.16);
     font-size:12px;color:#dbe6fb;opacity:0;transition:opacity .25s;pointer-events:none;}
   #toast.on{opacity:1;}
 
-  /* 竖屏提示 */
-  #rotate{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;
-    gap:18px;background:linear-gradient(180deg,#0a1020,#060a12);text-align:center;padding:24px;}
-  #rotate.on{display:flex;}
-  #rotate .ph{width:64px;height:104px;border:3px solid #ffd84a;border-radius:12px;position:relative;
-    animation:rot 1.8s ease-in-out infinite;box-shadow:0 0 30px rgba(255,216,74,.25);}
-  #rotate .ph::after{content:'';position:absolute;left:50%;transform:translateX(-50%);bottom:6px;width:18px;height:3px;
-    border-radius:2px;background:#ffd84a;}
-  @keyframes rot{0%,30%{transform:rotate(0)}55%,90%{transform:rotate(-90deg)}100%{transform:rotate(-90deg)}}
-  #rotate b{font-size:19px;letter-spacing:.08em;}
-  #rotate span{font-size:13px;color:#8fa4c9;line-height:1.7;}
+  /* 矮屏（手机横屏 / 旋转后）菜单收紧，保证一屏放得下 */
+  body.compact .logo{font-size:29px;}
+  body.compact .sub{margin-top:6px;font-size:9px;letter-spacing:.28em;}
+  body.compact .btn{padding:9px 14px;margin:6px 0;font-size:14px;border-radius:12px;
+    box-shadow:inset 0 -3px 0 #c98d12,0 5px 14px rgba(0,0,0,.4);}
+  body.compact .btn.ghost{box-shadow:inset 0 -2px 0 rgba(0,0,0,.35),0 4px 12px rgba(0,0,0,.3);}
+  body.compact .row .btn{margin:6px 0;}
+  body.compact .hint{margin-top:9px;font-size:10px;line-height:1.62;}
+  body.compact .key{min-width:16px;padding:0 4px;font-size:9px;}
+  body.compact .panel{width:min(600px,92vw);}
 </style>
 </head>
 <body>
+<div id="app">
 <canvas id="cv"></canvas>
 
 <div id="pad" aria-hidden="true">
@@ -142,13 +145,8 @@
   </div>
 </div>
 
-<div id="rotate">
-  <div class="ph"></div>
-  <b>把手机横过来</b>
-  <span>横屏打起来更爽，双手也放得开<br>（平板 / 电脑不用管这一句）</span>
-</div>
-
 <div id="toast"></div>
+</div>
 
 <script>
 (function () {
@@ -165,17 +163,19 @@
 
   function resize() {
     var w = window.innerWidth, h = window.innerHeight;
-    cv.width = Math.round(w * DPR);
-    cv.height = Math.round(h * DPR);
-    cv.style.width = w + 'px';
-    cv.style.height = h + 'px';
-    var s = Math.min(w / W, h / H);
-    view = { s: s, ox: (w - W * s) / 2, oy: (h - H * s) / 2 };
-    var rot = document.getElementById('rotate');
-    if (rot) {
-      var touchDev = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
-      rot.classList.toggle('on', !!(touchDev && h > w * 1.12));
-    }
+    var touchDev = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+    HAS_TOUCH = touchDev || w < 760;
+    // 手机竖屏：整屏旋转 90°，直接按横屏铺满，不再弹提示
+    var land = (h > w * 1.02) && touchDev;
+    document.body.classList.toggle('land', land);
+    document.body.classList.toggle('compact', land || h <= 560);
+    var aw = land ? h : w, ah = land ? w : h;
+    cv.width = Math.round(aw * DPR);
+    cv.height = Math.round(ah * DPR);
+    cv.style.width = aw + 'px';
+    cv.style.height = ah + 'px';
+    var s = Math.min(aw / W, ah / H);
+    view = { s: s, ox: (aw - W * s) / 2, oy: (ah - H * s) / 2 };
   }
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', function () { setTimeout(resize, 120); });
@@ -1177,7 +1177,7 @@
     ctx.clip();
     var hw = barW * (Math.max(0, f.hpShow) / 100);
     ctx.fillStyle = 'rgba(255,124,92,.42)';
-    ctx.fillRect(flip ? barW - hw : 0, 0, hw, barH);
+    ctx.fillRect(flip ? -hw : 0, 0, hw, barH);
 
     var hwp = barW * (Math.max(0, f.hp) / 100);
     var low = f.hp <= 30;
@@ -1192,14 +1192,14 @@
       g1.addColorStop(1, '#ff9f1c');
     }
     ctx.fillStyle = g1;
-    ctx.fillRect(flip ? barW - hwp : 0, 0, hwp, barH);
+    ctx.fillRect(flip ? -hwp : 0, 0, hwp, barH);
     ctx.fillStyle = 'rgba(255,255,255,.22)';
-    ctx.fillRect(flip ? barW - hwp : 0, 0, hwp, 7);
+    ctx.fillRect(flip ? -hwp : 0, 0, hwp, 7);
     ctx.restore();
 
     // 名字
     ctx.fillStyle = '#e9f1ff';
-    ctx.font = '800 19px ' + FONT;
+    ctx.font = '800 23px ' + FONT;
     ctx.textAlign = flip ? 'right' : 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText(f.name, dir * 4, -18);
@@ -1232,12 +1232,12 @@
     ctx.stroke();
 
     ctx.fillStyle = G.clock <= 10 ? '#ff8a7a' : '#fff';
-    ctx.font = '900 38px ' + FONT;
+    ctx.font = '900 44px ' + FONT;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(String(Math.ceil(Math.max(0, G.clock))), cx, cy + 2);
 
-    ctx.font = '700 11px ' + FONT;
+    ctx.font = '700 13px ' + FONT;
     ctx.fillStyle = 'rgba(255,216,74,.75)';
     ctx.fillText('ROUND ' + G.round, cx, cy + 56);
     ctx.restore();
@@ -1287,7 +1287,7 @@
       ctx.beginPath(); ctx.moveTo(mx, y + 2); ctx.lineTo(mx, y + h - 2); ctx.stroke();
     }
 
-    ctx.font = '800 12px ' + FONT;
+    ctx.font = '800 15px ' + FONT;
     ctx.textAlign = flip ? 'right' : 'left';
     ctx.fillStyle = pct >= 1 ? '#ffd84a' : 'rgba(190,206,235,.8)';
     ctx.textBaseline = 'bottom';
@@ -1305,7 +1305,7 @@
         ctx.save();
         ctx.globalAlpha = a;
         ctx.textAlign = 'center';
-        ctx.font = '900 44px ' + FONT;
+        ctx.font = '900 50px ' + FONT;
         ctx.fillStyle = '#ffd84a';
         ctx.strokeStyle = 'rgba(40,20,0,.65)';
         ctx.lineWidth = 6;
