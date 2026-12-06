@@ -182,5 +182,209 @@ document.body.scrollTop = 0;
 }
 }, true);
 </script>
+
+<div id="ltz-ball" title="作弊菜单">🛠</div>
+<div id="ltz-cheatbox">
+  <div class="hd">墓地逃亡 · 作弊</div>
+  <div class="sub">选项即时生效，存本地</div>
+  <div id="ltz-cheat-list"></div>
+  <div class="msg" id="ltz-cheat-msg"></div>
+  <button id="ltz-cheat-close">收起</button>
+</div>
+<div id="ltz-lock">
+  <div class="box">
+    <div class="t">作弊菜单</div>
+    <div class="s">输入后台密码解锁（一次会话内有效）</div>
+    <input id="ltz-lock-pwd" type="password" placeholder="后台密码">
+    <div class="err" id="ltz-lock-err"></div>
+    <button id="ltz-lock-ok">解锁</button>
+    <button id="ltz-lock-cancel">取消</button>
+  </div>
+</div>
+<style>
+#ltz-ball{position:fixed;right:14px;top:44%;z-index:9998;width:46px;height:46px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;
+  background:radial-gradient(circle at 35% 30%,#ffe98a,#ffb020 60%,#c98d12);
+  border:2px solid rgba(60,36,0,.55);box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 -3px 0 rgba(120,70,0,.35);
+  color:#3a2400;opacity:.92;-webkit-tap-highlight-color:transparent;touch-action:none;}
+#ltz-ball:active{transform:scale(.94);}
+#ltz-cheatbox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9999;
+  width:min(320px,90vw);max-height:82vh;overflow:auto;display:none;
+  background:linear-gradient(180deg,#1a2740,#0b1220);border:1px solid rgba(255,255,255,.16);border-radius:16px;
+  padding:14px;color:#e8f0ff;box-shadow:0 18px 40px rgba(0,0,0,.6);
+  font:600 13px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;}
+#ltz-cheatbox.on{display:block;}
+#ltz-cheatbox .hd{font-size:15px;font-weight:900;letter-spacing:.08em;color:#ffd84a;}
+#ltz-cheatbox .sub{font-size:10px;color:#7f93b8;margin:4px 0 10px;}
+#ltz-cheatbox .item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;
+  border-top:1px solid rgba(255,255,255,.08);}
+#ltz-cheatbox .item small{display:block;font-size:10px;color:#7f93b8;font-weight:400;margin-top:2px;}
+#ltz-cheatbox .sw{flex:0 0 auto;width:44px;height:25px;border-radius:999px;background:rgba(255,255,255,.16);position:relative;cursor:pointer;}
+#ltz-cheatbox .sw::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:.16s;}
+#ltz-cheatbox .sw.on{background:#2fbf71;}
+#ltz-cheatbox .sw.on::after{left:22px;}
+#ltz-cheatbox .mini{flex:0 0 auto;padding:6px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.18);
+  background:rgba(30,42,68,.95);color:#dbe6fb;font-size:11px;font-weight:700;cursor:pointer;}
+#ltz-cheatbox .msg{font-size:10px;color:#8fd9a0;min-height:14px;margin-top:8px;}
+#ltz-cheatbox button#ltz-cheat-close{width:100%;margin-top:6px;padding:9px;border-radius:10px;
+  border:1px solid rgba(255,255,255,.16);background:rgba(30,42,68,.9);color:#dbe6fb;font-weight:700;font-size:12px;cursor:pointer;}
+#ltz-lock{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;
+  background:rgba(4,8,16,.86);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  font:600 13px/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;}
+#ltz-lock.on{display:flex;}
+#ltz-lock .box{width:min(320px,90vw);background:linear-gradient(180deg,#141d33,#0a1020);border:1px solid rgba(255,255,255,.14);
+  border-radius:16px;padding:18px;color:#e8f0ff;text-align:center;}
+#ltz-lock .t{font-weight:900;font-size:16px;color:#ffd84a;letter-spacing:.1em;}
+#ltz-lock .s{font-size:11px;color:#7f93b8;margin:6px 0 10px;}
+#ltz-lock input{width:100%;padding:11px;border-radius:10px;border:1px solid rgba(255,255,255,.18);
+  background:rgba(8,12,22,.8);color:#fff;font-size:13px;outline:none;}
+#ltz-lock .err{font-size:11px;color:#ff9c8a;min-height:16px;margin:6px 0;}
+#ltz-lock button{width:100%;margin-top:8px;padding:11px;border-radius:11px;font-weight:800;font-size:13px;cursor:pointer;border:none;}
+#ltz-lock-ok{background:linear-gradient(180deg,#ffe98a,#ffd84a 55%,#ffbf1f);color:#40280a;}
+#ltz-lock-cancel{background:rgba(30,42,68,.9);color:#dbe6fb;border:1px solid rgba(255,255,255,.16)!important;}
+</style>
+<script>
+(function () {
+  'use strict';
+  var CFG_KEY = 'ltz.mudi.cheat';
+  var TOK_KEY = 'ltz.cheat.token';
+  var cfg = { invincible: false, fly: false, coins: false };
+  try { var o = JSON.parse(localStorage.getItem(CFG_KEY) || '{}'); ['invincible', 'fly', 'coins'].forEach(function (k) { if (o[k]) cfg[k] = true; }); } catch (e) {}
+
+  function save() { try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {} }
+  function $(id) { return document.getElementById(id); }
+  function msg(t) { var el = $('ltz-cheat-msg'); if (el) el.textContent = t || ''; }
+
+  /* ---- 打补丁：挂在原型上，实例换了也生效 ---- */
+  function applyCheats(P) {
+    var pl = P.player;
+    if (!pl) return;
+    if (cfg.invincible) {
+      if (pl.dead) pl.dead = false;
+      if (P.deadTimer > 0) P.deadTimer = 1;
+      // 略微离地：撞不到障碍、也掉不进坑（原地不动会被撞停）
+      if (pl.position) pl.position.y = 130;
+    }
+    if (cfg.fly && pl.position) {
+      pl.position.y = 330;
+      if (pl.dead) pl.dead = false;
+    }
+    if (cfg.coins && P.coins < 9999) P.coins = 9999;
+  }
+
+  function patch() {
+    var G = window.GEMIOLI;
+    if (!G || !G.Play) return false;
+    var proto = Object.getPrototypeOf(G.Play);
+    if (!proto || !proto.update) return false;
+    if (proto.__ltzPatched) return true;
+    proto.__ltzPatched = true;
+
+    var orig = proto.update;
+    proto.update = function () {
+      orig.apply(this, arguments);
+      try { applyCheats(this); } catch (e) {}
+    };
+
+    // 兜底：无敌时不允许弹出结算层
+    if (G.Score) {
+      var sp = Object.getPrototypeOf(G.Score);
+      if (sp && sp.show && !sp.__ltzShowPatched) {
+        sp.__ltzShowPatched = true;
+        var show0 = sp.show;
+        sp.show = function () {
+          if (cfg.invincible) { try { G.Application.popLayer(); } catch (e) {} return; }
+          return show0.apply(this, arguments);
+        };
+      }
+    }
+    return true;
+  }
+  var tries = 0;
+  var timer = setInterval(function () {
+    tries++;
+    if (patch() || tries > 600) clearInterval(timer);
+  }, 200);
+
+  /* ---- 渲染选项 ---- */
+  var ITEMS = [
+    { key: 'invincible', label: '永久无敌', desc: '撞墙、摔坑都不会死（会轻微离地）' },
+    { key: 'fly', label: '飞行模式', desc: '悬空前进，无视地面障碍' },
+    { key: 'coins', label: '金币锁 9999', desc: '每帧把金币拉满' },
+    { act: 'addCoins', label: '金币 +1000', desc: '立刻加一笔金币' },
+    { act: 'addDistance', label: '里程 +500m', desc: '直接往前推进 500 米' }
+  ];
+
+  function render() {
+    var list = $('ltz-cheat-list');
+    if (!list) return;
+    list.innerHTML = ITEMS.map(function (it, i) {
+      if (it.act) return '<div class="item"><div>' + it.label + '<small>' + it.desc + '</small></div>' +
+        '<button class="mini" data-act="' + it.act + '">执行</button></div>';
+      return '<div class="item"><div>' + it.label + '<small>' + it.desc + '</small></div>' +
+        '<div class="sw' + (cfg[it.key] ? ' on' : '') + '" data-sw="' + it.key + '"></div></div>';
+    }).join('');
+    Array.prototype.forEach.call(list.querySelectorAll('[data-sw]'), function (el) {
+      el.onclick = function () {
+        var k = el.getAttribute('data-sw');
+        cfg[k] = !cfg[k];
+        el.classList.toggle('on', cfg[k]);
+        if (k === 'invincible' && cfg[k] && window.GEMIOLI && GEMIOLI.Play && GEMIOLI.Play.player) {
+          GEMIOLI.Play.player.dead = false;
+          GEMIOLI.Play.deadTimer = 1;
+        }
+        save();
+        msg(cfg[k] ? '已开启：' + (k === 'invincible' ? '永久无敌' : k === 'fly' ? '飞行模式' : '金币锁') : '已关闭');
+      };
+    });
+    Array.prototype.forEach.call(list.querySelectorAll('[data-act]'), function (el) {
+      el.onclick = function () {
+        var a = el.getAttribute('data-act');
+        var P = window.GEMIOLI && GEMIOLI.Play;
+        if (!P) { msg('游戏还没加载好'); return; }
+        if (a === 'addCoins') { try { P.addCoins(1000); msg('金币 +1000'); } catch (e) { msg('加金币失败'); } }
+        if (a === 'addDistance') { P.distance += 5000; msg('里程 +500m（屏幕上的米数会跳）'); }
+      };
+    });
+  }
+
+  /* ---- 解锁 / 开关面板 ---- */
+  function unlocked() { try { return !!sessionStorage.getItem(TOK_KEY); } catch (e) { return false; } }
+
+  function openPanel() {
+    if (!unlocked()) { $('ltz-lock').classList.add('on'); $('ltz-lock-pwd').value = ''; $('ltz-lock-err').textContent = ''; $('ltz-lock-pwd').focus(); return; }
+    render();
+    $('ltz-cheatbox').classList.add('on');
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    $('ltz-ball').onclick = function () {
+      if ($('ltz-cheatbox').classList.contains('on')) { $('ltz-cheatbox').classList.remove('on'); return; }
+      openPanel();
+    };
+    $('ltz-cheat-close').onclick = function () { $('ltz-cheatbox').classList.remove('on'); };
+    $('ltz-lock-cancel').onclick = function () { $('ltz-lock').classList.remove('on'); };
+    $('ltz-lock-ok').onclick = function () {
+      var v = $('ltz-lock-pwd').value.trim();
+      if (!v) return;
+      $('ltz-lock-err').textContent = '验证中…';
+      fetch('/api/admin/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: v })
+      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (x) {
+          if (!x.ok || !x.j.token) { $('ltz-lock-err').textContent = (x.j && x.j.error) || '密码不对'; return; }
+          try { sessionStorage.setItem(TOK_KEY, x.j.token); } catch (e) {}
+          $('ltz-lock').classList.remove('on');
+          render();
+          $('ltz-cheatbox').classList.add('on');
+        })
+        .catch(function () { $('ltz-lock-err').textContent = '网络异常'; });
+    };
+    $('ltz-lock-pwd').onkeydown = function (e) { if (e.key === 'Enter') $('ltz-lock-ok').click(); };
+  });
+})();
+</script>
+
 </body>
 </html>
