@@ -17,22 +17,90 @@
 <script type="text/javascript" src="./js/developer.js"></script>
 <script src="game.js"></script>
 <script>
-/* 本地离线运行：原站依赖 Spil Games 的 GameAPI（联网加载），这里补一个空壳，避免报错 */
-if (typeof window.GameAPI === 'undefined') {
-  window.GameAPI = {
-    loadAPI: function (cb, data) {
-      try {
-        cb({
-          version: 'local',
-          Branding: {
-            getLink: function () { return { action: '#' }; },
-            getLogo: function () { return { image: '', action: '#' }; }
-          }
-        });
-      } catch (e) {}
+/* 本地离线运行：原站依赖 Spil Games 的 GameAPI（联网加载），这里补空壳；
+   顺便把游戏内部的 GameAPI.Score.submit(最高分) 接到本站后台 */
+(function () {
+  var GAME_KEY = 'mudi';
+
+  function toast(t) {
+    var el = document.getElementById('ltz-mudi-toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'ltz-mudi-toast';
+      el.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9999;' +
+        'padding:9px 16px;border-radius:999px;background:rgba(8,14,24,.88);border:1px solid rgba(255,255,255,.18);' +
+        'color:#e8f0ff;font:600 12px/1.4 "PingFang SC","Microsoft YaHei",sans-serif;opacity:0;transition:opacity .25s;pointer-events:none;';
+      document.body.appendChild(el);
     }
-  };
-}
+    el.textContent = t;
+    el.style.opacity = '1';
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.style.opacity = '0'; }, 2200);
+  }
+
+  function getToken() {
+    try { return localStorage.getItem('token') || localStorage.getItem('guestToken') || ''; } catch (e) { return ''; }
+  }
+
+  function ensureToken() {
+    var t = getToken();
+    if (t) return Promise.resolve(t);
+    return fetch('/api/auth/guest', { method: 'POST' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j && j.token) { try { localStorage.setItem('guestToken', j.token); } catch (e) {} return j.token; }
+        return '';
+      })
+      .catch(function () { return ''; });
+  }
+
+  function reportScore(score) {
+    score = Math.max(0, Math.round(Number(score) || 0));
+    if (score <= 0) return;
+    if (window.__LTZ_MUDI_LAST === score) return;   // 同一局重复调用不重复上报
+    window.__LTZ_MUDI_LAST = score;
+    ensureToken().then(function (t) {
+      if (!t) { toast('没登录，' + score + ' 分没存上'); return; }
+      return fetch('/api/scores', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
+        body: JSON.stringify({ gameKey: GAME_KEY, score: score, level: 1, metadata: { source: 'tombrunner' } })
+      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (x) {
+          if (!x.ok) { toast((x.j && x.j.error) || '成绩没存上'); return; }
+          toast('已存进账号：' + score + ' 分');
+          return fetch('/api/scores/rank/' + GAME_KEY, { headers: { Authorization: 'Bearer ' + t } })
+            .then(function (r) { return r.json(); })
+            .then(function (j) { if (j && j.rank) toast('已存进账号：' + score + ' 分 · 第 ' + j.rank + ' 名'); })
+            .catch(function () {});
+        })
+        .catch(function () { toast('网络异常，成绩没存上'); });
+    });
+  }
+
+  if (typeof window.GameAPI === 'undefined') {
+    window.GameAPI = {
+      isReady: true,
+      loadAPI: function (cb, data) {
+        try {
+          cb({
+            version: 'local',
+            Branding: {
+              getLink: function () { return { action: '#' }; },
+              getLogo: function () { return { image: '', action: '#' }; }
+            },
+            Score: { submit: reportScore },
+            User: { getUser: function () { return null; } }
+          });
+        } catch (e) {}
+      },
+      // 游戏直接调的是这里
+      Score: { submit: reportScore, show: function () {} },
+      User: { getUser: function () { return null; } },
+      GameBreak: { show: function () {}, hide: function () {} }
+    };
+  }
+})();
 </script>
 <style>
 #container { background: #000000; width: 100%; height: 100%; }
