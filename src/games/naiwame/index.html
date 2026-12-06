@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="color-scheme" content="light only"><meta name="theme-color" content="#bfe3ff"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>奶蛙神跑 · 网页版</title><link rel="icon" type="image/png" sizes="32x32" href="web/icons/app-icon-32.png?v=1"><link rel="icon" type="image/png" sizes="16x16" href="web/icons/app-icon-16.png?v=1"><link rel="icon" type="image/png" sizes="192x192" href="web/icons/app-icon-192.png?v=1"><link rel="apple-touch-icon" sizes="180x180" href="web/icons/app-icon-180.png?v=1"><link rel="stylesheet" href="web/style.v18.css?v=20261005-18"><link rel="stylesheet" href="web/theme.v4.css?v=20261105-1">
+<style>
+#boot{position:fixed;inset:0;z-index:4;background:#bfe3ff center/cover no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transition:opacity .45s;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+#boot::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,40,70,0) 45%,rgba(16,40,70,.55) 100%)}
+#boot.boot-out{opacity:0;pointer-events:none}
+.boot-title{position:absolute;top:13%;left:0;right:0;text-align:center;font-size:clamp(44px,13vw,76px);font-weight:900;letter-spacing:4px;color:#ffe46b;-webkit-text-stroke:3px #2b3a57;paint-order:stroke fill;text-shadow:0 6px 0 #2b3a57,0 10px 18px rgba(0,0,0,.25)}
+.boot-panel{position:relative;width:min(80vw,440px);margin-bottom:max(12vh,70px)}
+.boot-bar{height:26px;border-radius:13px;background:#ffffff;border:3px solid #2b3a57;box-shadow:0 5px 0 #2b3a57;overflow:hidden}
+.boot-bar i{display:block;height:100%;width:0;border-radius:10px;background:linear-gradient(180deg,#ffe46b,#ffae1f);position:relative;overflow:hidden}
+.boot-bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.65) 50%,transparent 70%);background-size:200% 100%;animation:boot-shine 1.4s linear infinite}
+@keyframes boot-shine{from{background-position:150% 0}to{background-position:-50% 0}}
+.boot-row{display:flex;justify-content:space-between;align-items:center;margin-top:14px;color:#fff;font-weight:800;font-size:15px;text-shadow:0 2px 3px rgba(0,0,0,.45)}
+.boot-runner{position:absolute;top:-72px;left:0;height:86px;width:84px;z-index:1;transform:translateX(-62%);pointer-events:none;will-change:left}
+.boot-runner i{display:block;width:100%;height:100%;background:0 0/600% 100% no-repeat;animation:boot-run .48s steps(6) infinite;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+@keyframes boot-run{from{background-position:0 0}to{background-position:120% 0}}
+.boot-row span{flex:1;min-width:0;margin-right:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.boot-row b{font-size:18px;color:#ffe46b;flex:none}
+</style></head>
+<body><main id="stage" aria-label="奶蛙神跑游戏"></main><div id="boot" role="status" aria-live="polite"><div class="boot-title">奶蛙神跑</div><div class="boot-panel"><div class="boot-runner"><i></i></div><div class="boot-bar"><i></i></div><div class="boot-row"><span class="boot-tip">正在进入神界…</span><b>0%</b></div></div></div><div id="loading" role="status" hidden>正在加载游戏…</div><div id="toast" role="status" hidden></div><footer>方向键 / WASD 移动 · 空格跳跃 · 手机滑动操作</footer><script>/* res.v1：资源站顺序 + 加载界面图片 */(function(){var M=["https://mox5.gyping.com/game-assets/","https://mox3.gyping.com/game-assets/"],W=[0.55,0.45];
+window.__nwResHosts=M.map(function(u,i){return{u:u,k:Math.pow(Math.random(),1/W[i])};}).sort(function(a,b){return b.k-a.k;}).map(function(h){return h.u;});
+function img(rel,apply){var hs=window.__nwResHosts.concat(["subpackages/game-assets/"]),i=0;
+ function t(){var u=hs[i++]+rel,im=new Image(),fin=false,tm=0;function nx(){if(fin)return;fin=true;clearTimeout(tm);if(i<hs.length)t();}
+  im.onload=function(){if(fin)return;fin=true;clearTimeout(tm);apply(u);};im.onerror=nx;if(i<hs.length)tm=setTimeout(nx,6000);im.src=u;}
+ t();}
+var b=document.getElementById("boot");if(b){img("ui-assets/naiwa-home-cartoon5.jpg",function(u){b.style.backgroundImage='url("'+u+'")';});
+ var r=b.querySelector(".boot-runner i");if(r)img("ui-assets/boot-runner-sheet.v1.png",function(u){r.style.backgroundImage='url("'+u+'")';});}
+})();</script><script src="web/notice.v2.js?v=2"></script><script src="web/boot.v1.js?v=6"></script><script src="web/loadtip.v1.js?v=1"></script><script src="web/title.v1.js?v=20261005-1b"></script><script src="web/platform.v6.js?v=6"></script><script>window.__nwWaterCfg={on:true,rand:true,firstP:0.5,firstKind:"mine",firstMin:150,firstMax:650,laterAt:1000,gapMin:600,gapMax:900,len:300,kinds:["venice","mine","water"]};</script><script>/* res.v1：game.js 起的脚本从资源站取（预压缩 .gz，本地解压 + sha256 校验），慢就同时问下一台，失败最后回主站 */
+(function(){var L=[["web/game.v359-skate.v34-rmap1.js","877b5ebb69eb237cca516e33cde6b3fe9b952592f2193cdc7739b06d51d3fccc"],["web/outfits.v5.js","4ab37cbbc9717c14075d01eb009f216bf4a2ffe945540ede924083b3eb994263"],["web/shopspin.v2.js","c43a522b970bc49638f4d7067b8c88e8eb3849359ba1e35af72b05ee11b74cac"],["web/frames.v7.js","45f7640a01eda5346309d35419a1e8969f84d4fea2442f9a79df6376129f0762"],["web/account.v33.js","177547002e110cc6d51b0d4ca9ff8cf57100115e13d2084fcc6ba854596f4a7b"],["web/naitong.v4.js","0f538154588f1fc394ac1b4b5f72feb83e75950df96bd30b00d4e1c59f7e172b"],["web/mail.v16.js","1fa44706941e9688f4d19bc1b75a2339b53e61fa14dce62a2190d5ae319ed2ad"],["web/friends.v10.js","416f229d69f5ccb9f191661f3e04119b4b36e9fef223f984443d1c81ef570ee7"],["web/checkin.v4.js","2f3e6df3f1a1e145a6ac97f86920aacf108e3d28d18bfd8a8f0cbf2f94d3723a"],["web/settings.v5.js","9c01a97b2db027a154165ce3683fe16a13af0dcefd46ab5249a1e70f297b0a83"],["web/announce.v5.js","adfec7551c01adb3d9b821cfabd2def39915d2907448ef45ed2cafdbbb445c71"],["web/multiplayer.v33.js","d40357ed7a67c68ccb1b2109420f35e7f21c235ff9d0425ac3fe677c9074b304"],["web/invite.v3.js","815c6b8ccc09fbd14adc2b164e0e4abb01f9dd319898f1aa56c0c9fbcfa4e717"],["web/fps.v1.js","206fa9aaf2606f6a2e207237f6d3efc8e52a8b8cd00a2df1581763966c577a93"],["web/backguard.v2.js","d5cd684aa2a8b45983a84a84ea25553c2323385ba5e0f36a7f6c592619c9d3be"]],M=["https://mox5.gyping.com/game-assets/","https://mox3.gyping.com/game-assets/"],W=[0.55,0.45];
+var ok=false;try{ok=!!(window.fetch&&window.Promise&&window.DecompressionStream&&window.TextDecoder&&window.crypto&&crypto.subtle&&window.Response&&Response.prototype.arrayBuffer&&window.ReadableStream&&ReadableStream.prototype.pipeThrough);}catch(e){}
+if(!ok){for(var i=0;i<L.length;i++)document.write('<script src="'+L[i][0]+'"><\/script>');return;}
+var H=window.__nwResHosts||M;
+function hex(b){var a=new Uint8Array(b),s="";for(var i=0;i<a.length;i++)s+=(a[i]<16?"0":"")+a[i].toString(16);return s;}
+function get(c,sha){return fetch(c.u,{mode:"cors",credentials:"omit"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);
+  return c.gz?new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer():r.arrayBuffer();})
+ .then(function(b){if(!c.gz)return b;return crypto.subtle.digest("SHA-256",b).then(function(d){if(hex(d)!==sha)throw new Error("sha mismatch");return b;});})
+ .then(function(b){return new TextDecoder("utf-8").decode(b);});}
+function load(rel,sha,T){var cs=H.map(function(h){return{u:h+rel+".gz",gz:1};}).concat([{u:rel,gz:0}]);
+ return new Promise(function(res,rej){var i=0,live=0,done=false,tm=0;
+  function next(){clearTimeout(tm);if(done||i>=cs.length)return;var c=cs[i++];live++;if(i<cs.length)tm=setTimeout(next,T);
+   get(c,sha).then(function(t){if(done)return;done=true;clearTimeout(tm);window.__nwResFrom=window.__nwResFrom||{};window.__nwResFrom[rel]=c.u;res(t);},
+    function(e){live--;if(done)return;console.warn("[奶蛙] 资源站取脚本失败，换下一个",c.u,String(e&&e.message||e));if(i<cs.length)next();else if(!live)rej(e);});}
+  next();});}
+var dA=document.addEventListener,wA=window.addEventListener;
+function shim(on){if(!on){document.addEventListener=dA;window.addEventListener=wA;return;}   // 脚本晚于页面加载完才执行：补发 DOMContentLoaded / load
+ document.addEventListener=function(t,f,o){if(t==="DOMContentLoaded"&&document.readyState!=="loading"&&typeof f==="function"){setTimeout(function(){f.call(document,new Event(t));},0);return;}return dA.call(this,t,f,o);};
+ window.addEventListener=function(t,f,o){if(this===window&&t==="load"&&document.readyState==="complete"&&typeof f==="function"){setTimeout(function(){f.call(window,new Event(t));},0);return;}return wA.call(this,t,f,o);};}
+function run(t,rel){var s=document.createElement("script");s.text=t+"\n//# sourceURL="+new URL(rel,location.href).href;shim(1);try{document.body.appendChild(s);}finally{shim(0);}}
+function tag(rel){return new Promise(function(ok){var s=document.createElement("script");s.src=rel;s.async=false;s.onload=s.onerror=function(){ok();};shim(1);try{document.body.appendChild(s);}finally{shim(0);}});}
+var ps=L.map(function(x,k){return load(x[0],x[1],k===0?12000:6000);}),chain=Promise.resolve();
+ps.forEach(function(p,k){chain=chain.then(function(){return p.then(function(t){run(t,L[k][0]);},function(){return tag(L[k][0]);});});});
+})();</script>  <script src="inject.js"></script>
+</body></html>

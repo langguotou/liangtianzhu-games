@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <defs>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dee4ea"/>
+      <stop offset="1" stop-color="#8795a4"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="48" cy="82" rx="36" ry="7" fill="#2b3a57" opacity="0.15"/>
+  <!-- 底板 -->
+  <ellipse cx="48" cy="70" rx="36" ry="12" fill="#5b6573" stroke="#2b3a57" stroke-width="4"/>
+  <!-- 两片钳口（张开的捕兽夹） -->
+  <path d="M14 68 C12 44 28 26 48 26 C68 26 84 44 82 68" fill="none" stroke="#2b3a57" stroke-width="14" stroke-linecap="round"/>
+  <path d="M14 68 C12 44 28 26 48 26 C68 26 84 44 82 68" fill="none" stroke="url(#steel)" stroke-width="7" stroke-linecap="round"/>
+  <!-- 尖牙 -->
+  <g fill="#ffffff" stroke="#2b3a57" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M22 44 l8 4 l-7 5 z"/>
+    <path d="M32 34 l6 7 l-8 2 z"/>
+    <path d="M45 30 l3 8 l-7 0 z"/>
+    <path d="M58 32 l0 8 l-7 -2 z"/>
+    <path d="M70 38 l-4 7 l-6 -4 z"/>
+    <path d="M77 49 l-8 3 l0 -8 z"/>
+  </g>
+  <!-- 红色弹簧 -->
+  <rect x="40" y="62" width="16" height="12" rx="4" fill="#e03131" stroke="#2b3a57" stroke-width="3"/>
+  <path d="M42 66 h12 M42 70 h12" stroke="#ffc9c9" stroke-width="2"/>
+  <!-- 高光 -->
+  <path d="M24 56 C22 44 30 34 40 31" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+</svg>

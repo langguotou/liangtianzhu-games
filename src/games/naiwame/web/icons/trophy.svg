@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff07a"/>
+      <stop offset="1" stop-color="#ffae1f"/>
+    </linearGradient>
+  </defs>
+  <!-- 把手 -->
+  <path d="M26 20 H12 C10 40 18 50 32 52" fill="none" stroke="#2b3a57" stroke-width="10" stroke-linecap="round"/>
+  <path d="M70 20 H84 C86 40 78 50 64 52" fill="none" stroke="#2b3a57" stroke-width="10" stroke-linecap="round"/>
+  <path d="M26 20 H12 C10 40 18 50 32 52" fill="none" stroke="#ffd43b" stroke-width="4" stroke-linecap="round"/>
+  <path d="M70 20 H84 C86 40 78 50 64 52" fill="none" stroke="#ffd43b" stroke-width="4" stroke-linecap="round"/>
+  <!-- 杯身 -->
+  <path d="M22 10 H74 V30 C74 48 62 60 48 60 C34 60 22 48 22 30 Z" fill="url(#g)" stroke="#2b3a57" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M31 18 V30 C31 38 35 44 40 47" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+  <path d="M48 22 l3.5 7 l7.5 1 l-5.5 5 l1.5 7.5 l-7 -3.7 l-7 3.7 l1.5 -7.5 l-5.5 -5 l7.5 -1 Z" fill="#ffffff" stroke="#2b3a57" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 杯脚 + 底座 -->
+  <rect x="42" y="58" width="12" height="14" fill="#ffae1f" stroke="#2b3a57" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="26" y="72" width="44" height="16" rx="5" fill="#4dabf7" stroke="#2b3a57" stroke-width="5"/>
+  <rect x="36" y="77" width="24" height="6" rx="3" fill="#ffffff" opacity="0.8"/>
+</svg>

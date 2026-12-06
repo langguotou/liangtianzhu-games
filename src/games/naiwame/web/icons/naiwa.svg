@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="260" viewBox="0 0 200 260">
+  <defs>
+    <!-- 身体：亮黄，左右两侧带橙色阴影 -->
+    <radialGradient id="body" cx="0.45" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#ffe25a"/>
+      <stop offset="0.6" stop-color="#f9c81a"/>
+      <stop offset="1" stop-color="#e59a0c"/>
+    </radialGradient>
+    <radialGradient id="belly" cx="0.45" cy="0.4" r="0.7">
+      <stop offset="0" stop-color="#fffdf3"/>
+      <stop offset="1" stop-color="#f6e7c2"/>
+    </radialGradient>
+    <!-- 手脚：黄色渐变到深棕 -->
+    <linearGradient id="handL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f9c81a"/>
+      <stop offset="0.6" stop-color="#f0b01a"/>
+      <stop offset="0.82" stop-color="#8a5a1c"/>
+      <stop offset="1" stop-color="#3d2a14"/>
+    </linearGradient>
+    <linearGradient id="handR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f9c81a"/>
+      <stop offset="0.6" stop-color="#f0b01a"/>
+      <stop offset="0.82" stop-color="#8a5a1c"/>
+      <stop offset="1" stop-color="#3d2a14"/>
+    </linearGradient>
+    <linearGradient id="foot" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c98a1a"/>
+      <stop offset="0.5" stop-color="#6b4418"/>
+      <stop offset="1" stop-color="#34220f"/>
+    </linearGradient>
+    <radialGradient id="eye" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#8fe36b"/>
+      <stop offset="1" stop-color="#3f9a2c"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 地面阴影 -->
+  <ellipse cx="100" cy="248" rx="70" ry="8" fill="#2b3a57" opacity="0.15"/>
+
+  <!-- 腿 -->
+  <path d="M70 196 C66 212 64 224 66 234 L84 234 C86 222 88 210 90 200 Z" fill="url(#body)" stroke="#2b3a57" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M130 196 C134 212 136 224 134 234 L116 234 C114 222 112 210 110 200 Z" fill="url(#body)" stroke="#2b3a57" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- 脚：深棕，脚趾张开 -->
+  <path d="M40 244 C42 236 54 230 66 230 L86 230 C92 232 94 238 90 244 C86 248 80 246 76 244 C72 248 64 248 60 244 C56 248 46 250 40 244 Z" fill="url(#foot)" stroke="#2b3a57" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M160 244 C158 236 146 230 134 230 L114 230 C108 232 106 238 110 244 C114 248 120 246 124 244 C128 248 136 248 140 244 C144 248 154 250 160 244 Z" fill="url(#foot)" stroke="#2b3a57" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- 身体：头小身宽的梨形（头顶圆润，眼睛画在头的轮廓里面） -->
+  <path d="M100 24 C76 24 65 40 65 62 C63 86 52 110 48 140 C44 172 56 204 100 206 C144 204 156 172 152 140 C148 110 137 86 135 62 C135 40 124 24 100 24 Z" fill="url(#body)" stroke="#2b3a57" stroke-width="4.5" stroke-linejoin="round"/>
+
+  <!-- 肚子 -->
+  <ellipse cx="100" cy="152" rx="42" ry="44" fill="url(#belly)"/>
+  <path d="M72 128 C78 116 90 110 102 110" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- 叉腰的手臂：肩 → 外撑的手肘 → 手按在腰上 -->
+  <path d="M68 86 C46 96 34 116 40 138 C43 148 52 154 60 152" fill="none" stroke="#2b3a57" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M68 86 C46 96 34 116 40 138 C43 148 52 154 60 152" fill="none" stroke="url(#handL)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M132 86 C154 96 166 116 160 138 C157 148 148 154 140 152" fill="none" stroke="#2b3a57" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M132 86 C154 96 166 116 160 138 C157 148 148 154 140 152" fill="none" stroke="url(#handR)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 手指 -->
+  <path d="M56 146 l8 -2 M57 152 l9 1 M55 158 l8 3" stroke="#2b3a57" stroke-width="3" stroke-linecap="round"/>
+  <path d="M144 146 l-8 -2 M143 152 l-9 1 M145 158 l-8 3" stroke="#2b3a57" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- 眼睛：在头的轮廓里面，左右分开 -->
+  <circle cx="86" cy="45" r="9.5" fill="url(#eye)" stroke="#2b3a57" stroke-width="2.5"/>
+  <circle cx="114" cy="45" r="9.5" fill="url(#eye)" stroke="#2b3a57" stroke-width="2.5"/>
+  <circle cx="87" cy="46" r="5.2" fill="#1a1a1a"/>
+  <circle cx="113" cy="46" r="5.2" fill="#1a1a1a"/>
+  <circle cx="84.5" cy="43" r="2.1" fill="#ffffff"/>
+  <circle cx="110.5" cy="43" r="2.1" fill="#ffffff"/>
+
+  <!-- 小微笑 -->
+  <path d="M92 64 C96 68.5 104 68.5 108 64" fill="none" stroke="#2b3a57" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- 头顶高光 -->
+  <path d="M90 31 C94 29 100 29 104 30" fill="none" stroke="#fff6b0" stroke-width="4" stroke-linecap="round" opacity="0.85"/>
+</svg>
