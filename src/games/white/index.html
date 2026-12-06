@@ -1,0 +1,262 @@
+<!doctype html>
+<html> 
+ <head> 
+  <title>别踩白块</title> 
+  <meta itemprop="name" content="别踩白块"> 
+  <meta itemprop="description" content="别踩白块"> 
+  <meta charset="utf-8"> 
+  <meta name="viewport" content="initial-scale=1, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0, width=device-width,target-densitydpi=device-dpi"> 
+  <link rel="stylesheet" href="bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous"> 
+  <link href="res/static/index.css" rel="stylesheet" type="text/css"> 
+  <style>
+  /* ---- 接到本地后台的补充 UI ---- */
+  #ltz-rank{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;
+    background:rgba(6,10,20,.88);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;}
+  #ltz-rank.on{display:flex;}
+  #ltz-rank .box{width:min(420px,92vw);background:linear-gradient(180deg,#141d33,#0a1020);
+    border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:20px 18px;color:#fff;
+    box-shadow:0 24px 60px rgba(0,0,0,.6);text-align:center;}
+  #ltz-rank .t{font-weight:900;font-size:22px;letter-spacing:.12em;color:#ffd84a;}
+  #ltz-rank .s{margin-top:6px;font-size:12px;color:#8fa4c9;letter-spacing:.1em;}
+  #ltz-rank .list{margin-top:14px;max-height:44vh;overflow:auto;text-align:left;}
+  #ltz-rank .row{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;font-size:13px;}
+  #ltz-rank .row:nth-child(odd){background:rgba(255,255,255,.05);}
+  #ltz-rank .row b{width:26px;flex:0 0 auto;text-align:center;color:#ffd84a;}
+  #ltz-rank .row span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#dbe6fb;}
+  #ltz-rank .row i{font-style:normal;font-weight:800;color:#fff;flex:0 0 auto;text-align:right;}
+  #ltz-rank .close{margin-top:16px;width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.16);
+    background:rgba(30,42,68,.9);color:#dbe6fb;font-weight:800;font-size:14px;cursor:pointer;}
+  #ltz-srv{font-weight:600 !important;}
+  </style>
+  <script src="1.0.0/createjs.min.js"></script> 
+  <script src="scripts/jsencrypt.min.js"></script>
+  <script src="res/static/index.js"></script> 
+ </head> 
+ <body onload="init()" oncontextmenu="self.event.returnValue=false"> 
+  <div id="GameScoreLayer" class="BBOX SHADE bgc1" style="display:none;"> 
+   <div style="padding:5%;margin-top: 200px;background-color: rgba(125, 181, 216, 0.3);"> 
+    <div id="GameScoreLayer-text"></div> 
+    <div id="GameScoreLayer-score" style="margin:10px 0;">
+     得分
+    </div> 
+    <div id="GameScoreLayer-bast">
+     最佳
+    </div>
+    <button type="button" class="btn btn-secondary btn-lg" onclick="replayBtn()">重来</button> 
+   </div> 
+  </div>  
+  <div id="welcome" class="SHADE BOX-M"> 
+   <div class="welcome-bg FILL"></div> 
+   <div class="FILL BOX-M" style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:5;"> 
+    <div style="margin:0 8% 0 9%;"> 
+     <div style="font-size:2.6em; color:#FEF002;">
+      别踩白块
+     </div>
+     <br> 
+     <div style="font-size:2.2em; color:#fff; line-height:1.5em;">
+      <br> 看看你20秒能多少分
+      <br> 手机端可能会出现贴图消失 属正常现象，等待一下即可
+      <br> 
+      <br> 本游戏由林家康同学创作
+      <br> 通关到最后有惊喜
+     </div>
+     <br> 
+     <div id="btn_group" style="display: block;"> <button type="button" id="ready-btn" class="btn btn-primary loading btn-lg">开始</button> 
+     </div> 
+     <div id="setting" style="display: none;"> <!-- 此为无排行榜版本，去除名字留言 --> 
+      <div class="input-group mb-3" style="display: none;"> 
+       <div class="input-group-prepend"> <span class="input-group-text" id="basic-addon1">名字</span> 
+       </div> 
+       <input type="text" id="username" class="form-control" maxlength="8" placeholder="用于纪录排行(特殊字符会被过滤)"> 
+      </div> 
+      <div class="input-group mb-3" style="display: none;"> 
+       <div class="input-group-prepend"> <span class="input-group-text" id="basic-addon1">留言</span> 
+       </div> 
+       <input type="text" id="message" class="form-control" maxlength="50" placeholder="禁广告/脏话(本项可不填)"> 
+      </div> 
+      <div class="input-group mb-3"> 
+       <div class="input-group-prepend"> <span class="input-group-text" id="basic-addon1">按键</span> 
+       </div> 
+       <input type="text" id="keyboard" class="form-control" maxlength="4" placeholder="默认为1234"> 
+      </div> <button type="button" class="btn btn-secondary btn-lg" onclick="show_btn();save_cookie();">完成</button> 
+     </div> 
+    </div> 
+   </div> 
+  </div>  
+
+  <div id="ltz-rank">
+    <div class="box">
+      <div class="t">排 行 榜</div>
+      <div class="s">别踩白块 · 最高分</div>
+      <div class="list" id="ltz-rank-list">读取中…</div>
+      <button type="button" class="close" id="ltz-rank-close">关 闭</button>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+    var KEY = 'white-tile';
+
+    function $(id) { return document.getElementById(id); }
+
+    function getToken() {
+      try { return localStorage.getItem('token') || localStorage.getItem('guestToken') || ''; } catch (e) { return ''; }
+    }
+    function ensureToken() {
+      var t = getToken();
+      if (t) return Promise.resolve(t);
+      return fetch('/api/auth/guest', { method: 'POST' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j && j.token) {
+            try { localStorage.setItem('guestToken', j.token); } catch (e) {}
+            return j.token;
+          }
+          return '';
+        })
+        .catch(function () { return ''; });
+    }
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function status(text, color) {
+      var el = $('ltz-srv');
+      if (!el) return;
+      el.textContent = text;
+      el.style.color = color || '#3b4a5a';
+    }
+
+    /* 上传成绩 */
+    function submit(score, ms) {
+      score = Math.max(0, Math.round(score || 0));
+      if (score <= 0) { status('0 分就不上传了', '#7a8899'); return; }
+      status('正在上传成绩…');
+      ensureToken().then(function (t) {
+        if (!t) { status('没拿到登录凭证，成绩只留在这台设备', '#b3392b'); return; }
+        return fetch('/api/scores', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
+          body: JSON.stringify({
+            gameKey: KEY,
+            score: score,
+            level: 1,
+            durationMs: Math.max(0, Math.round(ms || 0)),
+            metadata: { source: 'baitkuai' }
+          })
+        }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+          .then(function (x) {
+            if (!x.ok) { status((x.j && x.j.error) || '上传失败', '#b3392b'); return; }
+            status('已存进账号 · 计入总积分', '#0f7a43');
+            return refreshRank(t);
+          })
+          .catch(function () { status('网络不稳，成绩没传上去', '#b3392b'); });
+      });
+    }
+
+    function refreshRank(t) {
+      return fetch('/api/scores/rank/' + KEY, { headers: t ? { Authorization: 'Bearer ' + t } : {} })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j || j.score == null) return;
+          var txt = '服务器最佳 ' + j.score;
+          if (j.rank) txt += ' · 第 ' + j.rank + ' 名 / 共 ' + j.totalPlayers + ' 人';
+          status(txt, '#1f4f7a');
+        })
+        .catch(function () {});
+    }
+
+    /* 结算层补充信息 */
+    function decorate() {
+      var bast = $('GameScoreLayer-bast');
+      if (!bast || $('ltz-srv')) return;
+      var srv = document.createElement('div');
+      srv.id = 'ltz-srv';
+      srv.style.cssText = 'font-size:.52em;line-height:1.6;margin-top:.5em;color:#3b4a5a;';
+      srv.textContent = '正在上传成绩…';
+      bast.parentNode.insertBefore(srv, bast.nextSibling);
+
+      // 排行榜做成文字链接，别和「重来」抢宽度
+      var link = document.createElement('a');
+      link.id = 'ltz-open-rank';
+      link.href = 'javascript:void(0)';
+      link.textContent = '查看排行榜';
+      link.style.cssText = 'display:block;margin:.5em 0 .1em;font-size:.52em;color:#1f4f7a;text-decoration:underline;';
+      link.onclick = openRank;
+      srv.parentNode.insertBefore(link, srv.nextSibling);
+    }
+
+    /* 排行榜 */
+    function openRank() {
+      var layer = $('ltz-rank');
+      if (!layer) return;
+      layer.classList.add('on');
+      var list = $('ltz-rank-list');
+      list.innerHTML = '<div class="row"><span>正在读取…</span></div>';
+      fetch('/api/scores/leaderboard/' + KEY + '?limit=10')
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var rows = (j && j.entries) || [];
+          if (!rows.length) {
+            list.innerHTML = '<div class="row"><span>还没有人上榜，去当第一个</span></div>';
+            return;
+          }
+          list.innerHTML = rows.map(function (e) {
+            return '<div class="row"><b>' + e.rank + '</b><span>' + esc(e.displayName || e.username) +
+              '</span><i>' + e.score + '</i></div>';
+          }).join('');
+        })
+        .catch(function () { list.innerHTML = '<div class="row"><span>排行榜读取失败</span></div>'; });
+    }
+
+    var closeBtn = $('ltz-rank-close');
+    if (closeBtn) closeBtn.onclick = function () { $('ltz-rank').classList.remove('on'); };
+
+    /* 欢迎页补充一行说明 + 排行榜入口 */
+    function decorateWelcome() {
+      var grp = $('btn_group');
+      if (!grp || $('ltz-welcome-extra')) return;
+      var d = document.createElement('div');
+      d.id = 'ltz-welcome-extra';
+      d.style.cssText = 'margin-top:1em;font-size:.6em;color:rgba(255,255,255,.82);line-height:1.7;';
+      d.innerHTML = '成绩会存进账号，计入总积分<br>' +
+        '<a href="javascript:void(0)" id="ltz-open-rank2" style="color:#FEF002;text-decoration:underline;">看看排行榜</a>';
+      grp.parentNode.insertBefore(d, grp.nextSibling);
+      var a = $('ltz-open-rank2');
+      if (a) a.onclick = openRank;
+    }
+
+    /* 接管原版向 SubmitResults.php 的提交 */
+    window.SubmitResults = function () {
+      var sc = 0, ms = 0;
+      try { sc = _gameScore; } catch (e) {}
+      try { ms = deviation_time; } catch (e) {}
+      submit(sc, ms);
+    };
+
+    /* 结算时补充服务器信息 */
+    var origShow = window.showGameScoreLayer;
+    if (typeof origShow === 'function') {
+      window.showGameScoreLayer = function () {
+        var r = origShow.apply(this, arguments);
+        decorate();
+        return r;
+      };
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () { decorateWelcome(); });
+    } else {
+      decorateWelcome();
+    }
+
+    // 进页面先拉一次自己的最佳，进结算层时直接有数
+    ensureToken().then(function (t) { if (t) return refreshRank(t); }).catch(function () {});
+  })();
+  </script>
+<script src="/cheat.js"></script>
+ </body>
+</html>

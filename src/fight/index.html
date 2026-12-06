@@ -388,6 +388,7 @@
 
   function startMatch(mode, diff) {
     G.mode = mode; G.diff = diff || G.diff;
+    G.matchStart = Date.now();
     G.round = 1; G.victor = 0;
     F1.wins = 0; F2.wins = 0;
     F2.name = mode === 'pvp' ? '奶娃 2P' : '奶娃 CPU';
@@ -407,6 +408,8 @@
 
   function updateFighter(f, opp, dt) {
     f.t += dt;
+    var ch = window.__NAIWA_CHEAT || {};
+    if (ch.meterFull && f.side === 0) { f.meter = 100; }
     if (f.hpShow > f.hp) f.hpShow = Math.max(f.hp, f.hpShow - dt * 42);
     else f.hpShow = f.hp;
     if (f.flash > 0) f.flash = Math.max(0, f.flash - dt * 4);
@@ -519,6 +522,9 @@
     }
   }
 
+  function px2(f, opp) { return (f.x + opp.x) / 2 + f.facing * 20; }
+  function py2(f, opp) { return GROUND - Math.max(f.y, opp.y) - 92 * S; }
+
   function startAttack(f, name) {
     f.attack = { name: name, t: 0, hit: false, played: false };
     f.state = 'attack';
@@ -536,6 +542,16 @@
     if (bot < oT || top > oB) return;
 
     f.attack.hit = true;
+    var ch = window.__NAIWA_CHEAT || {};
+    if (ch.invincible && opp.side === 0) {
+      // 作弊：自己无敌，直接按格挡处理
+      opp.meter = Math.min(100, opp.meter + 2);
+      opp.blockstun = 0.1;
+      G.hitstop = 0.03; G.shake = 2;
+      spark(px2(f, opp), py2(f, opp), 6, '#9fd8ff', 200);
+      Snd.block();
+      return;
+    }
     var blocking = opp.blocking && !opp.airborne && ((opp.x > f.x) === (opp.facing < 0));
     var px = (f.x + opp.x) / 2 + f.facing * 20;
     var py = GROUND - Math.max(f.y, opp.y) - 92 * S;
@@ -554,6 +570,7 @@
 
     var scale = Math.max(0.5, 1 - opp.combo * 0.10);
     var dmg = Math.round(def.dmg * scale);
+    if (ch.oneHit && opp.side === 1) dmg = Math.max(dmg, opp.hp);
     opp.hp = Math.max(0, opp.hp - dmg);
     opp.hitstun = def.hitstun;
     opp.vx = f.facing * def.kb;
@@ -1475,6 +1492,45 @@
     }
   }
 
+  function reportResult(win) {
+    var winFlag = win.side === 0;
+    var score = F1.wins * 100 + (winFlag ? 200 : 0) + Math.round(Math.max(0, F1.hp));
+    var dur = G.matchStart ? Date.now() - G.matchStart : 0;
+    var sub = document.getElementById('resSub');
+    var base = sub ? sub.textContent : ('比分 ' + F1.wins + ' : ' + F2.wins);
+    function say(extra) { if (sub) sub.textContent = extra ? (base + ' · ' + extra) : base; }
+    function getTok() { try { return localStorage.getItem('token') || localStorage.getItem('guestToken') || ''; } catch (e) { return ''; } }
+    function upload(t) {
+      if (!t) { say('没登录，这局没上传'); return; }
+      fetch('/api/scores', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
+        body: JSON.stringify({
+          gameKey: 'naiwa-fight', score: score, level: 1, durationMs: dur,
+          metadata: { mode: G.mode, diff: G.diff, win: winFlag, myWins: F1.wins, rivalWins: F2.wins }
+        })
+      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (x) {
+          if (!x.ok) { say((x.j && x.j.error) || '成绩没传上去'); return; }
+          say('记 ' + score + ' 分');
+          return fetch('/api/scores/rank/naiwa-fight', { headers: { Authorization: 'Bearer ' + t } })
+            .then(function (r) { return r.json(); })
+            .then(function (j) { if (j && j.rank) say('记 ' + score + ' 分，第 ' + j.rank + ' 名'); })
+            .catch(function () {});
+        })
+        .catch(function () { say('网络异常，成绩没传上去'); });
+    }
+    var t = getTok();
+    if (t) { upload(t); return; }
+    fetch('/api/auth/guest', { method: 'POST' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j && j.token) { try { localStorage.setItem('guestToken', j.token); } catch (e) {} upload(j.token); }
+        else say('没拿到凭证，这局没上传');
+      })
+      .catch(function () { say('网络异常，这局没上传'); });
+  }
+
   function showResult(win) {
     setTimeout(function () {
       G.msg = null;
@@ -1485,6 +1541,7 @@
       title.style.filter = p1Win ? '' : 'hue-rotate(180deg)';
       sub.textContent = '比分 ' + F1.wins + ' : ' + F2.wins;
       show(resultEl, true);
+      reportResult(win);
     }, 900);
   }
 
@@ -1504,5 +1561,6 @@
   window.__NAIWA__ = { G: G, F1: F1, F2: F2, startMatch: startMatch };
 })();
 </script>
+<script src="/cheat.js"></script>
 </body>
 </html>
