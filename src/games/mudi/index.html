@@ -266,7 +266,7 @@ document.body.scrollTop = 0;
       if (pl.position) pl.position.y = 130;
     }
     if (cfg.fly && pl.position) {
-      pl.position.y = 330;
+      pl.position.y = 240;
       if (pl.dead) pl.dead = false;
     }
     if (cfg.coins && P.coins < 9999) P.coins = 9999;
@@ -281,8 +281,8 @@ document.body.scrollTop = 0;
     proto.__ltzPatched = true;
 
     var orig = proto.update;
-    proto.update = function () {
-      orig.apply(this, arguments);
+    proto.update = function (k, m) {
+      orig.call(this, k, m);
       try { applyCheats(this); } catch (e) {}
     };
 
@@ -309,18 +309,20 @@ document.body.scrollTop = 0;
   /* ---- 渲染选项 ---- */
   var ITEMS = [
     { key: 'invincible', label: '永久无敌', desc: '撞墙、摔坑都不会死（会轻微离地）' },
-    { key: 'fly', label: '飞行模式', desc: '悬空前进，无视地面障碍' },
+    { key: 'fly', label: '飞行模式', desc: '悬空 240，从障碍上方飞过' },
     { key: 'coins', label: '金币锁 9999', desc: '每帧把金币拉满' },
-    { act: 'addCoins', label: '金币 +1000', desc: '立刻加一笔金币' },
-    { act: 'addDistance', label: '里程 +500m', desc: '直接往前推进 500 米' }
+    { act: 'addCoins', label: '金币 +1000', desc: '立刻加一笔金币（结算时 1 金币抵 80 分）' }
   ];
 
   function render() {
     var list = $('ltz-cheat-list');
     if (!list) return;
     list.innerHTML = ITEMS.map(function (it, i) {
-      if (it.act) return '<div class="item"><div>' + it.label + '<small>' + it.desc + '</small></div>' +
-        '<button class="mini" data-act="' + it.act + '">执行</button></div>';
+      if (it.act) {
+        var btn = '执行';
+        return '<div class="item"><div>' + it.label + '<small>' + it.desc + '</small></div>' +
+          '<button class="mini" data-act="' + it.act + '">' + btn + '</button></div>';
+      }
       return '<div class="item"><div>' + it.label + '<small>' + it.desc + '</small></div>' +
         '<div class="sw' + (cfg[it.key] ? ' on' : '') + '" data-sw="' + it.key + '"></div></div>';
     }).join('');
@@ -342,8 +344,8 @@ document.body.scrollTop = 0;
         var a = el.getAttribute('data-act');
         var P = window.GEMIOLI && GEMIOLI.Play;
         if (!P) { msg('游戏还没加载好'); return; }
+        if (!isFinite(P.distance)) { msg('还没进游戏，先点开始跑起来再用'); return; }
         if (a === 'addCoins') { try { P.addCoins(1000); msg('金币 +1000'); } catch (e) { msg('加金币失败'); } }
-        if (a === 'addDistance') { P.distance += 5000; msg('里程 +500m（屏幕上的米数会跳）'); }
       };
     });
   }
