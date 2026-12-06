@@ -111,6 +111,18 @@ const SCHEMA = [
     user_id INTEGER PRIMARY KEY,
     data TEXT,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`,
+  `CREATE TABLE IF NOT EXISTS nj_profile (
+    user_id INTEGER PRIMARY KEY,
+    nickname TEXT,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`,
+  `CREATE TABLE IF NOT EXISTS nj_runs (
+    run_id TEXT PRIMARY KEY,
+    user_id INTEGER,
+    score INTEGER DEFAULT 0,
+    duration_ms INTEGER DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   )`
 ];
 

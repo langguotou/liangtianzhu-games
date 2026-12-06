@@ -1174,6 +1174,100 @@ app.get('/mp/api/announce', async (req, res) => res.json({ ok: true, enabled: fa
 app.get('/mp/api/resumeinfo', async (req, res) => res.json({ ok: true }));
 app.all('/mp/api/*', async (req, res) => res.json({ ok: true }));
 
+
+// ---------- 奶娃Jump：排行榜 / 昵称 / 成绩（原来是 Supabase Edge Function）----------
+function njDisplay(user) {
+  return String(user.display_name || user.username || '奶娃').slice(0, 16);
+}
+
+async function njProfile(uid) {
+  const user = await db.prepare('SELECT * FROM users WHERE id = ?').get(uid);
+  if (!user) return null;
+  const row = await db.prepare('SELECT nickname FROM nj_profile WHERE user_id = ?').get(uid);
+  return { user: user, nickname: (row && row.nickname) || njDisplay(user) };
+}
+
+async function njBoard(uid, profile) {
+  const rows = await db.prepare(
+    `SELECT s.user_id, MAX(s.score) AS best
+     FROM scores s WHERE s.game_key = 'naiwaijump' AND s.score > 0
+     GROUP BY s.user_id ORDER BY best DESC, s.user_id ASC LIMIT 20`
+  ).all();
+  const names = new Map();
+  for (const r of rows) {
+    const u = await db.prepare('SELECT username, display_name FROM users WHERE id = ?').get(r.user_id);
+    names.set(r.user_id, u ? ((u.display_name || u.username || '').slice(0, 16) || '奶娃') : '奶娃');
+  }
+  const entries = rows.map(function (r, i) {
+    return { id: String(r.user_id), rank: i + 1, nickname: names.get(r.user_id) || '奶娃', score: r.best };
+  });
+  const mine = rows.findIndex(function (r) { return r.user_id === uid; });
+  const me = mine >= 0
+    ? { id: String(uid), score: rows[mine].best, rank: mine + 1 }
+    : null;
+  return { nickname: profile ? profile.nickname : '奶娃', entries: entries, me: me, pending: 0 };
+}
+
+app.post('/nj/api/leaderboard', async (req, res, next) => {
+  try {
+    const uid = gameUser(req);
+    if (!uid) return res.status(401).json({ ok: false, error: 'auth_failed', message: '请先登录网站' });
+    const body = req.body || {};
+    const op = String(body.op || '');
+    const profile = await njProfile(uid);
+    if (!profile) return res.status(401).json({ ok: false, error: 'auth_failed' });
+
+    if (op === 'start') {
+      const runId = String(body.runId || '').slice(0, 80);
+      if (runId) {
+        await db.prepare(
+          'INSERT OR IGNORE INTO nj_runs (run_id, user_id, score, duration_ms) VALUES (?, ?, 0, 0)'
+        ).run(runId, uid);
+      }
+      return res.json({ ok: true });
+    }
+
+    if (op === 'profile') {
+      const nick = String(body.nickname || '').trim().slice(0, 16);
+      if (!nick) return res.status(400).json({ ok: false, error: 'invalid_nickname' });
+      await db.prepare(
+        `INSERT INTO nj_profile (user_id, nickname, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP)
+         ON CONFLICT(user_id) DO UPDATE SET nickname = excluded.nickname, updated_at = CURRENT_TIMESTAMP`
+      ).run(uid, nick);
+      return res.json({ ok: true, nickname: nick });
+    }
+
+    if (op === 'read') {
+      return res.json(await njBoard(uid, profile));
+    }
+
+    if (op === 'submit') {
+      const runId = String(body.runId || '').slice(0, 80);
+      const score = Math.max(0, Math.min(1000000, Math.floor(Number(body.score) || 0)));
+      const durationMs = Math.max(0, Math.floor(Number(body.durationMs) || 0));
+      const run = runId ? await db.prepare('SELECT * FROM nj_runs WHERE run_id = ?').get(runId) : null;
+      if (!run || run.user_id !== uid) return res.json({ ok: true, verdict: 'rejected' });
+      if (run.score > 0) return res.json({ ok: true, verdict: 'accepted' });
+
+      await db.prepare('UPDATE nj_runs SET score = ?, duration_ms = ? WHERE run_id = ?').run(score, durationMs, runId);
+      if (score > 0) {
+        await db.prepare(
+          'INSERT INTO scores (user_id, game_key, score, level, duration_ms, metadata) VALUES (?, ?, ?, ?, ?, ?)'
+        ).run(uid, 'naiwaijump', score, 1, durationMs, JSON.stringify({ source: 'naiwai-jump', runId: runId }));
+        await db.prepare(
+          'INSERT INTO progress (user_id, game_key, best_score) VALUES (?, ?, ?) ON CONFLICT(user_id, game_key) DO UPDATE SET best_score = MAX(best_score, excluded.best_score), updated_at = CURRENT_TIMESTAMP'
+        ).run(uid, 'naiwaijump', score);
+        await db.prepare(
+          'UPDATE users SET total_score = COALESCE(total_score, 0) + ?, games_played = COALESCE(games_played, 0) + 1, play_seconds = COALESCE(play_seconds, 0) + ? WHERE id = ?'
+        ).run(score, Math.round(durationMs / 1000), uid);
+      }
+      return res.json({ ok: true, verdict: 'accepted' });
+    }
+
+    return res.status(400).json({ ok: false, error: 'unknown_op' });
+  } catch (err) { next(err); }
+});
+
 // ---------- health ----------
 
 app.get('/health', async (req, res) => {
