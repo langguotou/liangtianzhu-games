@@ -99,6 +99,18 @@ const SCHEMA = [
     kind TEXT NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (user_id, code)
+  )`,
+  `CREATE TABLE IF NOT EXISTS nxw_cloud (
+    user_id INTEGER PRIMARY KEY,
+    data TEXT,
+    revision INTEGER DEFAULT 0,
+    saved_at INTEGER DEFAULT 0,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`,
+  `CREATE TABLE IF NOT EXISTS nw_save (
+    user_id INTEGER PRIMARY KEY,
+    data TEXT,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
   )`
 ];
 

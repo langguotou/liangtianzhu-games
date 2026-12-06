@@ -1,5 +1,34 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="color-scheme" content="light only"><meta name="theme-color" content="#bfe3ff"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>奶蛙神跑 · 网页版</title><link rel="icon" type="image/png" sizes="32x32" href="web/icons/app-icon-32.png?v=1"><link rel="icon" type="image/png" sizes="16x16" href="web/icons/app-icon-16.png?v=1"><link rel="icon" type="image/png" sizes="192x192" href="web/icons/app-icon-192.png?v=1"><link rel="apple-touch-icon" sizes="180x180" href="web/icons/app-icon-180.png?v=1"><link rel="stylesheet" href="web/style.v18.css?v=20261005-18"><link rel="stylesheet" href="web/theme.v4.css?v=20261105-1">
+<html lang="zh-CN"><head>
+<script>
+/* 把游戏自带的云存档指到本站后端，并带上当前登录身份 */
+window.__NAIWA_API_BASE__ = '/';
+(function () {
+  var orig = window.fetch;
+  if (!orig || orig.__ltzWrapped) return;
+  function siteToken() {
+    try { return localStorage.getItem('token') || localStorage.getItem('guestToken') || ''; } catch (e) { return ''; }
+  }
+  var wrapped = function (input, init) {
+    try {
+      var url = typeof input === 'string' ? input : (input && input.url) || '';
+      if (url.indexOf('/api/v3/') === 0 || url.indexOf('/mp/api/') === 0) {
+        var t = siteToken();
+        if (t) {
+          init = init || {};
+          var h = new Headers(init.headers || {});
+          h.set('X-LTZ-User', t);
+          init.headers = h;
+        }
+      }
+    } catch (e) {}
+    return orig.call(this, input, init);
+  };
+  wrapped.__ltzWrapped = true;
+  window.fetch = wrapped;
+})();
+</script>
+<meta charset="utf-8"><meta name="color-scheme" content="light only"><meta name="theme-color" content="#bfe3ff"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>奶蛙神跑 · 网页版</title><link rel="icon" type="image/png" sizes="32x32" href="web/icons/app-icon-32.png?v=1"><link rel="icon" type="image/png" sizes="16x16" href="web/icons/app-icon-16.png?v=1"><link rel="icon" type="image/png" sizes="192x192" href="web/icons/app-icon-192.png?v=1"><link rel="apple-touch-icon" sizes="180x180" href="web/icons/app-icon-180.png?v=1"><link rel="stylesheet" href="web/style.v18.css?v=20261005-18"><link rel="stylesheet" href="web/theme.v4.css?v=20261105-1">
 <style>
 #boot{position:fixed;inset:0;z-index:4;background:#bfe3ff center/cover no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transition:opacity .45s;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
 #boot::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,40,70,0) 45%,rgba(16,40,70,.55) 100%)}

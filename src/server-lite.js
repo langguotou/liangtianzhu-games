@@ -931,6 +931,249 @@ app.delete('/api/admin/progress/:userId/:gameKey', requireAdmin, async (req, res
   }
 });
 
+
+// ---------- 外部游戏接入：奶蛙小窝云存档（/api/v3/cloud/*）----------
+// 游戏自带的云端由这里接管：跨端存档、按站点账号存，离开浏览器也不丢
+function gameUser(req) {
+  const head = String(req.headers['x-ltz-user'] || '').trim();
+  const auth = String(req.headers.authorization || '');
+  const raw = head || (auth.toLowerCase().startsWith('bearer ') ? auth.slice(7).trim() : '');
+  if (!raw) return null;
+  try {
+    const payload = jwt.verify(raw, JWT_SECRET);
+    if (payload && payload.id) return Number(payload.id);
+    if (payload && payload.role === 'admin') return null;
+  } catch (e) { /* 过期或非法 */ }
+  return null;
+}
+
+async function nxwAccount(userId) {
+  const user = await db.prepare('SELECT * FROM users WHERE id = ?').get(userId);
+  if (!user) return null;
+  const row = await db.prepare('SELECT * FROM nxw_cloud WHERE user_id = ?').get(userId);
+  let hasSave = false;
+  try { hasSave = !!(row && row.data && Object.keys(JSON.parse(row.data)).length); } catch (e) { hasSave = false; }
+  return {
+    ok: true,
+    token: signToken(user),
+    account_id: 'nw' + user.id,
+    social_uid: 's' + user.id,
+    username: user.display_name || user.username,
+    revision: (row && row.revision) || 0,
+    savedAt: (row && row.saved_at) || 0,
+    hasSave: hasSave,
+    created: false
+  };
+}
+
+app.post(['/api/v3/cloud/auth-233', '/api/v3/cloud/login'], async (req, res, next) => {
+  try {
+    const uid = gameUser(req);
+    if (!uid) return res.status(401).json({ ok: false, code: 'UNAUTHORIZED', error: '请先在网站登录' });
+    const acc = await nxwAccount(uid);
+    if (!acc) return res.status(401).json({ ok: false, code: 'UNAUTHORIZED', error: '账号不存在' });
+    res.json(acc);
+  } catch (err) { next(err); }
+});
+
+app.post('/api/v3/cloud/load', async (req, res, next) => {
+  try {
+    const uid = gameUser(req);
+    if (!uid) return res.status(401).json({ ok: false, code: 'UNAUTHORIZED', error: '登录已过期' });
+    const row = await db.prepare('SELECT * FROM nxw_cloud WHERE user_id = ?').get(uid);
+    if (!row || !row.data) return res.json({ ok: true, hasSave: false, keys: {}, revision: 0, checksum: '', savedAt: 0 });
+    let keys = {};
+    try { keys = JSON.parse(row.data) || {}; } catch (e) { keys = {}; }
+    res.json({
+      ok: true,
+      hasSave: Object.keys(keys).length > 0,
+      keys: keys,
+      revision: row.revision || 0,
+      checksum: String(row.revision || 0),
+      savedAt: row.saved_at || 0
+    });
+  } catch (err) { next(err); }
+});
+
+app.post('/api/v3/cloud/upload', async (req, res, next) => {
+  try {
+    const uid = gameUser(req);
+    if (!uid) return res.status(401).json({ ok: false, code: 'UNAUTHORIZED', error: '登录已过期' });
+    const body = req.body || {};
+    const keys = body.keys;
+    if (!keys || typeof keys !== 'object') return res.status(400).json({ ok: false, error: '存档格式不正确' });
+
+    const row = await db.prepare('SELECT * FROM nxw_cloud WHERE user_id = ?').get(uid);
+    const rev = (row && row.revision) || 0;
+    if (!body.forceOverwrite && typeof body.expectedRevision === 'number' && body.expectedRevision !== rev) {
+      let cur = {};
+      try { cur = JSON.parse(row.data) || {}; } catch (e) { cur = {}; }
+      return res.json({ ok: false, code: 'CONFLICT', revision: rev, keys: cur, error: '云端有更新版本' });
+    }
+
+    const nextRev = rev + 1;
+    await db.prepare(
+      `INSERT INTO nxw_cloud (user_id, data, revision, saved_at, updated_at)
+       VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
+       ON CONFLICT(user_id) DO UPDATE SET
+         data = excluded.data, revision = excluded.revision,
+         saved_at = excluded.saved_at, updated_at = CURRENT_TIMESTAMP`
+    ).run(uid, JSON.stringify(keys), nextRev, Date.now());
+
+    res.json({ ok: true, revision: nextRev, savedAt: Date.now(), keyCount: Object.keys(keys).length });
+  } catch (err) { next(err); }
+});
+
+app.post('/api/v3/cloud/bridge-v2', async (req, res) => {
+  res.json({ ok: false, code: 'V2_TOKEN_EXPIRED', error: '旧版云账号已停用，请用当前网站账号' });
+});
+
+app.post('/api/v3/ops/mail/list', async (req, res) => res.json({ ok: true, items: [], unread: 0 }));
+app.post('/api/v3/ops/boosts', async (req, res) => res.json({ ok: true, items: [], boosts: [] }));
+app.post('/api/v3/*', async (req, res) => res.json({ ok: true }));
+
+// ---------- 外部游戏接入：奶蛙神跑存档（/mp/api/*）----------
+app.get('/mp/api/save', async (req, res, next) => {
+  try {
+    const uid = gameUser(req);
+    if (!uid) return res.status(401).json({ ok: false, error: '未登录' });
+    const row = await db.prepare('SELECT * FROM nw_save WHERE user_id = ?').get(uid);
+    let save = null;
+    try { save = row && row.data ? JSON.parse(row.data) : null; } catch (e) { save = null; }
+    res.json({ ok: true, save: save || {} });
+  } catch (err) { next(err); }
+});
+
+app.post('/mp/api/save', async (req, res, next) => {
+  try {
+    const uid = gameUser(req);
+    if (!uid) return res.status(401).json({ ok: false, error: '未登录' });
+    const row = await db.prepare('SELECT * FROM nw_save WHERE user_id = ?').get(uid);
+    let cur = {};
+    try { cur = row && row.data ? JSON.parse(row.data) : {}; } catch (e) { cur = {}; }
+    const body = req.body || {};
+    const patch = body.save && typeof body.save === 'object' ? body.save : body;
+    const merged = Object.assign({}, cur, patch && typeof patch === 'object' ? patch : {});
+    await db.prepare(
+      `INSERT INTO nw_save (user_id, data, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP)
+       ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated_at = CURRENT_TIMESTAMP`
+    ).run(uid, JSON.stringify(merged));
+    res.json({ ok: true, save: merged });
+  } catch (err) { next(err); }
+});
+
+
+// 神跑账号：直接用站点账号体系（注册/登录都落到 users 表）
+function mpUserView(user, best, rank) {
+  return {
+    ok: true,
+    username: user.display_name || user.username,
+    best: best || 0,
+    dailyRank: rank || 0,
+    rank: rank || 0,
+    avatar: '',
+    hero: '',
+    frame: '',
+    mail: 0,
+    token: signToken(user)
+  };
+}
+
+app.post('/mp/api/register', async (req, res, next) => {
+  try {
+    const body = req.body || {};
+    const username = String(body.username || '').trim();
+    const password = String(body.password || '');
+    if (!/^[A-Za-z0-9_\u4e00-\u9fa5]{2,16}$/.test(username)) return res.status(400).json({ ok: false, msg: '用户名 2-16 位，字母数字或中文' });
+    if (password.length < 6) return res.status(400).json({ ok: false, msg: '密码至少 6 位' });
+    const exist = await db.prepare('SELECT id FROM users WHERE username = ?').get(username);
+    if (exist) return res.status(409).json({ ok: false, msg: '这个名字已经被用了' });
+    const hash = await bcrypt.hash(password, 10);
+    const info = await db.prepare('INSERT INTO users (username, password_hash, display_name) VALUES (?, ?, ?)').run(username, hash, username);
+    const user = await db.prepare('SELECT * FROM users WHERE id = ?').get(info.lastInsertRowid);
+    res.status(201).json(mpUserView(user, 0, 0));
+  } catch (err) { next(err); }
+});
+
+app.post('/mp/api/login', async (req, res, next) => {
+  try {
+    const body = req.body || {};
+    const username = String(body.username || '').trim();
+    const password = String(body.password || '');
+    const user = await db.prepare('SELECT * FROM users WHERE username = ?').get(username);
+    if (!user) return res.status(401).json({ ok: false, msg: '账号不存在' });
+    const okPwd = await bcrypt.compare(password, user.password_hash || '');
+    if (!okPwd) return res.status(401).json({ ok: false, msg: '密码不对' });
+    await db.prepare('UPDATE users SET last_login_at = CURRENT_TIMESTAMP WHERE id = ?').run(user.id);
+    const row = await db.prepare('SELECT MAX(score) AS best FROM scores WHERE user_id = ? AND game_key = ?').get(user.id, 'naiwame');
+    res.json(mpUserView(user, (row && row.best) || 0, 0));
+  } catch (err) { next(err); }
+});
+
+app.get('/mp/api/me', async (req, res, next) => {
+  try {
+    const uid = gameUser(req);
+    if (!uid) return res.status(401).json({ ok: false, msg: '未登录' });
+    const user = await db.prepare('SELECT * FROM users WHERE id = ?').get(uid);
+    if (!user) return res.status(401).json({ ok: false, msg: '账号不存在' });
+    const row = await db.prepare('SELECT MAX(score) AS best FROM scores WHERE user_id = ? AND game_key = ?').get(uid, 'naiwame');
+    const better = await db.prepare(
+      `SELECT COUNT(*) AS n FROM (SELECT user_id, MAX(score) AS b FROM scores WHERE game_key = 'naiwame' GROUP BY user_id) WHERE b > ?`
+    ).get((row && row.best) || 0);
+    res.json(mpUserView(user, (row && row.best) || 0, better.n + 1));
+  } catch (err) { next(err); }
+});
+
+app.post('/mp/api/score', async (req, res, next) => {
+  try {
+    const uid = gameUser(req);
+    if (!uid) return res.status(401).json({ ok: false, msg: '未登录' });
+    const body = req.body || {};
+    const distance = Math.max(0, Math.floor(Number(body.distance) || 0));
+    const coins = Math.max(0, Math.floor(Number(body.coins) || 0));
+    if (!distance) return res.json({ ok: true, best: 0, dailyRank: 0, record: false });
+    const prev = await db.prepare('SELECT MAX(score) AS best FROM scores WHERE user_id = ? AND game_key = ?').get(uid, 'naiwame');
+    const bestBefore = (prev && prev.best) || 0;
+    await db.prepare(
+      'INSERT INTO scores (user_id, game_key, score, level, duration_ms, metadata) VALUES (?, ?, ?, ?, ?, ?)'
+    ).run(uid, 'naiwame', distance, 1, 0, JSON.stringify({ coins: coins, source: 'naiwa.me' }));
+    await db.prepare('UPDATE users SET total_score = COALESCE(total_score, 0) + ?, games_played = COALESCE(games_played, 0) + 1 WHERE id = ?').run(distance, uid);
+    await db.prepare(
+      `INSERT INTO progress (user_id, game_key, best_score) VALUES (?, ?, ?)
+       ON CONFLICT(user_id, game_key) DO UPDATE SET best_score = MAX(best_score, excluded.best_score), updated_at = CURRENT_TIMESTAMP`
+    ).run(uid, 'naiwame', distance);
+    const better = await db.prepare(
+      `SELECT COUNT(*) AS n FROM (SELECT user_id, MAX(score) AS b FROM scores WHERE game_key = 'naiwame' GROUP BY user_id) WHERE b > ?`
+    ).get(Math.max(bestBefore, distance));
+    res.json({ ok: true, best: Math.max(bestBefore, distance), dailyRank: better.n + 1, record: distance > bestBefore, dailyRecord: distance > bestBefore });
+  } catch (err) { next(err); }
+});
+
+app.get('/mp/api/leaderboard', async (req, res, next) => {
+  try {
+    const rows = await db.prepare(
+      `SELECT u.username, COALESCE(NULLIF(u.display_name, ''), u.username) AS display_name, MAX(s.score) AS best
+       FROM scores s JOIN users u ON u.id = s.user_id
+       WHERE s.game_key = 'naiwame' AND s.score > 0 GROUP BY s.user_id ORDER BY best DESC LIMIT 50`
+    ).all();
+    res.json({
+      ok: true,
+      day: new Date().toISOString().slice(0, 10),
+      board: rows.map(function (r, i) { return { rank: i + 1, username: r.display_name || r.username, best: r.best }; }),
+      daily: [],
+      yesterday: null
+    });
+  } catch (err) { next(err); }
+});
+
+app.post('/mp/api/logout', async (req, res) => res.json({ ok: true }));
+
+app.get('/mp/api/chars', async (req, res) => res.json({ ok: true, outfits: [], rarityStyle: {} }));
+app.get('/mp/api/notice', async (req, res) => res.json({ ok: true, enabled: false, text: '', id: '' }));
+app.get('/mp/api/announce', async (req, res) => res.json({ ok: true, enabled: false, text: '', id: '' }));
+app.get('/mp/api/resumeinfo', async (req, res) => res.json({ ok: true }));
+app.all('/mp/api/*', async (req, res) => res.json({ ok: true }));
+
 // ---------- health ----------
 
 app.get('/health', async (req, res) => {
