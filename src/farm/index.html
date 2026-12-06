@@ -16459,5 +16459,49 @@ if(PAGES_FARM&&NET_URL)startFarmCloudAutoSave();
 })();
 </script>
 <script src="/cheat.js"></script>
+
+<script>
+/* 农场游玩时长上报：离开/切后台时补一条对局记录（只记时长，不加分） */
+(function () {
+  if (window.__LTZ_FARM_TIME__) return;
+  window.__LTZ_FARM_TIME__ = true;
+  var activeMs = 0, last = Date.now(), sent = false;
+
+  function tick() {
+    var now = Date.now();
+    if (!document.hidden) { activeMs += now - last; }
+    last = now;
+  }
+  setInterval(tick, 1000);
+
+  function token() {
+    try { return localStorage.getItem('token') || localStorage.getItem('guestToken') || ''; } catch (e) { return ''; }
+  }
+
+  function flush() {
+    tick();
+    if (sent || activeMs < 10000) return;
+    var t = token();
+    if (!t) return;
+    sent = true;
+    var ms = Math.round(activeMs);
+    activeMs = 0;
+    try {
+      fetch('/api/scores', {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
+        body: JSON.stringify({ gameKey: 'farm', score: 0, level: 1, durationMs: ms, metadata: { session: true } })
+      });
+    } catch (e) {}
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) flush(); else { last = Date.now(); sent = false; }
+  });
+  window.addEventListener('pagehide', flush);
+  window.__LTZ_FARM_FLUSH__ = flush;
+})();
+</script>
 </body>
 </html>
