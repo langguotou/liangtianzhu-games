@@ -16,7 +16,39 @@ app.set('trust proxy', 1);
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: '256kb' }));
 app.use(cors());
-app.use(express.static(__dirname));
+
+// ---------- 静态资源：分层缓存 ----------
+// 带内容哈希的目录（/releases/<hash>/）内容永不改变 → 一年 immutable
+// 图片/音频/模型等媒体 → 7 天，回访不发请求（这是省带宽的大头）
+// HTML/JS/CSS/JSON → 每次用 ETag 校验（304 不重传），保证改完立刻生效
+const HASHED_DIR = /\/releases\/[0-9a-f]{8,}\//i;
+const MEDIA_EXT = /\.(?:png|jpe?g|webp|avif|gif|svg|ico|bmp|woff2?|ttf|otf|eot|mp3|wav|ogg|oga|m4a|aac|mp4|webm|glb|gltf|fbx|obj|mtl|bin|ktx2|basis|hdr|exr|dds|wasm)$/i;
+const CODE_EXT = /\.(?:js|mjs|css|json|map|html?)$/i;
+
+// 不对外暴露数据库文件与依赖目录
+app.use(function (req, res, next) {
+  if (/^\/(?:data|node_modules|\.)/i.test(req.path)) {
+    return res.status(404).type('text/plain').send('Not found');
+  }
+  next();
+});
+
+app.use(express.static(__dirname, {
+  etag: true,
+  lastModified: true,
+  setHeaders: function (res, filePath) {
+    var p = String(filePath).replace(/\\/g, '/');
+    if (HASHED_DIR.test(p)) {
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    } else if (MEDIA_EXT.test(p)) {
+      res.setHeader('Cache-Control', 'public, max-age=604800');
+    } else if (CODE_EXT.test(p)) {
+      res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+    } else {
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+    }
+  }
+}));
 
 // ---------- helpers ----------
 
@@ -1311,14 +1343,100 @@ app.get('/health', async (req, res) => {
   res.json({ ok: true, db: 'sqlite', time: new Date().toISOString() });
 });
 
+// ---------- 数据库体积 / 配额自查 ----------
+// 只返回聚合数字（表名 + 行数 + 字节），不含任何用户内容
+let dbStatsCache = null;
+const DB_QUOTA = { storageBytes: 5 * 1024 * 1024 * 1024, rowsReadPerMonth: 500000000, rowsWrittenPerMonth: 10000000 };
+
+function humanBytes(n) {
+  n = Number(n) || 0;
+  if (n <= 0) return '0 B';
+  var u = ['B', 'KB', 'MB', 'GB', 'TB'], i = 0;
+  while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+  return (n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : Math.round(n)) + ' ' + u[i];
+}
+
+app.get('/health/db', async (req, res, next) => {
+  try {
+    res.setHeader('Cache-Control', 'no-store');
+    if (dbStatsCache && Date.now() - dbStatsCache.at < 60000) return res.json(dbStatsCache.payload);
+
+    var names = (await db.prepare(
+      "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '\\_%' ESCAPE '\\' ORDER BY name"
+    ).all()).map(function (r) { return r.name; });
+
+    var tables = [], dataRows = 0, dataBytes = 0;
+    for (var i = 0; i < names.length; i++) {
+      var t = names[i];
+      var cols = [];
+      try {
+        cols = (await db.prepare("SELECT name FROM pragma_table_info('" + t + "')").all())
+          .map(function (r) { return r.name; })
+          .filter(Boolean);
+      } catch (e) { /* 老库不支持表函数时退化为只数行数 */ }
+      var expr = cols.length
+        ? cols.map(function (c) { return 'LENGTH(COALESCE("' + c + '",\'\'))'; }).join(' + ')
+        : '0';
+      try {
+        var row = await db.prepare('SELECT COUNT(*) AS c, IFNULL(SUM(' + expr + '),0) AS b FROM "' + t + '"').get();
+        var n = Number(row.c || 0), b = Number(row.b || 0);
+        dataRows += n; dataBytes += b;
+        tables.push({ table: t, rows: n, bytes: b, human: humanBytes(b) });
+      } catch (e) {
+        tables.push({ table: t, rows: null, bytes: null, error: 'unavailable' });
+      }
+    }
+
+    var pages = null;
+    try {
+      var ps = Object.values((await db.prepare('PRAGMA page_size').get()) || {})[0];
+      var pc = Object.values((await db.prepare('PRAGMA page_count').get()) || {})[0];
+      var fl = Object.values((await db.prepare('PRAGMA freelist_count').get()) || {})[0];
+      if (ps && pc) {
+        pages = { pageSize: Number(ps), pageCount: Number(pc), freePages: Number(fl || 0) };
+      }
+    } catch (e) { /* 远程 libsql 可能不给 PRAGMA，用估算值 */ }
+
+    var sizeBytes = pages ? pages.pageSize * pages.pageCount : Math.round(dataBytes * 1.35);
+    var payload = {
+      ok: true,
+      driver: (process.env.TURSO_DATABASE_URL || '').trim() ? 'turso' : 'sqlite-local',
+      checkedAt: new Date().toISOString(),
+      size: { bytes: sizeBytes, human: humanBytes(sizeBytes), method: pages ? 'page_count' : 'estimated' },
+      data: { rows: dataRows, bytes: dataBytes, human: humanBytes(dataBytes) },
+      tables: tables,
+      quota: {
+        plan: 'Turso Free',
+        storageBytes: DB_QUOTA.storageBytes,
+        storageHuman: '5 GB',
+        rowsReadPerMonth: DB_QUOTA.rowsReadPerMonth,
+        rowsWrittenPerMonth: DB_QUOTA.rowsWrittenPerMonth
+      },
+      remaining: {
+        storageBytes: Math.max(0, DB_QUOTA.storageBytes - sizeBytes),
+        storageHuman: humanBytes(Math.max(0, DB_QUOTA.storageBytes - sizeBytes)),
+        storageUsedPct: Math.round((sizeBytes / DB_QUOTA.storageBytes) * 10000) / 100
+      }
+    };
+    dbStatsCache = { at: Date.now(), payload: payload };
+    res.json(payload);
+  } catch (err) { next(err); }
+});
+
 // 管理后台页面
 app.get(['/admin', '/admin/'], async (req, res) => {
-  res.sendFile(require('path').join(__dirname, '..', 'admin.html'));
+  res.sendFile(require('path').join(__dirname, '..', 'admin.html'), {
+    cacheControl: false,
+    headers: { 'Cache-Control': 'public, max-age=0, must-revalidate' }
+  });
 });
 
 // SPA fallback
 app.get('*', async (req, res) => {
-  res.sendFile(require('path').join(__dirname, '..', 'index.html'));
+  res.sendFile(require('path').join(__dirname, '..', 'index.html'), {
+    cacheControl: false,
+    headers: { 'Cache-Control': 'public, max-age=0, must-revalidate' }
+  });
 });
 
 // Error handler
