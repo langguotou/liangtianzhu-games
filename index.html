@@ -314,6 +314,12 @@
   .art-mt svg{width:50%;height:50%;filter:drop-shadow(0 4px 14px rgba(255,210,100,.3));}
   .art-dnw svg{width:46%;height:46%;filter:drop-shadow(0 8px 18px rgba(255,170,60,.35));}
   .art-white svg{width:42%;height:42%;filter:drop-shadow(0 8px 18px rgba(210,225,255,.25));}
+  .art-2048{background:radial-gradient(circle at 50% 42%,rgba(255,196,84,.26),#14100a 74%);}
+  .art-2048 svg{width:54%;height:54%;filter:drop-shadow(0 6px 16px rgba(255,190,80,.32));}
+  .art-pac{background:radial-gradient(circle at 46% 46%,rgba(255,226,60,.24),#0a0d18 74%);}
+  .art-pac svg{width:56%;height:56%;filter:drop-shadow(0 6px 16px rgba(255,220,60,.3));}
+  .art-tet{background:radial-gradient(circle at 50% 40%,rgba(150,190,255,.24),#0a0f1c 74%);}
+  .art-tet svg{width:50%;height:50%;filter:drop-shadow(0 6px 16px rgba(150,190,255,.3));}
 
   /* ---------- open in new tab ---------- */
   #open-ext{
@@ -749,6 +755,70 @@
       </span>
     </button>
 
+
+    <button class="card" type="button" data-url="/games/g2048/"
+            aria-label="打开：2048">
+      <span class="thumb art art-2048" aria-hidden="true">
+        <svg viewBox="0 0 64 64">
+          <rect x="8" y="8" width="22" height="22" rx="4" fill="#f3d38a"/>
+          <rect x="34" y="8" width="22" height="22" rx="4" fill="#e8b45c"/>
+          <rect x="8" y="34" width="22" height="22" rx="4" fill="#d98f4a"/>
+          <rect x="34" y="34" width="22" height="22" rx="4" fill="#f7e6b8"/>
+          <text x="19" y="24" font-size="11" font-weight="700" fill="#4a3410" text-anchor="middle" font-family="Verdana,sans-serif">2</text>
+          <text x="45" y="24" font-size="11" font-weight="700" fill="#4a3410" text-anchor="middle" font-family="Verdana,sans-serif">4</text>
+          <text x="19" y="50" font-size="11" font-weight="700" fill="#3a2308" text-anchor="middle" font-family="Verdana,sans-serif">8</text>
+          <text x="45" y="50" font-size="9" font-weight="700" fill="#5a4210" text-anchor="middle" font-family="Verdana,sans-serif">16</text>
+        </svg>
+      </span>
+      <span class="meta">
+        <span class="name">2048 合数</span>
+        <span class="desc">横竖滑动合并相同数字，看谁先摸到 2048。</span>
+        <span class="play">▶ 开玩</span>
+      </span>
+    </button>
+    <button class="card" type="button" data-url="/games/pacman/"
+            aria-label="打开：吃豆人">
+      <span class="thumb art art-pac" aria-hidden="true">
+        <svg viewBox="0 0 64 64">
+          <circle cx="30" cy="32" r="17" fill="#ffe23c"/>
+          <path d="M30 32L48 22 48 42z" fill="#0a0d18"/>
+          <circle cx="49" cy="30" r="2.4" fill="#ffe9a8"/>
+          <circle cx="55" cy="38" r="2" fill="#ffe9a8"/>
+          <path d="M43 12c6 0 10 4 10 9v7h-5v4h-4v-4h-2v-4h-2c-3 0-5-2-5-4s2-4 5-4z" fill="#5fd0ff" opacity=".92"/>
+          <circle cx="44" cy="17" r="1.6" fill="#0a0d18"/>
+          <circle cx="48" cy="17" r="1.6" fill="#0a0d18"/>
+        </svg>
+      </span>
+      <span class="meta">
+        <span class="name">吃豆人</span>
+        <span class="desc">经典街机复刻：吃光豆子，别被幽灵堵住。</span>
+        <span class="play">▶ 开吃</span>
+      </span>
+    </button>
+    <button class="card" type="button" data-url="/games/tetris/"
+            aria-label="打开：俄罗斯方块">
+      <span class="thumb art art-tet" aria-hidden="true">
+        <svg viewBox="0 0 64 64">
+          <rect x="14" y="6" width="10" height="10" rx="2" fill="#7fc7ff"/>
+          <rect x="24" y="6" width="10" height="10" rx="2" fill="#7fc7ff"/>
+          <rect x="34" y="6" width="10" height="10" rx="2" fill="#7fc7ff"/>
+          <rect x="44" y="6" width="10" height="10" rx="2" fill="#7fc7ff"/>
+          <rect x="14" y="20" width="10" height="10" rx="2" fill="#ffd166"/>
+          <rect x="24" y="20" width="10" height="10" rx="2" fill="#ffd166"/>
+          <rect x="24" y="30" width="10" height="10" rx="2" fill="#ffd166"/>
+          <rect x="34" y="20" width="10" height="10" rx="2" fill="#ffd166"/>
+          <rect x="14" y="44" width="10" height="10" rx="2" fill="#a6e3a1"/>
+          <rect x="24" y="44" width="10" height="10" rx="2" fill="#a6e3a1"/>
+          <rect x="34" y="44" width="10" height="10" rx="2" fill="#f38ba8"/>
+          <rect x="44" y="44" width="10" height="10" rx="2" fill="#f38ba8"/>
+        </svg>
+      </span>
+      <span class="meta">
+        <span class="name">俄罗斯方块</span>
+        <span class="desc">消行拿分，别再让方块堆到顶。</span>
+        <span class="play">▶ 开局</span>
+      </span>
+    </button>
 
 
   </div>

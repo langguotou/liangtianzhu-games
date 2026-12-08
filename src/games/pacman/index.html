@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07070c">
+<title>吃豆人 · Pac-Man</title>
+<base href="/games/pacman/">
+<!-- 吃豆人 by Haole Zheng (mumuy/pacman) · MIT License · 本站做了页面封装与账号接入，游戏逻辑未改动 -->
+<script src="/games/_shared/ltz-sdk.js"></script>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%;background:#07070c;overflow:hidden;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  #stage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:12px;padding:10px 10px calc(96px + env(safe-area-inset-bottom))}
+  #canvas{display:block;background:#000;border-radius:10px;touch-action:none;
+    box-shadow:0 12px 40px rgba(0,0,0,.6)}
+  #hint{position:fixed;left:50%;transform:translateX(-50%);
+    top:calc(8px + env(safe-area-inset-top));font-size:11px;letter-spacing:.4px;
+    color:rgba(255,255,255,.42);pointer-events:none;white-space:nowrap}
+  #caption{font-size:12px;color:rgba(255,255,255,.5);letter-spacing:.3px;
+    display:none;text-align:center;pointer-events:none}
+  @media (pointer:coarse){#hint{display:none}#caption{display:block}}
+  @media (max-height:420px){#stage{padding-bottom:8px}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="canvas" width="960" height="640">不支持画布</canvas>
+  <div id="caption">点右下 ⏯ 开始 · 方向键移动</div>
+</div>
+<div id="hint">方向键 / WASD 移动 · 空格暂停 · 回车重开</div>
+
+<script src="./static/script/game.js"></script>
+<script src="./static/script/index.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* 画面自适应：留出底部虚拟键的高度 */
+  var cv = document.getElementById('canvas');
+  function fit() {
+    var coarse = false;
+    try { coarse = matchMedia('(pointer:coarse)').matches; } catch (e) {}
+    var bottom = coarse ? 110 : 24;
+    var maxW = Math.min(window.innerWidth - 20, 960);
+    var maxH = window.innerHeight - bottom - 20;
+    var w = Math.min(maxW, maxH * 1.5);
+    cv.style.width = Math.round(w) + 'px';
+    cv.style.height = Math.round(w / 1.5) + 'px';
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function () { setTimeout(fit, 150); });
+  fit();
+
+  if (!window.LTZ) return;
+  LTZ.home();
+
+  /* 手机虚拟键：吃豆人监听 window 上的方向键 */
+  LTZ.pad({
+    target: 'window',
+    extra: [{ label: '⏯', code: 32, size: 54 }],
+    labels: { '⏯': '开始或暂停' }
+  });
+
+  /* 结束画面 = 最后一个布景，切到它时上报成绩 */
+  var submitted = false, lastStage = -1, runStart = Date.now();
+
+  setInterval(function () {
+    var p = window.__LTZ_PAC;
+    if (!p || !p.stages) return;
+    var stage = window.__LTZ_PAC_STAGE;
+    if (typeof stage !== 'number' || stage === lastStage) return;
+
+    if (stage === p.stages - 1 && !submitted) {
+      submitted = true;
+      LTZ.submit('pacman', p.score + 50 * Math.max(p.life - 1, 0), {
+        durationMs: Date.now() - runStart,
+        metadata: { source: 'pacman', life: p.life }
+      });
+    }
+    if (stage === 1) {                 // 重开一局
+      submitted = false;
+      runStart = Date.now();
+    }
+    lastStage = stage;
+  }, 400);
+})();
+</script>
+</body>
+</html>

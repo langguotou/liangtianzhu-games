@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#08080c">
+<title>俄罗斯方块 · Tetris</title>
+<base href="/games/tetris/">
+<!-- BlockRain.js by Aerolab · MIT License · 本站做了页面封装、触屏按键与账号成绩接入 -->
+<script src="/games/_shared/ltz-sdk.js"></script>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%;background:radial-gradient(circle at 50% 0%,#1b2233,#07080c 70%);
+    overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    padding:10px 10px calc(96px + env(safe-area-inset-bottom))}
+  #tetris{position:relative;width:min(360px,86vw);height:calc(min(360px,86vw) * 2);
+    border-radius:14px;overflow:hidden;background:#0b0d12;
+    box-shadow:0 16px 50px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.07)}
+  #hint{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));
+    font-size:11px;letter-spacing:.4px;color:rgba(255,255,255,.45);pointer-events:none;white-space:nowrap}
+  @media (pointer:coarse){#hint{display:none}}
+
+  /* BlockRain 自带的开始 / 结束浮层，补一层排版好看点的样式 */
+  .blockrain-start, .blockrain-game-over{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  .blockrain-score{background:rgba(6,8,14,.55);border:1px solid rgba(255,255,255,.12);
+    border-radius:10px;padding:6px 11px;text-align:right;color:#fff;
+    font:700 15px/1.25 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .blockrain-score-msg{font-size:10px;font-weight:600;letter-spacing:1.4px;opacity:.55;margin-bottom:2px}
+  .blockrain-start-btn, .blockrain-game-over-btn{
+    -webkit-appearance:none;appearance:none;border:0;cursor:pointer;
+    padding:11px 26px;border-radius:999px;background:linear-gradient(180deg,#ffe27a,#f5b73d);
+    color:#241a00;font:700 14px/1 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+    box-shadow:0 8px 20px rgba(245,183,61,.35);letter-spacing:.5px}
+  .blockrain-start-btn:active, .blockrain-game-over-btn:active{transform:scale(.96)}
+  .blockrain-game-over-msg{font-weight:800;letter-spacing:1px}
+</style>
+</head>
+<body>
+<div id="stage"><div id="tetris"></div></div>
+<div id="hint">← → 移动 · ↑ 旋转 · ↓ 加速 · 空格开始 · P 暂停</div>
+
+<script src="assets/js/jquery-1.11.1.min.js"></script>
+<script src="blockrain.jquery.min.js"></script>
+<script src="blockrain.jquery.themes.js"></script>
+<script>
+(function () {
+  'use strict';
+  var KEY = 'tetris';
+  var startAt = Date.now();
+
+  if (window.LTZ) LTZ.home();
+
+  /* 先按可用高度定尺寸，保证 10 列 × 20 行 */
+  var avail = window.innerHeight - (window.innerWidth < 900 ? 150 : 70);
+  var w = Math.min(window.innerWidth - 24, 360, Math.floor(avail / 2));
+  $('#tetris').css({ width: w + 'px', height: (w * 2) + 'px' });
+
+  var $game = $('#tetris').blockrain({
+    theme: 'candy',
+    blockWidth: 10,          // 10 列；行数由容器高度自动推出（约 20 行）
+    difficulty: 'normal',
+    onGameOver: function (score) {
+      if (!window.LTZ) return;
+      LTZ.submit(KEY, score, {
+        durationMs: Date.now() - startAt,
+        metadata: { source: 'blockrain' }
+      });
+    },
+    onRestart: function () {
+      startAt = Date.now();
+    }
+  });
+
+  /* jQuery 插件返回的是集合，onRestart 在开始新局时重置计时 */
+  if (window.LTZ) {
+    /* 手机虚拟键：BlockRain 监听 document 上的方向键 */
+    LTZ.pad({
+      target: 'document',
+      extra: [{ label: '⏸', code: 80, size: 52 }],
+      labels: { '⏸': '暂停或继续' }
+    });
+
+    /* 文案本地化 */
+    $('.blockrain-score-msg').text('分数');
+    $('.blockrain-start-btn').text('开始');
+    $('.blockrain-game-over-msg').text('游戏结束');
+    $('.blockrain-game-over-btn').text('再来一局');
+  }
+})();
+</script>
+</body>
+</html>
