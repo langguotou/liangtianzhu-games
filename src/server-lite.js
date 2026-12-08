@@ -1268,6 +1268,43 @@ app.post('/nj/api/leaderboard', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
+
+// ---------- MochiTree：手写贺卡云端同步 ----------
+app.get('/api/mochitree/cards', async (req, res, next) => {
+  try {
+    const uid = gameUser(req);
+    if (!uid) return res.status(401).json({ ok: false, error: '请先登录' });
+    const row = await db.prepare('SELECT data FROM mochitree_cards WHERE user_id = ?').get(uid);
+    let cards = [];
+    try { cards = row && row.data ? JSON.parse(row.data) : []; } catch (e) { cards = []; }
+    if (!Array.isArray(cards)) cards = [];
+    res.json({ ok: true, cards: cards.slice(0, 10) });
+  } catch (err) { next(err); }
+});
+
+app.post('/api/mochitree/cards', async (req, res, next) => {
+  try {
+    const uid = gameUser(req);
+    if (!uid) return res.status(401).json({ ok: false, error: '请先登录' });
+    let cards = (req.body && req.body.cards) || [];
+    if (!Array.isArray(cards)) return res.status(400).json({ ok: false, error: '贺卡格式不正确' });
+    cards = cards.slice(0, 10).map(function (c) {
+      return {
+        to: String(c.to || '').slice(0, 40),
+        body: String(c.body || '').slice(0, 400),
+        from: String(c.from || '').slice(0, 40),
+        paper: String(c.paper || 'custard').slice(0, 20),
+        userCreated: true
+      };
+    });
+    await db.prepare(
+      `INSERT INTO mochitree_cards (user_id, data, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP)
+       ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated_at = CURRENT_TIMESTAMP`
+    ).run(uid, JSON.stringify(cards));
+    res.json({ ok: true, cards: cards });
+  } catch (err) { next(err); }
+});
+
 // ---------- health ----------
 
 app.get('/health', async (req, res) => {

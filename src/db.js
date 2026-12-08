@@ -123,6 +123,11 @@ const SCHEMA = [
     score INTEGER DEFAULT 0,
     duration_ms INTEGER DEFAULT 0,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`,
+  `CREATE TABLE IF NOT EXISTS mochitree_cards (
+    user_id INTEGER PRIMARY KEY,
+    data TEXT,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
   )`
 ];
 
