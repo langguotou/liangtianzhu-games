@@ -128,6 +128,17 @@ const SCHEMA = [
     user_id INTEGER PRIMARY KEY,
     data TEXT,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`,
+  // 联运/外链游戏的打开记录：用于跟运营方对账（停留时长、打开次数、独立用户）
+  `CREATE TABLE IF NOT EXISTS partner_plays (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER,
+    game_key TEXT NOT NULL,
+    channel TEXT,
+    uid TEXT,
+    duration_ms INTEGER DEFAULT 0,
+    opened_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    closed_at DATETIME
   )`
 ];
 
@@ -154,6 +165,7 @@ const ready = (async function () {
     await client.execute('ALTER TABLE farm_saves ADD COLUMN rev INTEGER DEFAULT 0');
   }
   await client.execute('CREATE INDEX IF NOT EXISTS idx_users_guest ON users(is_guest, guest_no)');
+  await client.execute('CREATE INDEX IF NOT EXISTS idx_partner_plays ON partner_plays(game_key, opened_at)');
 
   console.log(REMOTE_URL
     ? '[db] 使用 Turso 远程数据库'

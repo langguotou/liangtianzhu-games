@@ -371,6 +371,70 @@ app.post('/api/scores', requireAuth, async (req, res, next) => {
   }
 });
 
+/* ───────────── 联运 / 外链游戏埋点（对账用，不含游戏内容） ─────────────
+   open  : 打开时登记一条记录，返回 playId
+   close : 关闭时回填停留时长（sendBeacon 也能发）
+   stats : 按游戏/渠道聚合，用于跟运营方核对分成           */
+
+app.post('/api/partner/open', async (req, res, next) => {
+  try {
+    const body = req.body || {};
+    const gameKey = String(body.gameKey || '').slice(0, 40).trim();
+    if (!gameKey) return res.status(400).json({ error: 'gameKey 无效' });
+    const userId = gameUser(req);
+    const info = await db.prepare(
+      'INSERT INTO partner_plays (user_id, game_key, channel, uid) VALUES (?, ?, ?, ?)'
+    ).run(userId, gameKey, String(body.channel || '').slice(0, 40), String(body.uid || '').slice(0, 64));
+    res.status(201).json({ ok: true, playId: info.lastInsertRowid });
+  } catch (err) { next(err); }
+});
+
+app.post('/api/partner/close', async (req, res, next) => {
+  try {
+    const body = req.body || {};
+    const playId = Number(body.playId) || 0;
+    if (!playId) return res.status(400).json({ error: 'playId 无效' });
+    // 单次上限 12 小时，防止开着页面过夜把时长刷爆
+    const dur = Math.max(0, Math.min(Number(body.durationMs) || 0, 12 * 3600 * 1000));
+    await db.prepare(
+      'UPDATE partner_plays SET duration_ms = ?, closed_at = CURRENT_TIMESTAMP WHERE id = ?'
+    ).run(Math.round(dur), playId);
+    res.json({ ok: true });
+  } catch (err) { next(err); }
+});
+
+app.get('/api/partner/stats', async (req, res, next) => {
+  try {
+    const days = Math.min(Math.max(Number(req.query.days) || 30, 1), 365);
+    const rows = await db.prepare(
+      `SELECT game_key,
+              IFNULL(channel, '') AS channel,
+              COUNT(*) AS opens,
+              COUNT(DISTINCT IFNULL(user_id, 0)) AS users,
+              SUM(duration_ms) AS total_ms,
+              SUM(CASE WHEN duration_ms > 0 THEN 1 ELSE 0 END) AS sessions
+       FROM partner_plays
+       WHERE opened_at >= datetime('now', ?)
+       GROUP BY game_key, channel
+       ORDER BY opens DESC`
+    ).all('-' + days + ' days');
+    res.json({
+      days: days,
+      entries: rows.map(function (r) {
+        const sec = Math.round(Number(r.total_ms || 0) / 1000);
+        return {
+          gameKey: r.game_key,
+          channel: r.channel,
+          opens: Number(r.opens || 0),
+          users: Number(r.users || 0),
+          minutes: Math.round(sec / 60),
+          avgMinutes: r.sessions ? Math.round(sec / r.sessions / 6) / 10 : 0
+        };
+      })
+    });
+  } catch (err) { next(err); }
+});
+
 app.get('/api/scores/leaderboard/:gameKey', async (req, res, next) => {
   try {
     const limit = Math.min(Number(req.query.limit) || 20, 100);

@@ -320,6 +320,8 @@
   .art-pac svg{width:56%;height:56%;filter:drop-shadow(0 6px 16px rgba(255,220,60,.3));}
   .art-tet{background:radial-gradient(circle at 50% 40%,rgba(150,190,255,.24),#0a0f1c 74%);}
   .art-tet svg{width:50%;height:50%;filter:drop-shadow(0 6px 16px rgba(150,190,255,.3));}
+  .art-zjlt{background:radial-gradient(circle at 48% 44%,rgba(160,110,255,.30),#0a0718 74%);}
+  .art-zjlt svg{width:46%;height:46%;filter:drop-shadow(0 0 14px rgba(180,140,255,.55));}
 
   /* ---------- open in new tab ---------- */
   #open-ext{
@@ -929,6 +931,7 @@
 
   function close() {
     if (!current && !frame.src) return;
+    if (window.LTZ_PARTNER) window.LTZ_PARTNER.end();
     current = null;
     try { window.dispatchEvent(new Event('ltz:gameend')); } catch (e) {}
     resumeMusic();
@@ -944,6 +947,14 @@
   }
 
   function openCard(el) {
+    var pk = el.getAttribute('data-partner');
+    if (pk) {
+      var pu = window.LTZ_PARTNER ? window.LTZ_PARTNER.url(pk) : '';
+      if (!pu) { if (window.LTZ_PARTNER) window.LTZ_PARTNER.notReady(pk); return; }
+      window.LTZ_PARTNER.begin(pk);
+      launchExternal(pu, el.getAttribute('aria-label') || '');
+      return;
+    }
     var url = el.getAttribute('data-url');
     if (url) launchExternal(url, el.getAttribute('aria-label') || '');
     else launch(el.getAttribute('data-game'));
@@ -1115,6 +1126,123 @@
       closeNav();
     }
   });
+})();
+</script>
+<script>
+/* ---------- 联运 / 外部渠道游戏：预留接入位 ----------
+   拿到运营方的渠道号后，只改下面 CONFIG 里的 enabled / channel / appid 即可，
+   不用动任何 HTML。前端只做三件事：拼带参地址、iframe 打开、记录打开时长用于对账。 */
+(function () {
+  var CONFIG = [
+    {
+      key: 'zjlt',
+      name: '至尊雷霆',
+      desc: '传奇风 MMORPG，由运营方渠道接入。',
+      tag: '▶ 进入',
+      enabled: false,                          // ← 拿到渠道号后改 true，首页立即出现卡片
+      template: 'http://43.248.103.119:83/?channel={channel}&appid={appid}{extra}',
+      channel: '',                             // 运营方分配的渠道号
+      appid: '',                               // 运营方分配的产品号（现站为 181）
+      extra: '',                               // 附加参数，如 '&from=ltz'
+      svg: '<svg viewBox="0 0 64 64"><path d="M36 4L16 36h12l-6 24 24-34H32l4-22z" ' +
+           'fill="#c9a8ff" stroke="#efe2ff" stroke-width="1.6" stroke-linejoin="round"/></svg>'
+    }
+  ];
+
+  var state = { key: null, playId: 0, t0: 0 };
+
+  function cfgOf(key) {
+    for (var i = 0; i < CONFIG.length; i++) if (CONFIG[i].key === key) return CONFIG[i];
+    return null;
+  }
+
+  function token() {
+    return localStorage.getItem('token') || localStorage.getItem('guestToken') || '';
+  }
+
+  /* 本站账号 id，运营方若支持 {uid} 占位可直接用（JWT 里取，不额外请求） */
+  function uid() {
+    try {
+      var t = token();
+      if (!t) return '';
+      var p = t.split('.')[1];
+      if (!p) return '';
+      p = p.replace(/-/g, '+').replace(/_/g, '/');
+      var s = decodeURIComponent(escape(atob(p)));
+      var j = JSON.parse(s);
+      return j && j.id ? String(j.id) : '';
+    } catch (e) { return ''; }
+  }
+
+  function url(key) {
+    var c = cfgOf(key);
+    if (!c || !c.enabled || !c.channel) return '';
+    return c.template
+      .replace('{channel}', encodeURIComponent(c.channel))
+      .replace('{appid}', encodeURIComponent(c.appid || ''))
+      .replace('{uid}', encodeURIComponent(uid()))
+      .replace('{extra}', c.extra || '');
+  }
+
+  function post(path, body) {
+    var t = token();
+    var headers = { 'Content-Type': 'application/json' };
+    if (t) headers.Authorization = 'Bearer ' + t;
+    try {
+      return fetch('/api/partner' + path, { method: 'POST', headers: headers, body: JSON.stringify(body) })
+        .then(function (r) { return r.json(); });
+    } catch (e) { return Promise.resolve(null); }
+  }
+
+  function begin(key) {
+    var c = cfgOf(key);
+    state.key = key; state.t0 = Date.now(); state.playId = 0;
+    post('/open', { gameKey: key, channel: c ? c.channel : '', uid: uid() })
+      .then(function (d) { if (d && d.playId) state.playId = d.playId; })
+      .catch(function () {});
+  }
+
+  function end() {
+    if (!state.key || !state.t0) return;
+    var duration = Date.now() - state.t0;
+    var id = state.playId;
+    if (id) post('/close', { playId: id, durationMs: duration }).catch(function () {});
+    state.key = null; state.playId = 0; state.t0 = 0;
+  }
+
+  function notReady(key) {
+    var c = cfgOf(key);
+    alert('「' + (c ? c.name : key) + '」正在接入渠道，稍后开放。');
+  }
+
+  /* 只在 enabled 的条目上生成卡片，插到网格末尾 */
+  function render() {
+    var grid = document.querySelector('.grid');
+    if (!grid) return;
+    CONFIG.forEach(function (c) {
+      if (!c.enabled || !c.channel) return;
+      var b = document.createElement('button');
+      b.className = 'card';
+      b.type = 'button';
+      b.setAttribute('data-partner', c.key);
+      b.setAttribute('aria-label', '打开：' + c.name);
+      b.innerHTML =
+        '<span class="thumb art art-zjlt" aria-hidden="true">' + c.svg + '</span>' +
+        '<span class="meta">' +
+          '<span class="name"></span><span class="desc"></span><span class="play"></span>' +
+        '</span>';
+      b.querySelector('.name').textContent = c.name;
+      b.querySelector('.desc').textContent = c.desc;
+      b.querySelector('.play').textContent = c.tag;
+      grid.appendChild(b);
+    });
+  }
+
+  window.LTZ_PARTNER = { url: url, begin: begin, end: end, notReady: notReady, config: CONFIG };
+  window.addEventListener('pagehide', end);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', render);
+  } else { render(); }
 })();
 </script>
 <script>
